@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**121 runs, ~537+ configs, one standing positive finding (DCA dip-buy,
+**122 runs, ~537+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-120 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 121 is below in full. The
+archived" stub sections below); Run 121-122 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -685,3 +685,72 @@ optimism: a 14th clean null result on a genuinely new mechanism (pure
 volume-flow, no price band) continues to say the same thing 13 prior
 families already said — simple OHLCV signals on these majors remain
 over-arbitraged at 7.5bps fees.
+
+---
+
+## Run 122 — 2026-11-29, on-schedule DCA self-correction re-check, no reversal
+
+**Housekeeping.** Scheduled firing, fresh container. Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and `research/decisions.jsonl` tail per the standing
+protocol (confirmed: 14 strategy families closed as of Run 121, no new
+mechanically-distinct idea identified this run). Rebuilt backend venv
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
+no behavior change.
+
+**Research.** Run 118 (2026-11-27) set the next DCA self-correction
+actionable date at 2026-11-29 or later — today is exactly that date, so
+this run performs the genuine on-schedule re-check rather than picking a
+new strategy family. Re-validated the shipped DCA dip-buy default
+(`dip_threshold_pct=5.0`, `dip_multiplier=1.5`) against dip-buy OFF on 3
+rolling-forward, non-overlapping windows shifted +2 days vs Run 118
+(older 2026-04-03..2026-07-02, train 2026-07-02..2026-09-30, test
+2026-09-30..2026-11-29, anchor=today), same capital-normalized ROI
+methodology as every prior check in this protocol (DCA has no round-trip
+trades, so PF/win-rate/trade-count don't apply — average ROI across the
+8-symbol universe is read instead). Script:
+`research/experiments/dca_self_correction_run122.py`; production
+`dca.py` untouched.
+
+Results: **older** window (decline, OFF avg ROI -17.1334%) delta
++0.1148pp, 6/8 symbols favoring ON, dips=27 — continues the clean slow
+monotonic decline in both dip-count and delta magnitude at a near-fixed
+dip-count across Run 110/114/118/122 (28→28→28→27 dips, delta
+0.1328→0.1275→0.1216→0.1148pp), reinforcing the Run 88 mechanism with the
+cleanest same-count series yet recorded. **Train** window (rally, OFF
++28.1745%) delta -0.1503pp, dips=14 (up from Run 118's 11) — an eleventh
+consecutive negative-in-rally reading (Run 86 -0.0143 ... 114 -0.1146, 118
+-0.1018, 122 -0.1503) and a **new magnitude record** for this side of the
+protocol, tracking the higher dip-count exactly as the dip-count story
+predicts — still two orders of magnitude below anything economically
+meaningful (0.15% of invested capital), same sign, not a reversal. **Test**
+window (decline, OFF -22.1753%) delta +0.3353pp, dips=34 (down from Run
+118's 35) — a tenth consecutive positive-in-decline test-window reading,
+third-largest in the 15-check protocol (below Run 110's +0.3771 and Run
+114's +0.3316 but close to Run 118's +0.3638), consistent with a
+marginally lower dip-count producing a marginally smaller delta — no new
+record, no reversal.
+
+**Decision: noise** (logged to `research/decisions.jsonl`, consistent
+with every prior check since Run 60's revised framing). No reversal of
+substance across any window: every delta remains in the same direction
+established since Run 32 (ON beats OFF in decline, small/trivial negative
+in rally), and the train-side new magnitude record (-0.1503pp) tracks a
+real dip-count increase rather than signaling any drift in the
+mechanism — the bar for a revert (a clear, economically meaningful,
+compounding reversal, not a sub-0.4pp sign pattern) is not met. Shipped
+default kept unchanged.
+
+**Verdict.** Full backend test suite re-run clean
+(`cd backend && .venv/bin/python -m pytest -q`): 109 passed, 0 failed,
+exit 0. Security re-check: no `.vscode/` anywhere in the repo, every
+`public/fonts/*` file a legitimate FontAwesome asset, no `eval(` under
+`public/` — the Run 37 incident remains remediated. No code or default
+params changed; no reversion needed. $ impact on the shipped default
+remains economically trivial regardless of window (test-window delta
++0.3353pp → +$0.34 per $100 invested, +$3.35 per $1000, one-time and
+non-compounding since DCA has no round-trip trades). Next DCA
+self-correction actionable date: 2026-12-01 or later (2+ days of new
+data). Commit: (see git log after this file is committed). Honesty over
+optimism: the 16th consecutive self-correction check (counting Run 32's
+original validation) continues to show the same thing — a small, noisy,
+economically trivial dip-buy effect, never a reversal.
