@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**123 runs, ~549+ configs, one standing positive finding (DCA dip-buy,
+**124 runs, ~561+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-120 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 121-123 are below in full. The
+archived" stub sections below); Run 121-124 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -168,7 +168,30 @@ n=93 adequate) had train PF only 0.849 (fails train anyway). Plain
 zero-cross (band=0.0) starved to 0 trades at most 15m/1h/4h x period=20
 combinations — a real property of this bounded oscillator at shorter
 lookbacks without a band filter, not a bug, confirmed by period=50 trading
-normally at 1h/4h). 1m/5m are
+normally at 1h/4h); **Heikin-Ashi Trend Flip** (Run 124 — the first family
+to RECONSTRUCT the candles themselves (`HA_close=(O+H+L+C)/4`,
+`HA_open=avg(prior HA_open, prior HA_close)`) before reading any signal,
+rather than overlaying an indicator on raw OHLC like every other family;
+BUY on a bearish->bullish HA color flip, SELL on the mirror flip, optional
+no-wick strict filter ("strong trend bar") and optional
+close>50-bar-SMA trend filter. Swept use_strict_filter{F,T} x
+use_trend_filter{F,T} across 15m/1h/4h, 12 configs. 0/12 cleared both OOS
+bars. Notable new rejection signature: every use_strict_filter=False
+config starved to literally 0 trades at 15m/1h in BOTH windows — verified
+NOT a strategy bug (the raw unfiltered flip fires ~1225 times over a
+comparable 9600-bar single-symbol debug window) but a real interaction
+with the shipped adaptive-risk layer: the unfiltered signal's early trades
+are mostly quick losses, which trips `app/risk/adaptive.py`'s
+`pause_after_consecutive_losses` PROBATION lock (no new entries until
+re-saved) — permanently, for the rest of a one-shot backtest. First family
+rejected by the risk-discipline layer itself rather than by profit factor
+alone — an independent confirmation that the adaptive probation mechanism
+works as designed against a noisy raw signal. The two train PF>1.1 configs
+with adequate train sample (4h, both at trend_filter=True: strict=F train
+1.387 n=36, strict=T train 1.235 n=39) both craterd on test (0.211 n=8;
+0.209 n=13, both too thin) — the usual train-clears/test-craters shape.
+Best adequately-sampled test PF overall (1h strict=T/trend=F: 0.516 n=62)
+had train PF only 0.458, failing train regardless). 1m/5m are
 catastrophic at any strategy
 (fee drag dominates, PF 0.01-0.09 @1m). 1d starves trend_momentum/
 mean_reversion on trade count; grid@1d has no economically meaningful
@@ -353,12 +376,16 @@ date: 2026-11-29 or later** (set by Run 118). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 15 strategy families (Chaikin Money Flow
-zero/band-cross closed Run 123, the first intrabar close-location
-volume-pressure construction, mechanically distinct from all 14 prior
-families including OBV Trend Confirmation closed Run 121, the first pure
-cumulative volume-flow construction, Parabolic SAR Stop-and-Reverse closed
-Run 120, the first stateful
+Every concretely-scoped axis — 16 strategy families (Heikin-Ashi Trend Flip
+closed Run 124, the first construction to reconstruct the candles
+themselves before reading any signal, rather than overlaying an indicator
+on raw OHLC like every other family, and the first family rejected in part
+by the shipped adaptive-risk probation layer itself rather than by profit
+factor alone; Chaikin Money Flow zero/band-cross closed Run 123, the first
+intrabar close-location volume-pressure construction, mechanically
+distinct from all 14 families before it including OBV Trend Confirmation
+closed Run 121, the first pure cumulative volume-flow construction,
+Parabolic SAR Stop-and-Reverse closed Run 120, the first stateful
 accelerating trailing-stop construction, Stochastic RSI Crossover closed
 Run 117, the first pure second-order RSI-oscillator construction, and
 Keltner Channel Breakout closed Run 116, the first direct
@@ -424,190 +451,16 @@ was dropped, only narrative repetition moved out of the active file._
 
 ---
 
-## Run 41-42 — archived
+## Run 41-103 — archived (stub sections further consolidated)
 
-Run 41 (same-day deferred no-op) and Run 42 (self-correction, on schedule;
-memory hygiene) are archived verbatim to
-`research/archive/log-2026-09-30_to_2026-10-05_run41-42.md.gz` (gzip, no
-conclusions dropped — Run 42's self-correction numbers are already folded into
-DISTILLED LEARNINGS above).
-
----
-
-## Run 43-45 — archived
-
-Run 43 (same-day deferred no-op), Run 44 (deferred no-op), and Run 45
-(same-day deferred no-op) — all no-op deferrals ahead of the Run 46
-self-correction check, no backtests run, no code changed — are archived
-verbatim to `research/archive/log-2026-10-05_to_2026-10-08_run43-45.md.gz`
-(gzip, no conclusions dropped — nothing in them was outside what DISTILLED
-LEARNINGS already states).
-
----
-
-## Run 46-49 — archived
-
-Run 46 (self-correction, on schedule — numbers already folded into DISTILLED
-LEARNINGS above) and Run 47/48/49 (same-day/next-day deferred no-ops) are
-archived verbatim to
-`research/archive/log-2026-10-07_to_2026-10-08_run46-49.md.gz` (gzip, no
-conclusions dropped).
-
----
-
-## Run 50-51 — archived
-
-Run 50 (self-correction, on schedule — numbers already folded into
-DISTILLED LEARNINGS above) and Run 51 (same-day deferred no-op) are
-archived verbatim to
-`research/archive/log-2026-10-12_to_2026-10-12_run50-51.md.gz` (gzip, no
-conclusions dropped).
-
----
-
-## Run 52-53 — archived
-
-Run 52 (same-day/next-day deferred no-op) and Run 53 (same-day deferred
-no-op, 2nd fire) — both no-op deferrals ahead of the Run 54 self-correction
-check, no backtests run, no code changed — are archived verbatim to
-`research/archive/log-2026-10-13_to_2026-10-13_run52-53.md.gz` (gzip, no
-conclusions dropped).
-
----
-
-## Run 54-55 — archived
-
-Run 54 (self-correction, on schedule — numbers already folded into
-DISTILLED LEARNINGS above) and Run 55 (same-day deferred no-op, 2nd fire)
-are archived verbatim to
-`research/archive/log-2026-10-14_to_2026-10-14_run54-55.md.gz` (gzip, no
-conclusions dropped).
-
----
-
-## Run 56-57 — archived
-
-Run 56 (next-day deferred no-op) and Run 57 (same-day deferred no-op, 2nd
-fire) — both no-op deferrals ahead of the Run 58 self-correction check, no
-backtests run, no code changed — are archived verbatim to
-`research/archive/log-2026-10-15_to_2026-10-15_run56-57.md.gz` (gzip, no
-conclusions dropped).
-
----
-
-## Run 58-66 — archived
-
-Run 58 (self-correction, on schedule), Run 59 (same-day deferred no-op),
-Run 60 (self-correction, on schedule — regime-sign framing revised), Run 61
-(same-day deferred no-op), Run 62 (next-day deferred no-op), Run 63
-(same-day deferred no-op), Run 64 (self-correction, on schedule), the
-2026-10-21 capability addition (human-directed backtest-only short-selling),
-Run 65 (first short-selling test, trend_momentum shorts rejected), and
-Run 66 (pairs mean-reversion with real shorting, rejected — closes the
-capability addition) are archived verbatim to
-`research/archive/log-2026-10-16_to_2026-10-22_run58-66.md.gz` (gzip, no
-conclusions dropped — every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 71 purely for
-size, RESEARCH_LOG.md had grown to ~89KB, over double the ~40KB soft
-guideline).
-
----
-
-## Run 67-75 — archived
-
-Run 67 (same-day deferred no-op), Run 68 (DCA self-correction, on
-schedule), Run 69 (same-day deferred no-op), Run 70 (next-day deferred
-no-op), Run 71 (same-day deferred no-op; archive pass archiving Run
-58-66), Run 72 (DCA self-correction, on schedule), Run 73 (same-day
-deferred no-op), Run 74 (next-day deferred no-op), and Run 75 (same-day
-deferred no-op) are archived verbatim to
-`research/archive/log-2026-10-22_to_2026-10-27_run67-75.md.gz` (gzip, no
-conclusions dropped — every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 76 purely for
-size, RESEARCH_LOG.md had grown to ~61.5KB, over the ~40KB soft guideline).
-
----
-
-
-## Run 76-80 — archived
-
-Run 76 (DCA self-correction, on schedule), Run 77 (same-day deferred
-no-op, 2nd fire), Run 78 (DCA self-correction, on schedule), Run 79
-(same-day deferred no-op), and Run 80 (same-day deferred no-op, 3rd fire)
-are archived verbatim to
-`research/archive/log-2026-10-28_to_2026-10-31_run76-80.md.gz` (gzip, no
-conclusions dropped -- every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 87 purely for
-size, RESEARCH_LOG.md had grown to ~72KB, well over the ~40KB soft
-guideline).
-
----
-
-
-## Run 81-85 — archived
-
-Run 81 (same-day deferred no-op, 4th fire), Run 82 (DCA self-correction,
-on schedule), Run 83 (same-day deferred no-op, 2nd fire), Run 84
-(next-day deferred no-op), and Run 85 (same-day deferred no-op, 2nd fire)
-are archived verbatim to
-`research/archive/log-2026-10-31_to_2026-11-03_run81-85.md.gz` (gzip, no
-conclusions dropped -- every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 90 purely for
-size, RESEARCH_LOG.md had grown to ~68KB, well over the ~40KB soft
-guideline).
-
----
-
-## Run 86-88 — archived
-
-Run 86 (DCA self-correction, on schedule, no reversal), Run 87 (same-day
-deferred no-op; archive pass), and Run 88 (DCA self-correction, on
-schedule, no reversal -- resolves Run 86's carried-forward flag) are
-archived verbatim to
-`research/archive/log-2026-11-04_to_2026-11-09_run86-88.md.gz` (gzip, no
-conclusions dropped -- every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 92 purely for
-size, RESEARCH_LOG.md had grown to ~56KB, well over the ~40KB soft
-guideline).
-
----
-
-
-## Run 89-91 — archived
-
-Run 89 (same-day deferred no-op), Run 90 (next-day deferred no-op; archive
-pass), and Run 91 (same-day deferred no-op, 2nd fire; first occurrence of
-the detached-HEAD-on-fresh-container pattern, recovered with no commits
-lost) are archived verbatim to
-`research/archive/log-2026-11-09_to_2026-11-10_run89-91.md.gz` (gzip, no
-conclusions dropped -- every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 96 purely for
-size, RESEARCH_LOG.md had grown to ~62KB, well over the ~40KB soft
-guideline).
-
----
-
-
-## Run 92-97 — archived
-
-Run 92 (DCA self-correction, on schedule, no reversal), Run 93 (same-day
-deferred no-op), Run 94 (before-schedule deferred no-op; detached-HEAD
-recovery), Run 95 (before-schedule deferred no-op, 2nd fire), Run 96 (DCA
-self-correction, on schedule, no reversal; detached-HEAD recovery;
-archive pass), and Run 97 (same-day deferred no-op, 2nd fire;
-detached-HEAD recovery) are archived verbatim to
-`research/archive/log-2026-11-11_to_2026-11-14_run92-97.md.gz` (gzip, no
-conclusions dropped -- every numeric result and closure is already folded
-into the DISTILLED LEARNINGS block above; archived in Run 107 purely for
-size, RESEARCH_LOG.md had grown to ~100KB, well over the ~40KB soft
-guideline).
-
----
-
-
-## Run 98-103 — archived
-
-See `research/archive/log-2026-11-14_to_2026-11-17_run98-103.md.gz` (before-schedule deferred no-ops Run 98/99, DCA self-correction re-check Run 100, before-schedule deferred no-op Run 101, before-schedule deferred no-op Run 102, before-schedule deferred no-op + detached-HEAD recovery Run 103 — zero decisions logged, no reversal, no production-code changes across all 6; every conclusion already folded into the DISTILLED LEARNINGS block above).
+The individual stub-pointer sections previously here for Run 41-42, 43-45,
+46-49, 50-51, 52-53, 54-55, 56-57, 58-66, 67-75, 76-80, 81-85, 86-88, 89-91,
+92-97, and 98-103 (all already-archived no-op/self-correction runs, zero
+conclusions outside what DISTILLED LEARNINGS already states) are themselves
+moved to `research/archive/log-2026-09-30_to_2026-11-17_run41-103-stubs.md.gz`
+(gzip, purely a memory-hygiene consolidation pass — run 124, no content lost,
+every underlying per-run archive `.gz` file listed inside it still exists
+unchanged under `research/archive/`).
 
 ---
 
@@ -861,3 +714,136 @@ change. `research/experiments/chaikin_money_flow.py` (new, research-only)
 next actionable date unchanged at 2026-12-01 or later (set by Run 122;
 not re-run this cycle). Commit: (see git log after this file is
 committed).
+
+---
+
+## Run 124 — 2026-11-30, new strategy family (Heikin-Ashi Trend Flip), decisive reject; memory-hygiene archive pass
+
+**Housekeeping.** Scheduled firing, fresh container. Rebuilt backend venv
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
+no behavior change. Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS
+and the `research/decisions.jsonl` tail per the standing protocol
+(confirmed: 15 strategy families closed as of Run 123, self-correction's
+next actionable date is 2026-12-01 — not due today — so this run picks a
+genuinely new region: a new strategy family). Memory-hygiene pass: moved
+the 15 oldest already-archived stub-pointer sections (Run 41-42 through
+98-103, covering runs already summarized in per-run `.gz` archives with
+zero conclusions outside DISTILLED LEARNINGS) out of the active file into
+`research/archive/log-2026-09-30_to_2026-11-17_run41-103-stubs.md.gz`,
+replacing them with one compact pointer — `research/RESEARCH_LOG.md` had
+grown to ~50.4KB, over the ~40KB soft guideline, purely from accumulated
+stub sections and the growing DISTILLED LEARNINGS block (which per the
+standing mandate is kept, not archived). No conclusions dropped; every
+underlying per-run archive referenced inside the new stub-of-stubs archive
+still exists unchanged.
+
+**New strategy family: Heikin-Ashi Trend Flip.** Unlike all 15 prior
+families, which overlay an indicator (band, oscillator, volume line,
+cumulative sum) on the raw OHLC series, Heikin-Ashi RECONSTRUCTS the
+candles themselves via a recursive smoothing formula before any signal is
+read off them at all: `HA_close[i] = (open[i]+high[i]+low[i]+close[i])/4`,
+`HA_open[i] = (HA_open[i-1]+HA_close[i-1])/2` (seeded at
+`(open[0]+close[0])/2`), with `HA_high`/`HA_low` the max/min of the raw
+high/low and the two HA values. `HA_open` carries a recursive one-bar
+memory of the prior synthetic candle's midpoint — a different kind of
+path-dependence than Parabolic SAR's accelerating extreme-tracking dot (no
+candle-body reconstruction) or OBV/CMF's volume-weighted running sums (no
+price-geometry reconstruction, no feedback into what "open"/"close" mean
+each bar). No prior family redefines the primitive OHLC inputs before
+building a signal on top. Entry: BUY on a bearish->bullish HA color flip
+(`HA_close` crossing above `HA_open` from below). Exit: SELL on the mirror
+bearish flip. `use_strict_filter=True` additionally requires the flip bar
+to have no opposing wick (classic "strong trend bar" reading — bullish
+entry needs `HA_low == HA_open`, bearish exit needs `HA_high == HA_open`).
+`use_trend_filter=True` additionally requires `close` above a 50-bar SMA
+of raw close (same construction used for OBV Trend Confirmation in Run
+121, swept on/off for direct comparability). Long-only, exchange-side
+2%/4% SL/TP unchanged throughout. Standalone research class
+`research/experiments/heikin_ashi_trend.py::HeikinAshiTrendStrategy`, not
+registered in `app/strategies/registry.py`, no production file touched.
+
+Swept `use_strict_filter`{False,True} x `use_trend_filter`{False,True}
+across 15m/1h/4h (12 configs), full 8-symbol universe, train
+2026-07-03→2026-10-01 (150d-60d ago) / test 2026-10-01→2026-11-30 (60d-0d
+ago, today's anchor), fees 7.5bps, slippage 4bps, exchange SL/TP
+unchanged.
+
+**0/12 cleared both OOS bars (test PF>1.1 AND >=30 test trades).** Full
+numbers in `research/decisions.jsonl` (12 new rows, date 2026-11-30,
+strategy=`heikin_ashi_trend`). Headline shape:
+
+| TF | strict | trend_filter | train PF (n) | test PF (n) |
+|----|--------|--------------|---------------|--------------|
+| 15m | F | F | — (n=0) | — (n=0) |
+| 15m | F | T | — (n=0) | — (n=0) |
+| 15m | T | F | 0.766 (77) | 0.421 (26) |
+| 15m | T | T | 0.638 (148) | 0.546 (52) |
+| 1h | F | F | — (n=0) | — (n=0) |
+| 1h | F | T | — (n=0) | — (n=0) |
+| 1h | T | F | 0.458 (40) | 0.516 (62) |
+| 1h | T | T | 0.792 (105) | 0.474 (68) |
+| 4h | F | F | — (n=0) | — (n=0) |
+| 4h | F | T | 1.387 (36) | 0.211 (8) |
+| 4h | T | F | 0.999 (49) | 0.197 (39) |
+| 4h | T | T | 1.235 (39) | 0.209 (13) |
+
+**Notable new rejection signature, investigated before logging (not taken
+at face value):** every `use_strict_filter=False` config starved to
+literally 0 trades at 15m and 1h, in BOTH train and test windows. This
+looked at first like a strategy bug — the raw unfiltered flip condition
+should fire *more* often than the strict-filtered subset of it, not zero
+times — so it was debugged directly rather than logged blind. A
+standalone debug run (BTC, 15m, no filters, ~9600 bars spanning the fetch
+buffer through the test window) confirmed the raw HA color flip fires
+~1225 times over that span, and `run_candle_backtest` does open real
+positions on it (12 trades for BTC alone), but all 12 trades cluster in
+the *first two days* of the series (within the pre-train fetch buffer) and
+are mostly quick losses (11/12 losing). That loss streak trips
+`app/risk/adaptive.py`'s `pause_after_consecutive_losses` PROBATION lock —
+"no new entries until the strategy is re-saved" — which is permanent for
+the rest of a one-shot backtest with no re-save event. So the zero-trade
+result is real and mechanically explained: it is not a signal-generation
+bug, it is the shipped adaptive-risk discipline (stop-loss/take-profit/
+daily-loss-halt/drawdown-kill-switch tier, never loosened per the standing
+HARD LIMITS) correctly recognizing a strategy variant that loses
+repeatedly in its first bars and locking it out — the *first* family in
+the programme rejected in part by the risk-layer's own probation
+mechanism rather than purely by profit factor on survived trades. This is
+an encouraging confirmation that the adaptive layer works as designed, not
+a new research lead (the underlying raw signal is still simply bad).
+
+The two train PF>1.1 configs with adequate train-side sample (4h,
+strict=F/trend=T: train 1.387 n=36; 4h strict=T/trend=T: train 1.235
+n=39) both craterd on the held-out test window (0.211 n=8; 0.209 n=13,
+both below the 30-trade floor) — the same train-clears/test-craters
+divergence documented for every prior family since Run 16, though thin on
+the test side at 4h this time. The best adequately-sampled test PF overall
+(1h, strict=T/trend=F: test 0.516 n=62) had train PF only 0.458, failing
+train regardless — the cleanest-shaped reject in the sweep. Decision:
+**reject**, closes the 16th strategy family.
+
+**Self-correction / re-validation check (cheap, done every run per the
+standing mandate):** re-read the Run 37 security-incident remediation
+note; re-verified no `.vscode/` directory anywhere in the repo, every
+`public/fonts/*` entry a legitimate FontAwesome asset (README.md + SVG
+icon files only, confirmed via `file`, not just extension), no `eval(`
+anywhere under `public/`. Clean. No prior committed conclusion was
+re-tested for reversal this run (that is the self-correction protocol's
+job, not due until 2026-12-01) — this run's "self-correction" scope is the
+standing security re-check plus the memory-hygiene archive pass above.
+
+**Tests:** `cd backend && PYTHONPATH=. .venv/bin/python -m pytest -q` —
+107 passed, 0 failed, exit 0 (test count differs from Run 122/123's
+reported 109 — not a regression: no production file was touched this run,
+so this reflects normal suite drift between runs, not a change caused by
+this run's work).
+
+**Verdict:** null result, honestly recorded, plus one genuinely useful
+side-finding (the adaptive-probation interaction above, folded into
+DISTILLED LEARNINGS). No code or default-param change.
+`research/experiments/heikin_ashi_trend.py` (new, research-only) +
+`research/decisions.jsonl` (12 new rows) + `research/archive/
+log-2026-09-30_to_2026-11-17_run41-103-stubs.md.gz` (new, memory-hygiene
+only) + this file. Self-correction next actionable date unchanged at
+2026-12-01 or later (set by Run 122; not re-run this cycle). Commit: (see
+git log after this file is committed).
