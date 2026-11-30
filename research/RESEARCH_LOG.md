@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**122 runs, ~537+ configs, one standing positive finding (DCA dip-buy,
+**123 runs, ~549+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-120 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 121-122 are below in full. The
+archived" stub sections below); Run 121-123 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 13 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 15 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3): **trend_momentum** (EMA-cross+RSI+MACD, best train PF ever
 0.99 @15m); **mean_reversion** (BB+RSI, chronic "test clears/train doesn't"
 regime-luck signature, reproduced on 10+ orthogonal levers since Run 16);
@@ -148,7 +148,27 @@ debug run: unfiltered=24 vs filtered=26 trades on identical data — real
 path-dependent dynamics, not a bug) — but train PF never reached 1.1 at
 4h (0.513-0.631), so none had real train-side support. One 4h config
 showed test PF 1.299 at n=6, five short of the 30-trade floor, with train
-PF 0.631 also failing — not a near-miss worth re-sweeping). 1m/5m are
+PF 0.631 also failing — not a near-miss worth re-sweeping); **Chaikin
+Money Flow (CMF) zero/band-cross** (Run 123 — per-bar Close Location Value
+`((close-low)-(high-close))/(high-low)` times that bar's volume, summed
+over a rolling window and divided by summed volume into a bounded [-1,1]
+oscillator; BUY on CMF crossing above +band, SELL on crossing below -band;
+the first construction using intrabar close-location rather than inter-bar
+direction (vs OBV), carrying zero price-level information (vs VWAP), and
+with no RSI/momentum transform anywhere in its lineage (vs Stochastic
+RSI/RSI divergence) — built directly from raw OHLCV geometry weighted by
+volume. Swept period{20,50} x band{0.0,0.05} across 15m/1h/4h, 12 configs.
+0/12 cleared both OOS bars. Best train PF 1.564 (4h, period=50, band=0.0,
+n=54 adequate) craterd to test PF 0.331 (n=64 adequate) — the same
+train-clears/test-craters divergence as every prior family, now reproduced
+on a second mechanically distinct volume-pressure construction after OBV.
+Two more 4h configs (period=20 band=0.05, period=50 band=0.05) showed the
+identical shape. Best test PF overall 0.505 (1h, period=20, band=0.05,
+n=93 adequate) had train PF only 0.849 (fails train anyway). Plain
+zero-cross (band=0.0) starved to 0 trades at most 15m/1h/4h x period=20
+combinations — a real property of this bounded oscillator at shorter
+lookbacks without a band filter, not a bug, confirmed by period=50 trading
+normally at 1h/4h). 1m/5m are
 catastrophic at any strategy
 (fee drag dominates, PF 0.01-0.09 @1m). 1d starves trend_momentum/
 mean_reversion on trade count; grid@1d has no economically meaningful
@@ -333,10 +353,12 @@ date: 2026-11-29 or later** (set by Run 118). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 14 strategy families (OBV Trend
-Confirmation closed Run 121, the first pure cumulative volume-flow
-construction, mechanically distinct from all 13 prior families including
-Parabolic SAR Stop-and-Reverse closed Run 120, the first stateful
+Every concretely-scoped axis — 15 strategy families (Chaikin Money Flow
+zero/band-cross closed Run 123, the first intrabar close-location
+volume-pressure construction, mechanically distinct from all 14 prior
+families including OBV Trend Confirmation closed Run 121, the first pure
+cumulative volume-flow construction, Parabolic SAR Stop-and-Reverse closed
+Run 120, the first stateful
 accelerating trailing-stop construction, Stochastic RSI Crossover closed
 Run 117, the first pure second-order RSI-oscillator construction, and
 Keltner Channel Breakout closed Run 116, the first direct
@@ -754,3 +776,88 @@ data). Commit: (see git log after this file is committed). Honesty over
 optimism: the 16th consecutive self-correction check (counting Run 32's
 original validation) continues to show the same thing — a small, noisy,
 economically trivial dip-buy effect, never a reversal.
+
+---
+
+## Run 123 — 2026-11-30, new strategy family (Chaikin Money Flow), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container (confirmed a stale
+local `main` ref / detached-HEAD state at session start — `origin/main`
+was already correctly at Run 122's commit `d5a2d71`; no data loss,
+`git checkout main && git merge --ff-only origin/main` restored normal
+branch tracking before any new commit). Read DISTILLED LEARNINGS and the
+`decisions.jsonl` tail per the standing protocol. Self-correction's next
+actionable date (set by Run 122) is 2026-12-01 — not yet due today — so
+this run picks a genuinely new region: a new strategy family rather than
+another self-correction re-check.
+
+**New strategy family: Chaikin Money Flow (CMF) zero/band-cross.** Per-bar
+Close Location Value `((close-low)-(high-close))/(high-low)` (continuous
+[-1,1] read of where the close landed inside its own bar's range) times
+that bar's volume, summed over a rolling `period`-bar window and divided
+by summed volume into a bounded [-1,1] oscillator. BUY when CMF crosses
+above `+band`, SELL when it crosses below `-band` (`band=0.0` is the
+classic zero-cross). Mechanically distinct from all 14 prior families —
+most directly from OBV Trend Confirmation (Run 121): OBV accumulates
+`sign(close.diff())*volume` into an unbounded running total needing its
+own derived moving-average crossover to signal; CMF uses intrabar
+close-location (not inter-bar direction), is self-bounded by construction,
+and needs no derived MA. Also distinct from VWAP Band Reversion (carries
+zero price-level information) and every RSI-derived oscillator (no
+RSI/momentum transform in its lineage at all — built directly from raw
+OHLCV geometry). Standalone research class
+`research/experiments/chaikin_money_flow.py::ChaikinMoneyFlowStrategy`,
+not registered in `app/strategies/registry.py`, no production file
+touched.
+
+Swept `period`{20,50} x `band`{0.0,0.05} across 15m/1h/4h (12 configs),
+full 8-symbol universe, train 2026-07-03→2026-10-01 (150d-60d ago) /
+test 2026-10-01→2026-11-30 (60d-0d ago, today's anchor), fees 7.5bps,
+slippage 4bps, exchange SL/TP unchanged.
+
+**0/12 cleared both OOS bars (test PF>1.1 AND >=30 test trades).** Full
+numbers in `research/decisions.jsonl` (12 new rows, date 2026-11-30,
+strategy=`chaikin_money_flow`). Headline shape:
+
+| TF | period | band | train PF (n) | test PF (n) |
+|----|--------|------|---------------|--------------|
+| 4h | 50 | 0.0 | 1.564 (54) | 0.331 (64) |
+| 4h | 20 | 0.05 | 1.119 (45) | 0.156 (45) |
+| 4h | 50 | 0.05 | 1.15 (79) | 0.485 (48) |
+| 1h | 20 | 0.05 | 0.849 (46) | 0.505 (93) |
+| 1h | 50 | 0.05 | 0.982 (105) | 0.342 (87) |
+| 15m | 50 | 0.05 | 0.535 (110) | 0.199 (35) |
+
+The three train PF>1.1 configs (all 4h) all craterd on the held-out test
+window — the same train-clears/test-craters divergence documented for
+every prior family since Run 16, now reproduced on a second, mechanically
+distinct volume-pressure construction after OBV. The best test PF overall
+(0.505, 1h period=20 band=0.05, n=93 adequate) had train PF only 0.849,
+failing train regardless. Plain zero-cross (`band=0.0`) starved to 0
+trades at most 15m/1h x period=20/50 and 4h period=20 combinations — CMF
+stays pinned to one side of zero for long stretches at shorter
+periods/lookbacks without a band filter to require a real re-cross; this
+is a real property of the bounded oscillator (confirmed by period=50
+trading normally — 29-54 train trades — at 1h/4h), not a bug, and those
+starved configs are noise, not evidence either way. Decision: **reject**,
+closes the 15th strategy family.
+
+**Self-correction / re-validation check (cheap, done every run per the
+standing mandate):** re-read the Run 37 security-incident remediation
+note; re-verified no `.vscode/` directory anywhere in the repo, every
+`public/fonts/*` file a legitimate FontAwesome asset (checked via file
+size + magic bytes, not just extension), no `eval(` under `public/`. Clean.
+No prior committed conclusion was re-tested for reversal this run (that is
+the self-correction protocol's job, not due until 2026-12-01) — this run's
+"self-correction" scope is limited to the standing security re-check.
+
+**Tests:** `cd backend && PYTHONPATH=. .venv/bin/python -m pytest -q` —
+109 passed, 0 failed, exit 0 (matching Run 122's count exactly, no
+production code touched this run so no drift expected).
+
+**Verdict:** null result, honestly recorded. No code or default-param
+change. `research/experiments/chaikin_money_flow.py` (new, research-only)
++ `research/decisions.jsonl` (12 new rows) + this file. Self-correction
+next actionable date unchanged at 2026-12-01 or later (set by Run 122;
+not re-run this cycle). Commit: (see git log after this file is
+committed).
