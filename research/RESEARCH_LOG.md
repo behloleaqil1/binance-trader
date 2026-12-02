@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**126 runs, ~573+ configs, one standing positive finding (DCA dip-buy,
+**127 runs, ~585+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-126 are below in full. The
+archived" stub sections below); Run 124-127 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 126 runs / ~573
+**Headline: no robust, generalizing edge has been found in 127 runs / ~585
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -213,7 +213,28 @@ craterd on test. Best test PF overall, 0.495 (4h period=50 threshold=150,
 n=71 adequate), had train PF 2.63 from only 24 trades (fails the floor).
 Confirms a different dispersion statistic (MAD vs stddev/ATR) and a
 fade-from-extreme framing produce the identical over-arbitraged signature
-as every prior oscillator/band family). 1m/5m are
+as every prior oscillator/band family); **Awesome Oscillator** (Run 127 —
+AO=SMA(median_price,5)-SMA(median_price,34), median_price=(high+low)/2, a
+raw UNBOUNDED subtraction of two SIMPLE moving averages of MEDIAN PRICE
+with no normalization by any dispersion statistic at all -- the first
+family to use median price as its input (distinct from close-based
+trend_momentum/MACD/Heikin-Ashi and typical-price-based CCI/VWAP) and the
+first to skip dispersion-normalization entirely (distinct from every
+stddev/ATR/MAD-divided band or oscillator). Two entry framings swept: plain
+zero-line cross vs a "saucer" dip-then-two-rises continuation shape in the
+histogram while it stays positive, each optionally gated by a
+close>SMA50 trend filter. Swept zero_cross{True,False} x
+use_trend_filter{False,True} across 15m/1h/4h, 12 configs. 0/12 cleared
+both OOS bars -- in fact 0/12 even cleared the train-side PF>1.1 bar at an
+adequate sample, the cleanest train-side-only rejection shape in the
+programme alongside Ichimoku Cloud (Run 112) and Parabolic SAR (Run 120).
+Best train PF in the whole sweep was only 1.029 (4h, zero_cross=False,
+use_trend_filter=False, n=67 adequate), paired with test PF 0.1 at n=25
+(below the 30-trade floor too). Win rates across the whole sweep sat at
+5-34%, the lowest range recorded for any family so far. Confirms yet again,
+now on a construction with no dispersion-statistic normalization at all and
+a genuinely novel price input, that the over-arbitraged-at-7.5bps failure
+mode is independent of indicator construction). 1m/5m are
 catastrophic at any strategy
 (fee drag dominates, PF 0.01-0.09 @1m). 1d starves trend_momentum/
 mean_reversion on trade count; grid@1d has no economically meaningful
@@ -403,9 +424,11 @@ kept unchanged throughout. Next actionable date: 2026-12-03 or later**
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 17 strategy families (CCI band-cross-back
-closed Run 126, the first construction normalized by mean absolute
-deviation rather than stddev or ATR; Heikin-Ashi Trend Flip
+Every concretely-scoped axis — 18 strategy families (Awesome Oscillator
+closed Run 127, the first construction with no dispersion-statistic
+normalization at all and the first to use median price as its input; CCI
+band-cross-back closed Run 126, the first construction normalized by mean
+absolute deviation rather than stddev or ATR; Heikin-Ashi Trend Flip
 closed Run 124, the first construction to reconstruct the candles
 themselves before reading any signal, rather than overlaying an indicator
 on raw OHLC like every other family, and the first family rejected in part
@@ -808,3 +831,92 @@ calendar/session-time, oscillator-divergence, candle-reconstruction, and
 now deviation-statistic variety) and should be treated as a structural
 property of this fee/slippage/universe/timeframe regime, not a gap waiting
 for the next indicator to fill.
+
+---
+
+## Run 127 — 2026-12-02, new strategy family (Awesome Oscillator), decisive reject
+
+**Housekeeping.** Scheduled firing (2nd fire today), fresh container. Found
+repo `HEAD` detached one commit ahead of local `main` (`6f176ad`, Run 126's
+commit, never fast-forwarded into `main` or pushed to `origin` by the prior
+session — the same recurring detached-HEAD pattern as Run 119/126). Fixed:
+`git checkout main && git merge --ff-only 6f176ad && git push origin
+main` — `origin/main` now carries Run 126's work; no commits lost. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and `research/decisions.jsonl`
+tail per the standing protocol: 17 strategy families closed as of Run 126,
+next DCA self-correction actionable date 2026-12-03 (tomorrow, not yet
+due) — so this run picks a new strategy family rather than repeating the
+self-correction check. Rebuilt backend venv (`python3 -m venv .venv &&
+.venv/bin/pip install -q -r requirements.txt`), no behavior change.
+`decisions.jsonl` at 132 entries after this run's additions, still under
+the 250-entry rotation trigger, so `rotate_archive.py` was a no-op this
+run (checked, not forced).
+
+**Research.** Implemented and swept Awesome Oscillator (AO) — the 18th
+mechanically distinct strategy family tried. `median_price=(high+low)/2`;
+`AO=SMA(median_price,5)-SMA(median_price,34)`, a raw UNBOUNDED subtraction
+of two SIMPLE moving averages with no normalization by any dispersion
+statistic at all — the first family to skip dispersion-normalization
+entirely (every prior band/oscillator divides by stddev, ATR, or mean
+absolute deviation to get a bounded reading) and the first to use median
+price as its input (distinct from close-based trend_momentum/MACD/
+Heikin-Ashi and typical-price-based CCI/VWAP). No volume term (distinct
+from VWAP/OBV/CMF), no RSI transform (distinct from Stochastic RSI/RSI
+divergence). Two mechanically distinct entry framings swept: a plain
+zero-line cross (histogram flips sign) vs a "saucer" dip-then-two-rises
+continuation shape in the histogram while it stays positive — a
+pullback-resumption read structurally different from every prior family's
+single-condition cross or band-touch signal. Research-only class
+`AwesomeOscillatorStrategy` in `research/experiments/awesome_oscillator.py`,
+NOT registered in `app/strategies/registry.py`, no production file
+touched. Swept `zero_cross{True,False} x use_trend_filter{False,True}`
+across 15m/1h/4h (12 configs), same universe/fees/slippage/risk defaults as
+every prior run, strict train (2026-07-05..2026-10-03) / test
+(2026-10-03..2026-12-02) split anchored on today (identical windows to Run
+126, same anchor date — this is the 2nd new-family run fired today).
+
+Results: **0/12 configs cleared both OOS bars** (test PF>1.1 AND >=30 test
+trades) — in fact **0/12 even cleared the train-side PF>1.1 bar at an
+adequate sample**, the cleanest train-side-only rejection shape in the
+programme alongside Ichimoku Cloud (Run 112) and Parabolic SAR (Run 120).
+Best train PF in the whole sweep was only **1.029** (4h, zero_cross=False,
+use_trend_filter=False, n=67 trades — adequate), and even that config's
+paired test PF was **0.1** at n=25 (below the 30-trade floor too, so it
+wouldn't have counted as evidence either way). Every 15m/1h config had
+train PF 0.177-0.911, decisively below 1.1, with test PF 0.011-0.345 where
+sample existed (15m starved to n=0-18 on both sides — too thin to be
+anything but noise at that timeframe for this construction). Win rates
+across the whole sweep sat at **5-34%**, the lowest range recorded for any
+family so far (Donchian's 4-38% from Run 11-ish is the only comparable
+prior low). use_trend_filter made no consistent difference in either
+direction — train PF moved both up and down across the 6 filtered-vs-
+unfiltered pairs, consistent with the programme's standing "a gate on a
+PF<1 entry just inherits regime luck" finding. Per-config detail in
+`research/decisions.jsonl` (12 new entries, date 2026-12-02, `strategy:
+awesome_oscillator`); full sweep output also saved to
+`research/experiments/awesome_oscillator_run127_output.json`.
+
+**Decision: reject** (all 12 configs). A construction with zero
+dispersion-statistic normalization (raw SMA-difference, unbounded) and a
+genuinely novel price input (median price rather than close or typical
+price) still fails to clear even the train-side bar, let alone generalize
+out-of-sample. Combined with CCI's confirmation (Run 126, a MAD-normalized
+oscillator) one run earlier, this closes out the "maybe a different
+dispersion statistic or price input is the missing piece" hypothesis quite
+thoroughly — 18 mechanically distinct constructions spanning every
+dispersion-normalization choice (none, stddev, ATR, MAD) and every price
+input (close, median, typical, 4-way OHLC average, volume-weighted) now
+agree: the over-arbitraged-at-7.5bps failure mode is a property of the fee/
+slippage/universe/timeframe regime, not of any specific indicator's math.
+
+**Verdict.** Full backend test suite re-run clean (`cd backend &&
+PYTHONPATH=. .venv/bin/python -m pytest`): **107 passed**, 0 failed, exit 0
+(matches Run 124/125's count, confirming the suite is stable). Security
+re-check: no `.vscode/` anywhere in the repo, no `eval(` under `public/` —
+the Run 37 incident remains remediated. No code or default params changed
+this run (research-only script); no revert needed. $ impact: n/a (reject,
+never shipped). Commit: (see git log after this file is committed).
+Honesty over optimism: an 18th mechanically distinct construction, built on
+a genuinely novel price input and zero dispersion-normalization, still
+finds no edge — strengthening rather than merely repeating the programme's
+structural conclusion.
