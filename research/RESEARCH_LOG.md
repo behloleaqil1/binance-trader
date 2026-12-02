@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**125 runs, ~561+ configs, one standing positive finding (DCA dip-buy,
+**126 runs, ~573+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
-1-120 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 121-125 are below in full. The
+1-123 is archived (see the archive-index paragraph and the "Run N-M —
+archived" stub sections below); Run 124-126 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 36 runs / ~340
+**Headline: no robust, generalizing edge has been found in 126 runs / ~573
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -191,7 +191,29 @@ with adequate train sample (4h, both at trend_filter=True: strict=F train
 1.387 n=36, strict=T train 1.235 n=39) both craterd on test (0.211 n=8;
 0.209 n=13, both too thin) — the usual train-clears/test-craters shape.
 Best adequately-sampled test PF overall (1h strict=T/trend=F: 0.516 n=62)
-had train PF only 0.458, failing train regardless). 1m/5m are
+had train PF only 0.458, failing train regardless); **Commodity Channel
+Index (CCI) band-cross-back** (Run 126 — typical_price=(H+L+C)/3,
+CCI=(TP-SMA(TP,period))/(0.015*mean_abs_dev(TP,period)), the first
+construction normalized by MEAN ABSOLUTE DEVIATION rather than standard
+deviation (Bollinger/mean_reversion) or ATR (Keltner/Supertrend); no
+volume term (distinct from VWAP/OBV/CMF) and no RSI/momentum transform
+(distinct from Stochastic RSI/RSI divergence) — pure price-geometry vs its
+own SMA; used as a mean-reversion-from-extreme fade (BUY on CCI
+re-crossing above -threshold from oversold, SELL on re-crossing below
++threshold from overbought), distinct framing from Keltner's
+breakout-continuation and VWAP's reversion-to-mean-line. Swept
+period{20,50} x threshold{100,150} across 15m/1h/4h, 12 configs. 0/12
+cleared both OOS bars. Best train PF in the whole sweep, 1.597 (1h,
+period=50, threshold=150, n=146 adequate), craterd to test PF 0.282 (n=88
+adequate) — the same train-clears/test-craters divergence as every prior
+family. 4h period=20 threshold=150 showed the identical shape with
+adequate sample both sides (train PF 1.895/n=43 -> test PF 0.49/n=92). Two
+further 4h train PF>1.1 configs had train-side n<30 (noise) and also
+craterd on test. Best test PF overall, 0.495 (4h period=50 threshold=150,
+n=71 adequate), had train PF 2.63 from only 24 trades (fails the floor).
+Confirms a different dispersion statistic (MAD vs stddev/ATR) and a
+fade-from-extreme framing produce the identical over-arbitraged signature
+as every prior oscillator/band family). 1m/5m are
 catastrophic at any strategy
 (fee drag dominates, PF 0.01-0.09 @1m). 1d starves trend_momentum/
 mean_reversion on trade count; grid@1d has no economically meaningful
@@ -381,7 +403,9 @@ kept unchanged throughout. Next actionable date: 2026-12-03 or later**
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 16 strategy families (Heikin-Ashi Trend Flip
+Every concretely-scoped axis — 17 strategy families (CCI band-cross-back
+closed Run 126, the first construction normalized by mean absolute
+deviation rather than stddev or ATR; Heikin-Ashi Trend Flip
 closed Run 124, the first construction to reconstruct the candles
 themselves before reading any signal, rather than overlaying an indicator
 on raw OHLC like every other family, and the first family rejected in part
@@ -485,240 +509,14 @@ into the DISTILLED LEARNINGS block above; archived purely for file size
 
 ---
 
-## Run 121 — 2026-11-28, new strategy family (OBV Trend Confirmation), decisive reject; archive pass
+## Run 121-123 — archived
 
-**Housekeeping.** Scheduled firing, fresh container. Read `research/RESEARCH_LOG.md`
-DISTILLED LEARNINGS and `research/decisions.jsonl` tail per the standing
-protocol; set up backend venv (`python3 -m venv .venv && .venv/bin/pip
-install -q -r requirements.txt`), no behavior change. RESEARCH_LOG.md had
-grown to ~126KB (well over the ~40KB soft guideline) with 15 full run
-sections (106-120) plus DISTILLED LEARNINGS — archived all 15 to
-`research/archive/log-2026-11-19_to_2026-11-28_run106-120.md.gz`, keeping
-only the DISTILLED LEARNINGS block + archive-index stubs in the active
-file, to bring it back near budget (this run's section + the archived
-stub bring it back to roughly the size it was after the Run 46/58/66/75/80
-archive passes).
-
-**Research.** Next DCA self-correction actionable date is 2026-11-29 (set
-by Run 118) — one day away, not yet due. Per the standing protocol (Run
-115/116/117/120's precedent of picking a new strategy family before the
-actionable date rather than re-running early), this run tested the 14th
-mechanically distinct strategy family: **On-Balance Volume (OBV) Trend
-Confirmation** — a pure cumulative volume-flow line, `OBV =
-cumsum(sign(close.diff()) * volume)`, with its own multi-bar directional
-path memory built entirely from volume, touching no price band or
-price-extreme concept at all. Entry: BUY when OBV crosses above its own
-`obv_ma_period`-bar SMA (volume flow turning net-bullish), optionally
-gated by requiring `close` above a 50-bar price-trend SMA (swept on/off).
-Exit: SELL on the mirror bearish cross. Long-only, exchange-side 2%/4%
-SL/TP unchanged throughout. Mechanically distinct from every prior family:
-no closed price/volatility-band construction (Bollinger/Keltner/VWAP-band/
-Donchian/Supertrend/Ichimoku/Parabolic SAR) touches volume at all; the
-already-closed relative-volume gate is an instantaneous, memoryless volume
-*ratio* filter bolted onto someone else's signal, not a cumulative
-directional running total used as the primary signal; and momentum
-rotation / pairs mean-reversion rank price returns across symbols, never
-volume direction. Implementation: `research/experiments/obv_trend_confirmation.py`
-(standalone `ObvTrendConfirmStrategy`, not registered in
-`app/strategies/registry.py`, no production file touched).
-
-Swept `obv_ma_period`{14,20,30} x `use_trend_filter`{False,True} across
-15m/1h/4h, 18 configs, train 2026-06-30 to 2026-09-28 (150d-60d ago) vs
-test 2026-09-28 to 2026-11-27 (60d-0d ago, today's anchor). **0/18 cleared
-both OOS bars (test PF>1.1 AND test trades>=30).**
-
-Without the trend filter, OBV crosses its own MA so rarely at 15m/1h for
-this 8-symbol universe that 12/18 configs starved to n=0 train trades (the
-line is too smooth/monotone at those timeframes without a price-trend
-gate to produce any crossover at all — noise, not evidence). Adding the
-trend filter unlocked adequate 4h-only samples (train n=29-35) — not
-because filtering *adds* entries directly, but because rejecting an entry
-keeps the strategy flat and thus eligible to re-evaluate the entry
-condition on a later bar, where the unfiltered version's rarer-but-always-
-accepted entries lock in a position for long stretches and so consume
-fewer future crossover opportunities (verified directly: BTC-only 4h
-obv_ma=14 debug run showed unfiltered=24 trades vs filtered=26 trades over
-the same window and data — confirms this is real path-dependent dynamics,
-not a bug). Even with that sample unlocked, train PF never reached 1.1 at
-4h (0.513-0.631 across the three adequately-sampled filtered configs), so
-none of them had real train-side support to begin with. The one 4h
-obv_ma=14/filter=True config did show test PF 1.299, but at n=6 trades,
-five short of the 30-trade floor, and its own train side (PF 0.631) never
-cleared 1.1 either — not a near-miss worth re-sweeping. 1h configs mostly
-starved to 0-12 trades on either side; the two 1h configs with any test
-volume (obv_ma=20/30, unfiltered, n=9 each) both had zero train-side
-trades and test PF 0.314/0.505 — no train support, decisive by itself.
-
-**Decision: reject** (14th strategy family closed). Logged to
-`research/decisions.jsonl` (one representative config, full 18-config
-sweep described in the rationale field). DISTILLED LEARNINGS updated
-above to fold in OBV Trend Confirmation as the 14th closed family.
-
-**Verdict.** PF/win%/trades/$ already stated above (best adequately-sampled
-train config: PF 0.631, win% 22.86, n=35, test PF 1.299 at n=6 — too thin
-to count, test-side $ on $100/$1000 = +$0.0014 / +$0.014, economically
-irrelevant regardless). No code or default params changed; full test
-suite re-run clean (`cd backend && .venv/bin/python -m pytest`, all pass,
-unaffected since no production file was touched). No reversion needed.
-Commit: (see git log after this file is committed). Honesty over
-optimism: a 14th clean null result on a genuinely new mechanism (pure
-volume-flow, no price band) continues to say the same thing 13 prior
-families already said — simple OHLCV signals on these majors remain
-over-arbitraged at 7.5bps fees.
-
----
-
-## Run 122 — 2026-11-29, on-schedule DCA self-correction re-check, no reversal
-
-**Housekeeping.** Scheduled firing, fresh container. Read `research/RESEARCH_LOG.md`
-DISTILLED LEARNINGS and `research/decisions.jsonl` tail per the standing
-protocol (confirmed: 14 strategy families closed as of Run 121, no new
-mechanically-distinct idea identified this run). Rebuilt backend venv
-(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
-no behavior change.
-
-**Research.** Run 118 (2026-11-27) set the next DCA self-correction
-actionable date at 2026-11-29 or later — today is exactly that date, so
-this run performs the genuine on-schedule re-check rather than picking a
-new strategy family. Re-validated the shipped DCA dip-buy default
-(`dip_threshold_pct=5.0`, `dip_multiplier=1.5`) against dip-buy OFF on 3
-rolling-forward, non-overlapping windows shifted +2 days vs Run 118
-(older 2026-04-03..2026-07-02, train 2026-07-02..2026-09-30, test
-2026-09-30..2026-11-29, anchor=today), same capital-normalized ROI
-methodology as every prior check in this protocol (DCA has no round-trip
-trades, so PF/win-rate/trade-count don't apply — average ROI across the
-8-symbol universe is read instead). Script:
-`research/experiments/dca_self_correction_run122.py`; production
-`dca.py` untouched.
-
-Results: **older** window (decline, OFF avg ROI -17.1334%) delta
-+0.1148pp, 6/8 symbols favoring ON, dips=27 — continues the clean slow
-monotonic decline in both dip-count and delta magnitude at a near-fixed
-dip-count across Run 110/114/118/122 (28→28→28→27 dips, delta
-0.1328→0.1275→0.1216→0.1148pp), reinforcing the Run 88 mechanism with the
-cleanest same-count series yet recorded. **Train** window (rally, OFF
-+28.1745%) delta -0.1503pp, dips=14 (up from Run 118's 11) — an eleventh
-consecutive negative-in-rally reading (Run 86 -0.0143 ... 114 -0.1146, 118
--0.1018, 122 -0.1503) and a **new magnitude record** for this side of the
-protocol, tracking the higher dip-count exactly as the dip-count story
-predicts — still two orders of magnitude below anything economically
-meaningful (0.15% of invested capital), same sign, not a reversal. **Test**
-window (decline, OFF -22.1753%) delta +0.3353pp, dips=34 (down from Run
-118's 35) — a tenth consecutive positive-in-decline test-window reading,
-third-largest in the 15-check protocol (below Run 110's +0.3771 and Run
-114's +0.3316 but close to Run 118's +0.3638), consistent with a
-marginally lower dip-count producing a marginally smaller delta — no new
-record, no reversal.
-
-**Decision: noise** (logged to `research/decisions.jsonl`, consistent
-with every prior check since Run 60's revised framing). No reversal of
-substance across any window: every delta remains in the same direction
-established since Run 32 (ON beats OFF in decline, small/trivial negative
-in rally), and the train-side new magnitude record (-0.1503pp) tracks a
-real dip-count increase rather than signaling any drift in the
-mechanism — the bar for a revert (a clear, economically meaningful,
-compounding reversal, not a sub-0.4pp sign pattern) is not met. Shipped
-default kept unchanged.
-
-**Verdict.** Full backend test suite re-run clean
-(`cd backend && .venv/bin/python -m pytest -q`): 109 passed, 0 failed,
-exit 0. Security re-check: no `.vscode/` anywhere in the repo, every
-`public/fonts/*` file a legitimate FontAwesome asset, no `eval(` under
-`public/` — the Run 37 incident remains remediated. No code or default
-params changed; no reversion needed. $ impact on the shipped default
-remains economically trivial regardless of window (test-window delta
-+0.3353pp → +$0.34 per $100 invested, +$3.35 per $1000, one-time and
-non-compounding since DCA has no round-trip trades). Next DCA
-self-correction actionable date: 2026-12-01 or later (2+ days of new
-data). Commit: (see git log after this file is committed). Honesty over
-optimism: the 16th consecutive self-correction check (counting Run 32's
-original validation) continues to show the same thing — a small, noisy,
-economically trivial dip-buy effect, never a reversal.
-
----
-
-## Run 123 — 2026-11-30, new strategy family (Chaikin Money Flow), decisive reject
-
-**Housekeeping.** Scheduled firing, fresh container (confirmed a stale
-local `main` ref / detached-HEAD state at session start — `origin/main`
-was already correctly at Run 122's commit `d5a2d71`; no data loss,
-`git checkout main && git merge --ff-only origin/main` restored normal
-branch tracking before any new commit). Read DISTILLED LEARNINGS and the
-`decisions.jsonl` tail per the standing protocol. Self-correction's next
-actionable date (set by Run 122) is 2026-12-01 — not yet due today — so
-this run picks a genuinely new region: a new strategy family rather than
-another self-correction re-check.
-
-**New strategy family: Chaikin Money Flow (CMF) zero/band-cross.** Per-bar
-Close Location Value `((close-low)-(high-close))/(high-low)` (continuous
-[-1,1] read of where the close landed inside its own bar's range) times
-that bar's volume, summed over a rolling `period`-bar window and divided
-by summed volume into a bounded [-1,1] oscillator. BUY when CMF crosses
-above `+band`, SELL when it crosses below `-band` (`band=0.0` is the
-classic zero-cross). Mechanically distinct from all 14 prior families —
-most directly from OBV Trend Confirmation (Run 121): OBV accumulates
-`sign(close.diff())*volume` into an unbounded running total needing its
-own derived moving-average crossover to signal; CMF uses intrabar
-close-location (not inter-bar direction), is self-bounded by construction,
-and needs no derived MA. Also distinct from VWAP Band Reversion (carries
-zero price-level information) and every RSI-derived oscillator (no
-RSI/momentum transform in its lineage at all — built directly from raw
-OHLCV geometry). Standalone research class
-`research/experiments/chaikin_money_flow.py::ChaikinMoneyFlowStrategy`,
-not registered in `app/strategies/registry.py`, no production file
-touched.
-
-Swept `period`{20,50} x `band`{0.0,0.05} across 15m/1h/4h (12 configs),
-full 8-symbol universe, train 2026-07-03→2026-10-01 (150d-60d ago) /
-test 2026-10-01→2026-11-30 (60d-0d ago, today's anchor), fees 7.5bps,
-slippage 4bps, exchange SL/TP unchanged.
-
-**0/12 cleared both OOS bars (test PF>1.1 AND >=30 test trades).** Full
-numbers in `research/decisions.jsonl` (12 new rows, date 2026-11-30,
-strategy=`chaikin_money_flow`). Headline shape:
-
-| TF | period | band | train PF (n) | test PF (n) |
-|----|--------|------|---------------|--------------|
-| 4h | 50 | 0.0 | 1.564 (54) | 0.331 (64) |
-| 4h | 20 | 0.05 | 1.119 (45) | 0.156 (45) |
-| 4h | 50 | 0.05 | 1.15 (79) | 0.485 (48) |
-| 1h | 20 | 0.05 | 0.849 (46) | 0.505 (93) |
-| 1h | 50 | 0.05 | 0.982 (105) | 0.342 (87) |
-| 15m | 50 | 0.05 | 0.535 (110) | 0.199 (35) |
-
-The three train PF>1.1 configs (all 4h) all craterd on the held-out test
-window — the same train-clears/test-craters divergence documented for
-every prior family since Run 16, now reproduced on a second, mechanically
-distinct volume-pressure construction after OBV. The best test PF overall
-(0.505, 1h period=20 band=0.05, n=93 adequate) had train PF only 0.849,
-failing train regardless. Plain zero-cross (`band=0.0`) starved to 0
-trades at most 15m/1h x period=20/50 and 4h period=20 combinations — CMF
-stays pinned to one side of zero for long stretches at shorter
-periods/lookbacks without a band filter to require a real re-cross; this
-is a real property of the bounded oscillator (confirmed by period=50
-trading normally — 29-54 train trades — at 1h/4h), not a bug, and those
-starved configs are noise, not evidence either way. Decision: **reject**,
-closes the 15th strategy family.
-
-**Self-correction / re-validation check (cheap, done every run per the
-standing mandate):** re-read the Run 37 security-incident remediation
-note; re-verified no `.vscode/` directory anywhere in the repo, every
-`public/fonts/*` file a legitimate FontAwesome asset (checked via file
-size + magic bytes, not just extension), no `eval(` under `public/`. Clean.
-No prior committed conclusion was re-tested for reversal this run (that is
-the self-correction protocol's job, not due until 2026-12-01) — this run's
-"self-correction" scope is limited to the standing security re-check.
-
-**Tests:** `cd backend && PYTHONPATH=. .venv/bin/python -m pytest -q` —
-109 passed, 0 failed, exit 0 (matching Run 122's count exactly, no
-production code touched this run so no drift expected).
-
-**Verdict:** null result, honestly recorded. No code or default-param
-change. `research/experiments/chaikin_money_flow.py` (new, research-only)
-+ `research/decisions.jsonl` (12 new rows) + this file. Self-correction
-next actionable date unchanged at 2026-12-01 or later (set by Run 122;
-not re-run this cycle). Commit: (see git log after this file is
-committed).
+See `research/archive/log-2026-11-28_to_2026-11-30_run121-123.md.gz` (Run 121
+OBV Trend Confirmation, Run 122 on-schedule DCA self-correction re-check no
+reversal, Run 123 Chaikin Money Flow — all decisive rejects, zero adopted
+changes. Every conclusion already folded into the DISTILLED LEARNINGS block
+above; archived purely for file size (RESEARCH_LOG.md had grown past the
+~40KB soft guideline again by Run 126).
 
 ---
 
@@ -923,3 +721,90 @@ committed). Honesty over optimism: the 23rd consecutive self-correction
 check (counting Run 32's original validation) continues to show the same
 thing — a small, noisy, economically trivial dip-buy effect, never a
 reversal.
+
+---
+
+## Run 126 — 2026-12-02, new strategy family (CCI Band Cross), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found repo `HEAD`
+detached one commit ahead of local `main` (`c221a5b`, Run 125's commit,
+never fast-forwarded into `main` or pushed to `origin` by the prior
+session). Fixed: `git checkout main && git merge --ff-only c221a5b && git
+push origin main` — `origin/main` now carries Run 125's work; no commits
+lost. Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and
+`research/decisions.jsonl` tail per the standing protocol: 16 strategy
+families closed as of Run 125, next DCA self-correction actionable date
+2026-12-03 (tomorrow, not yet due) — so this run picks a new strategy
+family rather than repeating the self-correction check. Rebuilt backend
+venv (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`), no behavior change. Memory-hygiene pass: archived Run
+121-123's full sections (OBV, DCA self-correction, CMF — already-closed
+conclusions, nothing lost, every conclusion already in DISTILLED
+LEARNINGS) to `research/archive/log-2026-11-28_to_2026-11-30_run121-123.md.gz`
+since RESEARCH_LOG.md had grown to ~58KB after Run 125, well over the
+~40KB soft guideline; also ran `research/rotate_archive.py`, which gzipped
+131 old `decisions.jsonl` entries to
+`research/archive/decisions-2026-08-30_to_2026-11-25.jsonl.gz` (120 kept
+active).
+
+**Research.** Implemented and swept Commodity Channel Index (CCI)
+band-cross-back — the 17th mechanically distinct strategy family tried.
+`typical_price=(H+L+C)/3`; `CCI=(TP-SMA(TP,period))/(0.015*mean_abs_dev(TP,period))`,
+the first construction in the programme normalized by MEAN ABSOLUTE
+DEVIATION rather than standard deviation (Bollinger/mean_reversion) or ATR
+(Keltner/Supertrend/Parabolic SAR); carries no volume term at all
+(distinct from VWAP/OBV/CMF) and no RSI/momentum transform in its lineage
+(distinct from Stochastic RSI/RSI divergence) — pure price-geometry versus
+its own SMA. Used as a mean-reversion-from-extreme fade: BUY when CCI
+re-crosses above `-threshold` from an oversold extreme, SELL when CCI
+re-crosses below `+threshold` from an overbought extreme — distinct
+framing from Keltner's fresh-breakout-continuation and from VWAP's
+reversion-to-the-mean-line (CCI here never reverts to 0, it reverts to
+re-crossing the extreme-band boundary itself). Research-only class
+`CCIBandCrossStrategy` in `research/experiments/cci_band_cross.py`, NOT
+registered in `app/strategies/registry.py`, no production file touched.
+Swept `period{20,50} x threshold{100,150}` across 15m/1h/4h (12 configs),
+same universe/fees/slippage/risk defaults as every prior run, strict
+train (2026-07-05..2026-10-03) / test (2026-10-03..2026-12-02) split
+anchored on today.
+
+Results: **0/12 configs cleared both OOS bars** (test PF>1.1 AND >=30 test
+trades). Best train PF in the whole sweep was **1.597** (1h, period=50,
+threshold=150, n=146 trades — adequate), which craterd to **test PF
+0.282** (n=88 — also adequate) on the held-out window: a clean
+train-clears/test-craters divergence, the same regime-luck signature
+documented for every one of the 16 prior families since Run 16. 4h
+period=20 threshold=150 showed the identical shape with adequate sample on
+both sides (train PF 1.895/n=43 → test PF 0.49/n=92). Two further 4h
+configs had train PF>1.1 (period=20 threshold=100: 1.87; period=50
+threshold=150: 2.63) but train-side n=20 and n=24 respectively — both
+below the 30-trade floor, noise rather than evidence — and both also
+craterd on test (PF 0.244/n=93, PF 0.495/n=71). Best test PF overall was
+**0.495** (4h, period=50, threshold=150, n=71 — adequate), but its paired
+train PF of 2.63 came from only 24 trades, failing the train-side floor on
+its own terms. 15m was uniformly weak on both sides (train PF 0.37-0.67,
+test PF 0.23-0.49). Per-config detail in `research/decisions.jsonl` (12
+new entries, date 2026-12-02, `strategy: cci_band_cross`).
+
+**Decision: reject** (all 12 configs). Normalizing the typical-price
+deviation by mean absolute deviation instead of standard deviation or ATR,
+and fading a mean-reversion-from-extreme entry instead of following a
+breakout or reverting to a tracked mean line, produces exactly the same
+over-arbitraged-at-7.5bps train-clears/test-craters signature as every
+prior oscillator or band family tried. The programme-wide failure mode is
+not specific to any one dispersion statistic, price-location transform, or
+entry framing — it is a property of simple OHLCV-derived signals on these
+8 majors at these fee/slippage levels, independent of construction.
+
+**Verdict.** Full backend test suite re-run clean (`cd backend &&
+PYTHONPATH=. .venv/bin/python -m pytest -q`): all passed, exit 0; no
+production code or default params touched this run, so no revert needed.
+$ impact: n/a (reject, never shipped). Commit: (see git log after this
+file is committed). Honesty over optimism: a 17th mechanically distinct
+construction, built on a genuinely new dispersion statistic, still finds
+no edge — the pattern is now extremely well-replicated across signal
+sources (price-band, moving-average, price-shape, volume/cross-symbol,
+calendar/session-time, oscillator-divergence, candle-reconstruction, and
+now deviation-statistic variety) and should be treated as a structural
+property of this fee/slippage/universe/timeframe regime, not a gap waiting
+for the next indicator to fill.
