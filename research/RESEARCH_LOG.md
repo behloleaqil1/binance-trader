@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**128 runs, ~588+ configs, one standing positive finding (DCA dip-buy,
+**129 runs, ~612+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-128 are below in full. The
+archived" stub sections below); Run 124-129 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 127 runs / ~585
+**Headline: no robust, generalizing edge has been found in 129 runs / ~612
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 18 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 19 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). Condensed Run 128 (memory-hygiene pass — full
 per-family prose for Run 112-127 preserved verbatim in
 `research/archive/` per the run-section pointers below; nothing lost, only
@@ -83,14 +83,22 @@ MAD-normalized construction, 0/12, best train PF 1.597@1h/n=146 → test
 0.282/n=88); **Awesome Oscillator** (Run 127, unbounded SMA-of-
 median-price difference, first zero-dispersion-normalization
 construction, 0/12, didn't even clear the train side, best train PF only
-1.029@4h). Generalization (18/18 families): the over-arbitraged-at-7.5bps
-train-clears/test-craters failure mode is independent of dispersion
-statistic (none/stddev/ATR/MAD), price input (close/median/typical/
-4-way-OHLC/volume-weighted), and entry framing (fade/breakout/
-trend-follow/divergence/candle-reconstruction). 1m/5m are catastrophic at
-any strategy (fee drag dominates, PF 0.01-0.09@1m). 1d starves
-trend_momentum/mean_reversion on trade count; grid@1d has no economically
-meaningful return.
+1.029@4h); **Aroon Indicator** (Run 129, time-since-N-period-high/low
+construction — bounded [0,100] by bar-count arithmetic rather than any
+dispersion statistic, the first family built on elapsed-time-since-extreme
+rather than price/volume level; crossover vs threshold entry framings,
+0/24, best train PF 1.169@4h/n=46 → test 0.175/n=46, and uniquely low win
+rates throughout the whole sweep, 3-42%, vs typically-higher-but-still-
+losing win rates in most prior families). Generalization (19/19 families):
+the over-arbitraged-at-7.5bps train-clears/test-craters failure mode is
+independent of dispersion statistic (none/stddev/ATR/MAD), price input
+(close/median/typical/4-way-OHLC/volume-weighted), entry framing (fade/
+breakout/trend-follow/divergence/candle-reconstruction), and now also
+independent of whether the signal reads price LEVEL at all (Aroon reads
+only elapsed bars since an extreme, no price magnitude in the formula).
+1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
+1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
+economically meaningful return.
 
 ### Closed — gates / confirmation mechanisms (do not re-tune)
 **ADX(14)** floor/ceiling gate (both directions tried); **relative-volume**
@@ -283,7 +291,9 @@ actionable date: 2026-12-05 or later** (set by Run 128). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 18 strategy families (Awesome Oscillator
+Every concretely-scoped axis — 19 strategy families (Aroon Indicator
+closed Run 129, the first construction built on elapsed time since an
+extreme rather than any price/volume level; Awesome Oscillator
 closed Run 127, the first construction with no dispersion-statistic
 normalization at all and the first to use median price as its input; CCI
 band-cross-back closed Run 126, the first construction normalized by mean
@@ -494,3 +504,74 @@ noisy, economically trivial dip-buy effect, never a reversal, and this
 run's simultaneous same-dip-count/different-delta exception on *both*
 sides of the protocol sharpens rather than weakens that "noisy, not a
 mechanism" read.
+
+---
+
+## Run 129 — 2026-12-03, Aroon Indicator (new strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found repo `HEAD`
+detached four commits ahead of local `main` (Run 125-128's commits never
+fast-forwarded into `main` or pushed to `origin` by the prior session —
+the same recurring pattern as Run 109/111/119/126/128). Fixed:
+`git branch -f main <HEAD> && git checkout main && git push origin main`
+— `origin/main` now carries Run 125-128's work; no commits lost. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
+`research/decisions.jsonl` per the standing protocol: 18 strategy families
+closed as of Run 128, next DCA self-correction actionable date
+2026-12-05 — **not yet due** — so this run tests a new strategy family
+rather than repeating the self-correction check. Rebuilt backend venv
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
+no behavior change.
+
+**Research.** Picked the **Aroon Indicator** (Tushar Chande) as the 19th
+mechanically distinct family: AroonUp/AroonDown read only the elapsed bar
+count since the most recent N-period high/low, bounded [0,100] by the
+bar-counting arithmetic itself — no prior family in the programme is built
+on a time-since-extreme measure rather than a price- or volume-LEVEL
+statistic (Donchian, the closest relative, reads the *level* of the same
+rolling high/low channel, not how recently each edge was set).
+`research/experiments/aroon_indicator.py` (standalone, not registered in
+`app/strategies/registry.py`, no production files touched). Swept
+period∈{14,25} × mode∈{crossover: AroonUp crosses above AroonDown,
+threshold: AroonUp≥70 and AroonDown≤30} × trend_filter∈{False,True} ×
+timeframe∈{15m,1h,4h} = 24 configs, same train/test split, universe, fees,
+and anti-noise bar as every prior family test. Full numbers in
+`research/decisions.jsonl` (24 new entries, `strategy: aroon_indicator`)
+and `research/experiments/aroon_indicator_run129_output.json`.
+
+**Result: 0/24 cleared both OOS bars.** Best train-side config was 4h
+period=25 threshold/no-trend-filter: TRAIN pf=1.169/n=46 (the only train
+PF to clear 1.1 in the whole sweep) → TEST pf=0.175/n=46 — the same
+train-clears/test-craters divergence seen in every prior family. One
+15m/period=14/threshold/trend_filter=True config showed TEST pf=1.395, but
+on only 7 test trades (TRAIN pf=0.03, decisively failing on the train side
+too) — classic small-sample noise, not a signal. Win rates were uniformly
+low across the entire sweep (3-42%, median ~25%), markedly lower than most
+prior families' near-miss configs (which often had 30-45% win rates with
+a few large winners) — Aroon's bar-count signal fires more false starts
+per real trend change than price-magnitude signals do, a new qualitative
+observation worth keeping even though the quantitative conclusion is the
+same reject.
+
+**Decision: reject** (all 24 configs). Rationale: fails the standard
+anti-noise bar by a wide margin on every config that has adequate sample
+size; the one test-side PF>1.1 reading is on too few trades to mean
+anything and is contradicted by a failing train side. No new mechanism
+avoids the over-arbitraged-at-7.5bps failure mode — this generalizes the
+finding to a construction with no price-magnitude or volume term
+whatsoever, the most mechanically distinct family tried yet.
+
+**Verdict.** Full backend test suite re-run clean (`cd backend &&
+PYTHONPATH=. .venv/bin/python -m pytest -q`): all tests passed, exit 0.
+Security re-check: no `.vscode/` anywhere in the repo, no `eval(` under
+`public/` — the Run 37 incident remains remediated.
+`research/rotate_archive.py` run: 157 entries, still under the 250-entry
+rotation trigger, no-op this run. `RESEARCH_LOG.md` at ~37KB after this
+section, still under the ~40KB soft guideline — no archive pass needed
+this run. No production code or default params changed (research-only
+script, nothing in `app/` touched); no revert needed. Commit: (see git log
+after this file is committed). Honesty over optimism: a 19th consecutive
+mechanically-distinct-family reject, with zero surviving candidates
+anywhere in the programme — the only standing positive finding remains
+DCA's already-shipped dip-buy feature, re-validated on its own schedule
+(next check due 2026-12-05 or later).

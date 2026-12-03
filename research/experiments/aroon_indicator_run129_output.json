@@ -1,0 +1,508 @@
+{
+  "sweep": [
+    {
+      "label": "15m aroon(period=14,mode=crossover,trend_filter=False)",
+      "params": {
+        "timeframe": "15m",
+        "period": 14,
+        "mode": "crossover",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      }
+    },
+    {
+      "label": "15m aroon(period=14,mode=crossover,trend_filter=True)",
+      "params": {
+        "timeframe": "15m",
+        "period": 14,
+        "mode": "crossover",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.305,
+        "win_pct": 30.43,
+        "trades": 23,
+        "avg_ret_pct": -0.0186
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 1,
+        "avg_ret_pct": -0.0017
+      }
+    },
+    {
+      "label": "15m aroon(period=14,mode=threshold,trend_filter=False)",
+      "params": {
+        "timeframe": "15m",
+        "period": 14,
+        "mode": "threshold",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.033,
+        "win_pct": 14.29,
+        "trades": 7,
+        "avg_ret_pct": -0.0171
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      }
+    },
+    {
+      "label": "15m aroon(period=14,mode=threshold,trend_filter=True)",
+      "params": {
+        "timeframe": "15m",
+        "period": 14,
+        "mode": "threshold",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.03,
+        "win_pct": 14.29,
+        "trades": 7,
+        "avg_ret_pct": -0.0092
+      },
+      "test": {
+        "pf": 1.395,
+        "win_pct": 14.29,
+        "trades": 7,
+        "avg_ret_pct": 0.0027
+      }
+    },
+    {
+      "label": "15m aroon(period=25,mode=crossover,trend_filter=False)",
+      "params": {
+        "timeframe": "15m",
+        "period": 25,
+        "mode": "crossover",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 3,
+        "avg_ret_pct": -0.0068
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      }
+    },
+    {
+      "label": "15m aroon(period=25,mode=crossover,trend_filter=True)",
+      "params": {
+        "timeframe": "15m",
+        "period": 25,
+        "mode": "crossover",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.245,
+        "win_pct": 28.57,
+        "trades": 35,
+        "avg_ret_pct": -0.0529
+      },
+      "test": {
+        "pf": 0.839,
+        "win_pct": 30.56,
+        "trades": 36,
+        "avg_ret_pct": -0.0087
+      }
+    },
+    {
+      "label": "15m aroon(period=25,mode=threshold,trend_filter=False)",
+      "params": {
+        "timeframe": "15m",
+        "period": 25,
+        "mode": "threshold",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 4,
+        "avg_ret_pct": -0.003
+      },
+      "test": {
+        "pf": 0.73,
+        "win_pct": 16.67,
+        "trades": 12,
+        "avg_ret_pct": -0.004
+      }
+    },
+    {
+      "label": "15m aroon(period=25,mode=threshold,trend_filter=True)",
+      "params": {
+        "timeframe": "15m",
+        "period": 25,
+        "mode": "threshold",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 6,
+        "avg_ret_pct": -0.0055
+      },
+      "test": {
+        "pf": 0.645,
+        "win_pct": 26.67,
+        "trades": 15,
+        "avg_ret_pct": -0.0065
+      }
+    },
+    {
+      "label": "1h aroon(period=14,mode=crossover,trend_filter=False)",
+      "params": {
+        "timeframe": "1h",
+        "period": 14,
+        "mode": "crossover",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 1,
+        "avg_ret_pct": -0.01
+      },
+      "test": {
+        "pf": 0.26,
+        "win_pct": 25.0,
+        "trades": 8,
+        "avg_ret_pct": -0.0084
+      }
+    },
+    {
+      "label": "1h aroon(period=14,mode=crossover,trend_filter=True)",
+      "params": {
+        "timeframe": "1h",
+        "period": 14,
+        "mode": "crossover",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.41,
+        "win_pct": 17.86,
+        "trades": 28,
+        "avg_ret_pct": -0.0476
+      },
+      "test": {
+        "pf": 0.088,
+        "win_pct": 10.0,
+        "trades": 10,
+        "avg_ret_pct": -0.0156
+      }
+    },
+    {
+      "label": "1h aroon(period=14,mode=threshold,trend_filter=False)",
+      "params": {
+        "timeframe": "1h",
+        "period": 14,
+        "mode": "threshold",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.615,
+        "win_pct": 42.11,
+        "trades": 19,
+        "avg_ret_pct": -0.0256
+      },
+      "test": {
+        "pf": 0.083,
+        "win_pct": 21.88,
+        "trades": 32,
+        "avg_ret_pct": -0.0372
+      }
+    },
+    {
+      "label": "1h aroon(period=14,mode=threshold,trend_filter=True)",
+      "params": {
+        "timeframe": "1h",
+        "period": 14,
+        "mode": "threshold",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.416,
+        "win_pct": 26.19,
+        "trades": 42,
+        "avg_ret_pct": -0.0637
+      },
+      "test": {
+        "pf": 0.302,
+        "win_pct": 23.68,
+        "trades": 38,
+        "avg_ret_pct": -0.0415
+      }
+    },
+    {
+      "label": "1h aroon(period=25,mode=crossover,trend_filter=False)",
+      "params": {
+        "timeframe": "1h",
+        "period": 25,
+        "mode": "crossover",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.441,
+        "win_pct": 31.91,
+        "trades": 47,
+        "avg_ret_pct": -0.0721
+      },
+      "test": {
+        "pf": 0.146,
+        "win_pct": 13.33,
+        "trades": 30,
+        "avg_ret_pct": -0.0573
+      }
+    },
+    {
+      "label": "1h aroon(period=25,mode=crossover,trend_filter=True)",
+      "params": {
+        "timeframe": "1h",
+        "period": 25,
+        "mode": "crossover",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.643,
+        "win_pct": 30.0,
+        "trades": 110,
+        "avg_ret_pct": -0.1288
+      },
+      "test": {
+        "pf": 0.081,
+        "win_pct": 3.45,
+        "trades": 29,
+        "avg_ret_pct": -0.0566
+      }
+    },
+    {
+      "label": "1h aroon(period=25,mode=threshold,trend_filter=False)",
+      "params": {
+        "timeframe": "1h",
+        "period": 25,
+        "mode": "threshold",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.458,
+        "win_pct": 30.43,
+        "trades": 69,
+        "avg_ret_pct": -0.0789
+      },
+      "test": {
+        "pf": 0.294,
+        "win_pct": 16.67,
+        "trades": 18,
+        "avg_ret_pct": -0.0327
+      }
+    },
+    {
+      "label": "1h aroon(period=25,mode=threshold,trend_filter=True)",
+      "params": {
+        "timeframe": "1h",
+        "period": 25,
+        "mode": "threshold",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.968,
+        "win_pct": 37.25,
+        "trades": 153,
+        "avg_ret_pct": -0.0183
+      },
+      "test": {
+        "pf": 0.105,
+        "win_pct": 10.0,
+        "trades": 30,
+        "avg_ret_pct": -0.0653
+      }
+    },
+    {
+      "label": "4h aroon(period=14,mode=crossover,trend_filter=False)",
+      "params": {
+        "timeframe": "4h",
+        "period": 14,
+        "mode": "crossover",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.325,
+        "win_pct": 22.64,
+        "trades": 53,
+        "avg_ret_pct": -0.104
+      },
+      "test": {
+        "pf": 0.34,
+        "win_pct": 12.5,
+        "trades": 24,
+        "avg_ret_pct": -0.0479
+      }
+    },
+    {
+      "label": "4h aroon(period=14,mode=crossover,trend_filter=True)",
+      "params": {
+        "timeframe": "4h",
+        "period": 14,
+        "mode": "crossover",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.582,
+        "win_pct": 27.88,
+        "trades": 104,
+        "avg_ret_pct": -0.1271
+      },
+      "test": {
+        "pf": 0.553,
+        "win_pct": 19.05,
+        "trades": 21,
+        "avg_ret_pct": -0.029
+      }
+    },
+    {
+      "label": "4h aroon(period=14,mode=threshold,trend_filter=False)",
+      "params": {
+        "timeframe": "4h",
+        "period": 14,
+        "mode": "threshold",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": -0.0043
+      },
+      "test": {
+        "pf": 0.423,
+        "win_pct": 21.05,
+        "trades": 19,
+        "avg_ret_pct": -0.0371
+      }
+    },
+    {
+      "label": "4h aroon(period=14,mode=threshold,trend_filter=True)",
+      "params": {
+        "timeframe": "4h",
+        "period": 14,
+        "mode": "threshold",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.198,
+        "win_pct": 10.71,
+        "trades": 28,
+        "avg_ret_pct": -0.0826
+      },
+      "test": {
+        "pf": 0.255,
+        "win_pct": 15.0,
+        "trades": 20,
+        "avg_ret_pct": -0.0512
+      }
+    },
+    {
+      "label": "4h aroon(period=25,mode=crossover,trend_filter=False)",
+      "params": {
+        "timeframe": "4h",
+        "period": 25,
+        "mode": "crossover",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 0.782,
+        "win_pct": 32.43,
+        "trades": 37,
+        "avg_ret_pct": -0.0234
+      },
+      "test": {
+        "pf": 0.123,
+        "win_pct": 18.42,
+        "trades": 38,
+        "avg_ret_pct": -0.1136
+      }
+    },
+    {
+      "label": "4h aroon(period=25,mode=crossover,trend_filter=True)",
+      "params": {
+        "timeframe": "4h",
+        "period": 25,
+        "mode": "crossover",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.696,
+        "win_pct": 29.17,
+        "trades": 72,
+        "avg_ret_pct": -0.0678
+      },
+      "test": {
+        "pf": 0.053,
+        "win_pct": 4.0,
+        "trades": 25,
+        "avg_ret_pct": -0.0866
+      }
+    },
+    {
+      "label": "4h aroon(period=25,mode=threshold,trend_filter=False)",
+      "params": {
+        "timeframe": "4h",
+        "period": 25,
+        "mode": "threshold",
+        "use_trend_filter": false
+      },
+      "train": {
+        "pf": 1.169,
+        "win_pct": 39.13,
+        "trades": 46,
+        "avg_ret_pct": 0.007
+      },
+      "test": {
+        "pf": 0.175,
+        "win_pct": 10.87,
+        "trades": 46,
+        "avg_ret_pct": -0.1235
+      }
+    },
+    {
+      "label": "4h aroon(period=25,mode=threshold,trend_filter=True)",
+      "params": {
+        "timeframe": "4h",
+        "period": 25,
+        "mode": "threshold",
+        "use_trend_filter": true
+      },
+      "train": {
+        "pf": 0.972,
+        "win_pct": 35.71,
+        "trades": 56,
+        "avg_ret_pct": -0.0284
+      },
+      "test": {
+        "pf": 0.077,
+        "win_pct": 2.94,
+        "trades": 34,
+        "avg_ret_pct": -0.1087
+      }
+    }
+  ]
+}
