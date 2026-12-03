@@ -1,0 +1,339 @@
+{
+  "windows": {
+    "on": {
+      "older": {
+        "per_symbol": {
+          "BTC": {
+            "invested": 1372.5,
+            "unrealized_pnl": -134.1477,
+            "roi_pct": -9.774,
+            "dip_buys_fired": 1
+          },
+          "ETH": {
+            "invested": 1395.0,
+            "unrealized_pnl": -133.139,
+            "roi_pct": -9.544,
+            "dip_buys_fired": 4
+          },
+          "SOL": {
+            "invested": 1402.5,
+            "unrealized_pnl": 50.1652,
+            "roi_pct": 3.5768,
+            "dip_buys_fired": 5
+          },
+          "BNB": {
+            "invested": 1380.0,
+            "unrealized_pnl": -56.9706,
+            "roi_pct": -4.1283,
+            "dip_buys_fired": 2
+          },
+          "XRP": {
+            "invested": 1372.5,
+            "unrealized_pnl": -129.1956,
+            "roi_pct": -9.4132,
+            "dip_buys_fired": 1
+          },
+          "LINK": {
+            "invested": 1410.0,
+            "unrealized_pnl": -102.4149,
+            "roi_pct": -7.2635,
+            "dip_buys_fired": 6
+          },
+          "DOGE": {
+            "invested": 1395.0,
+            "unrealized_pnl": -225.1479,
+            "roi_pct": -16.1396,
+            "dip_buys_fired": 4
+          },
+          "ADA": {
+            "invested": 1395.0,
+            "unrealized_pnl": -127.7803,
+            "roi_pct": -9.1599,
+            "dip_buys_fired": 4
+          }
+        },
+        "avg_roi_pct": -7.7307,
+        "total_invested": 11122.5,
+        "total_dips": 27
+      },
+      "train": {
+        "per_symbol": {
+          "BTC": {
+            "invested": 1365.0,
+            "unrealized_pnl": 267.1648,
+            "roi_pct": 19.5725,
+            "dip_buys_fired": 0
+          },
+          "ETH": {
+            "invested": 1365.0,
+            "unrealized_pnl": 350.5922,
+            "roi_pct": 25.6844,
+            "dip_buys_fired": 0
+          },
+          "SOL": {
+            "invested": 1365.0,
+            "unrealized_pnl": 498.1056,
+            "roi_pct": 36.4913,
+            "dip_buys_fired": 0
+          },
+          "BNB": {
+            "invested": 1365.0,
+            "unrealized_pnl": 289.8682,
+            "roi_pct": 21.2358,
+            "dip_buys_fired": 0
+          },
+          "XRP": {
+            "invested": 1387.5,
+            "unrealized_pnl": 302.8985,
+            "roi_pct": 21.8305,
+            "dip_buys_fired": 3
+          },
+          "LINK": {
+            "invested": 1402.5,
+            "unrealized_pnl": 591.4945,
+            "roi_pct": 42.1743,
+            "dip_buys_fired": 5
+          },
+          "DOGE": {
+            "invested": 1387.5,
+            "unrealized_pnl": 243.0616,
+            "roi_pct": 17.518,
+            "dip_buys_fired": 3
+          },
+          "ADA": {
+            "invested": 1395.0,
+            "unrealized_pnl": 351.6355,
+            "roi_pct": 25.2068,
+            "dip_buys_fired": 4
+          }
+        },
+        "avg_roi_pct": 26.2142,
+        "total_invested": 11032.5,
+        "total_dips": 15
+      },
+      "test": {
+        "per_symbol": {
+          "BTC": {
+            "invested": 937.5,
+            "unrealized_pnl": -176.8529,
+            "roi_pct": -18.8643,
+            "dip_buys_fired": 3
+          },
+          "ETH": {
+            "invested": 960.0,
+            "unrealized_pnl": -206.7855,
+            "roi_pct": -21.5402,
+            "dip_buys_fired": 6
+          },
+          "SOL": {
+            "invested": 952.5,
+            "unrealized_pnl": -190.2407,
+            "roi_pct": -19.9728,
+            "dip_buys_fired": 5
+          },
+          "BNB": {
+            "invested": 937.5,
+            "unrealized_pnl": -147.5306,
+            "roi_pct": -15.7366,
+            "dip_buys_fired": 3
+          },
+          "XRP": {
+            "invested": 937.5,
+            "unrealized_pnl": -183.2479,
+            "roi_pct": -19.5464,
+            "dip_buys_fired": 3
+          },
+          "LINK": {
+            "invested": 945.0,
+            "unrealized_pnl": -168.7356,
+            "roi_pct": -17.8556,
+            "dip_buys_fired": 4
+          },
+          "DOGE": {
+            "invested": 945.0,
+            "unrealized_pnl": -167.596,
+            "roi_pct": -17.735,
+            "dip_buys_fired": 4
+          },
+          "ADA": {
+            "invested": 960.0,
+            "unrealized_pnl": -222.2667,
+            "roi_pct": -23.1528,
+            "dip_buys_fired": 6
+          }
+        },
+        "avg_roi_pct": -19.3005,
+        "total_invested": 7575.0,
+        "total_dips": 34
+      }
+    },
+    "off": {
+      "older": {
+        "per_symbol": {
+          "BTC": {
+            "invested": 1365.0,
+            "unrealized_pnl": -134.1635,
+            "roi_pct": -9.8288,
+            "dip_buys_fired": 0
+          },
+          "ETH": {
+            "invested": 1365.0,
+            "unrealized_pnl": -134.4016,
+            "roi_pct": -9.8463,
+            "dip_buys_fired": 0
+          },
+          "SOL": {
+            "invested": 1365.0,
+            "unrealized_pnl": 44.457,
+            "roi_pct": 3.2569,
+            "dip_buys_fired": 0
+          },
+          "BNB": {
+            "invested": 1365.0,
+            "unrealized_pnl": -56.2502,
+            "roi_pct": -4.1209,
+            "dip_buys_fired": 0
+          },
+          "XRP": {
+            "invested": 1365.0,
+            "unrealized_pnl": -129.1181,
+            "roi_pct": -9.4592,
+            "dip_buys_fired": 0
+          },
+          "LINK": {
+            "invested": 1365.0,
+            "unrealized_pnl": -99.5377,
+            "roi_pct": -7.2921,
+            "dip_buys_fired": 0
+          },
+          "DOGE": {
+            "invested": 1365.0,
+            "unrealized_pnl": -219.4962,
+            "roi_pct": -16.0803,
+            "dip_buys_fired": 0
+          },
+          "ADA": {
+            "invested": 1365.0,
+            "unrealized_pnl": -128.6435,
+            "roi_pct": -9.4244,
+            "dip_buys_fired": 0
+          }
+        },
+        "avg_roi_pct": -7.8494,
+        "total_invested": 10920.0,
+        "total_dips": 0
+      },
+      "train": {
+        "per_symbol": {
+          "BTC": {
+            "invested": 1365.0,
+            "unrealized_pnl": 267.1648,
+            "roi_pct": 19.5725,
+            "dip_buys_fired": 0
+          },
+          "ETH": {
+            "invested": 1365.0,
+            "unrealized_pnl": 350.5922,
+            "roi_pct": 25.6844,
+            "dip_buys_fired": 0
+          },
+          "SOL": {
+            "invested": 1365.0,
+            "unrealized_pnl": 498.1056,
+            "roi_pct": 36.4913,
+            "dip_buys_fired": 0
+          },
+          "BNB": {
+            "invested": 1365.0,
+            "unrealized_pnl": 289.8682,
+            "roi_pct": 21.2358,
+            "dip_buys_fired": 0
+          },
+          "XRP": {
+            "invested": 1365.0,
+            "unrealized_pnl": 301.6774,
+            "roi_pct": 22.1009,
+            "dip_buys_fired": 0
+          },
+          "LINK": {
+            "invested": 1365.0,
+            "unrealized_pnl": 582.2781,
+            "roi_pct": 42.6577,
+            "dip_buys_fired": 0
+          },
+          "DOGE": {
+            "invested": 1365.0,
+            "unrealized_pnl": 242.5104,
+            "roi_pct": 17.7663,
+            "dip_buys_fired": 0
+          },
+          "ADA": {
+            "invested": 1365.0,
+            "unrealized_pnl": 347.4071,
+            "roi_pct": 25.4511,
+            "dip_buys_fired": 0
+          }
+        },
+        "avg_roi_pct": 26.37,
+        "total_invested": 10920.0,
+        "total_dips": 0
+      },
+      "test": {
+        "per_symbol": {
+          "BTC": {
+            "invested": 915.0,
+            "unrealized_pnl": -174.3657,
+            "roi_pct": -19.0564,
+            "dip_buys_fired": 0
+          },
+          "ETH": {
+            "invested": 915.0,
+            "unrealized_pnl": -199.5565,
+            "roi_pct": -21.8094,
+            "dip_buys_fired": 0
+          },
+          "SOL": {
+            "invested": 915.0,
+            "unrealized_pnl": -189.0875,
+            "roi_pct": -20.6653,
+            "dip_buys_fired": 0
+          },
+          "BNB": {
+            "invested": 915.0,
+            "unrealized_pnl": -145.6748,
+            "roi_pct": -15.9207,
+            "dip_buys_fired": 0
+          },
+          "XRP": {
+            "invested": 915.0,
+            "unrealized_pnl": -180.8902,
+            "roi_pct": -19.7694,
+            "dip_buys_fired": 0
+          },
+          "LINK": {
+            "invested": 915.0,
+            "unrealized_pnl": -165.7499,
+            "roi_pct": -18.1147,
+            "dip_buys_fired": 0
+          },
+          "DOGE": {
+            "invested": 915.0,
+            "unrealized_pnl": -164.8105,
+            "roi_pct": -18.0121,
+            "dip_buys_fired": 0
+          },
+          "ADA": {
+            "invested": 915.0,
+            "unrealized_pnl": -211.5571,
+            "roi_pct": -23.121,
+            "dip_buys_fired": 0
+          }
+        },
+        "avg_roi_pct": -19.5586,
+        "total_invested": 7320.0,
+        "total_dips": 0
+      }
+    }
+  },
+  "anchor": "2026-12-03"
+}
