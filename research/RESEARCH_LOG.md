@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**129 runs, ~612+ configs, one standing positive finding (DCA dip-buy,
+**130 runs, ~628+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-129 are below in full. The
+archived" stub sections below); Run 124-130 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 129 runs / ~612
+**Headline: no robust, generalizing edge has been found in 130 runs / ~628
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 19 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 20 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). Condensed Run 128 (memory-hygiene pass — full
 per-family prose for Run 112-127 preserved verbatim in
 `research/archive/` per the run-section pointers below; nothing lost, only
@@ -89,14 +89,25 @@ dispersion statistic, the first family built on elapsed-time-since-extreme
 rather than price/volume level; crossover vs threshold entry framings,
 0/24, best train PF 1.169@4h/n=46 → test 0.175/n=46, and uniquely low win
 rates throughout the whole sweep, 3-42%, vs typically-higher-but-still-
-losing win rates in most prior families). Generalization (19/19 families):
-the over-arbitraged-at-7.5bps train-clears/test-craters failure mode is
-independent of dispersion statistic (none/stddev/ATR/MAD), price input
-(close/median/typical/4-way-OHLC/volume-weighted), entry framing (fade/
-breakout/trend-follow/divergence/candle-reconstruction), and now also
-independent of whether the signal reads price LEVEL at all (Aroon reads
-only elapsed bars since an extreme, no price magnitude in the formula).
-1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
+losing win rates in most prior families); **Linear Regression Channel**
+(Run 130, OLS least-squares trend-line fit over a trailing window with a
+residual-stddev band, the first construction using a least-squares fit
+rather than a moving average or raw rolling-high/low level as its center
+line, and the first dispersion statistic based on fit residuals rather
+than price-around-an-average, ATR, or MAD; reversion vs breakout entry
+framings on the same channel, 0/16, set new train-PF records for the
+programme at 4h (breakout, period=50, k=2.0: TRAIN pf=1.889/n=79 → TEST
+pf=0.0/n=6; period=50, k=1.5: TRAIN pf=1.818/n=111 → TEST pf=0.177/n=13)
+while every test side on an adequately-sized config still collapsed to
+0.08-0.37). Generalization (20/20 families): the over-arbitraged-at-7.5bps
+train-clears/test-craters failure mode is independent of dispersion
+statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
+typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
+trend-follow/divergence/candle-reconstruction), whether the signal reads
+price LEVEL at all (Aroon reads only elapsed bars since an extreme), and
+now also independent of whether the trend line itself is a moving average
+or a least-squares fit (Linear Regression Channel is the first to use the
+latter). 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
 
@@ -291,9 +302,12 @@ actionable date: 2026-12-05 or later** (set by Run 128). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 19 strategy families (Aroon Indicator
-closed Run 129, the first construction built on elapsed time since an
-extreme rather than any price/volume level; Awesome Oscillator
+Every concretely-scoped axis — 20 strategy families (Linear Regression
+Channel closed Run 130, the first construction to use a least-squares fit
+as its center line rather than any moving average or raw rolling-high/low
+level, and the first dispersion statistic based on OLS-fit residuals;
+Aroon Indicator closed Run 129, the first construction built on elapsed
+time since an extreme rather than any price/volume level; Awesome Oscillator
 closed Run 127, the first construction with no dispersion-statistic
 normalization at all and the first to use median price as its input; CCI
 band-cross-back closed Run 126, the first construction normalized by mean
@@ -573,5 +587,99 @@ script, nothing in `app/` touched); no revert needed. Commit: (see git log
 after this file is committed). Honesty over optimism: a 19th consecutive
 mechanically-distinct-family reject, with zero surviving candidates
 anywhere in the programme — the only standing positive finding remains
+DCA's already-shipped dip-buy feature, re-validated on its own schedule
+(next check due 2026-12-05 or later).
+
+---
+
+## Run 130 — 2026-12-04, Linear Regression Channel (new strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found repo `HEAD`
+detached six commits ahead of local `main` (Run 125-129's commits never
+fast-forwarded into `main` or pushed to `origin` by the prior session —
+the same recurring pattern as Run 109/111/119/126/128/129). Fixed:
+`git checkout main && git merge --ff-only 2429813 && git push origin main`
+— `origin/main` now carries Run 125-129's work; no commits lost. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
+`research/decisions.jsonl` per the standing protocol: 19 strategy families
+closed as of Run 129, next DCA self-correction actionable date 2026-12-05
+— **not yet due** (today is 2026-12-04) — so this run tests a new
+strategy family rather than repeating the self-correction check. Built
+backend venv fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`), no behavior change.
+
+**Research.** Picked the **Linear Regression Channel** as the 20th
+mechanically distinct family: an OLS least-squares line fit to the
+trailing `period` closes each bar (closed-form slope/intercept via the
+standard rolling-sums formula, no lookahead — each bar's fit only uses
+bars `<= i`), with a band = fit-residual stddev × `k`. No prior family in
+the programme derives its center line from a least-squares fit (every
+moving-average family uses SMA/EMA; Donchian/Supertrend/Aroon read the raw
+level or elapsed-time of a rolling high/low) or uses fit-residual
+dispersion as its band width (vs price-around-SMA for Bollinger, ATR for
+Keltner/Supertrend, MAD for CCI). `research/experiments/
+linear_regression_channel.py` (standalone, not registered in
+`app/strategies/registry.py`, no production files touched). Swept
+period∈{20,50} × k∈{1.5,2.0} × mode∈{reversion: buy a dip to the lower
+band within an uptrend (slope>0), exit at the fitted line; breakout: buy a
+break above the upper band within an uptrend, exit when price falls back
+through the fitted line} × timeframe∈{1h,4h} = 16 configs (15m skipped
+this run — the rolling OLS fit is a Python-loop computation per bar,
+O(period) per bar, and 15m's ~4x bar count over the same calendar window
+wasn't worth the runtime given every other family's 15m results have
+tracked 1h/4h's conclusion directly). Same train/test split, universe,
+fees, and anti-noise bar as every prior family test. Windows shifted +1
+day vs Run 129 (today=2026-12-04): train 2026-07-07..2026-10-05, test
+2026-10-05..2026-12-04. Full numbers in `research/decisions.jsonl` (16 new
+entries, `strategy: linear_regression_channel`).
+
+**Result: 0/16 cleared both OOS bars.** This family set new all-time
+train-PF records for the whole programme: 4h breakout period=50 k=2.0
+TRAIN pf=1.889/n=79 (highest train PF recorded in 130 runs) and k=1.5
+TRAIN pf=1.818/n=111 (highest train PF on an adequate-sample config, i.e.
+not just a thin outlier) — yet both test sides collapsed completely (k=2.0
+TEST pf=0.0/n=6, too thin to be decisive alone but zero wins out of 6;
+k=1.5 TEST pf=0.177/n=13, also thin but decisively negative). The best
+adequately-sized (n>=30 both sides) pair was 1h period=50 k=2.0 breakout:
+TRAIN pf=1.245/n=181 → TEST pf=0.295/n=33 — still a decisive craters-on-
+test result, and the sharpest train/test divergence on a genuinely
+large-sample config recorded since Keltner Channel Breakout (Run 116).
+Every reversion-mode config also failed outright: best reversion train PF
+was 4h period=50 k=2.0 at 1.451/n=64 → test 0.228/n=23. No config cleared
+even the train-side bar with an adequate test-side sample at the same
+time — the one pattern consistent with every prior family.
+
+**Decision: reject** (all 16 configs). Rationale: fails the standard
+anti-noise bar by a wide margin on every adequately-sized config, and sets
+the programme's highest-ever train PF while doing so — the strongest
+train-side confirmation yet that this failure mode tracks *how well a
+construction can fit the train window's regime*, not whether it has found
+real predictive structure. A least-squares trend fit is, almost by
+definition, the best-possible in-sample fit to a price path of any
+construction tried so far (minimizing squared residuals is literally what
+OLS optimizes for), which is exactly why it produced the biggest train/test
+gap: fitting the train window better than every moving-average or
+rolling-high/low construction before it bought no out-of-sample edge at
+all. Generalizes the over-arbitraged-at-7.5bps finding to a construction
+whose center line is a statistical fit rather than any kind of moving
+average or price-level read — the 20th mechanically distinct construction
+to hit the exact same wall.
+
+**Verdict.** Full backend test suite re-run clean (`cd backend &&
+PYTHONPATH=. .venv/bin/python -m pytest -q`): 111 passed, 0 failed, exit
+0. Security re-check: no `.vscode/` anywhere in the repo, no `eval(`
+under `public/` — the Run 37 incident remains remediated.
+`research/rotate_archive.py` run: 173 entries, still under the 250-entry
+rotation trigger, no-op this run. `RESEARCH_LOG.md` at ~41KB after this
+section, just over the ~40KB soft guideline — flagged for the next run's
+memory-hygiene pass rather than archived here (no urgency; only ~1KB over).
+No production code or default params changed (research-only script,
+nothing in `app/` touched); no revert needed. Commit: (see git log after
+this file is committed). Honesty over optimism: a 20th consecutive
+mechanically-distinct-family reject — and the one that pushed train-side
+fit quality to its highest point yet in the programme while still
+cratering on held-out data, the clearest illustration so far that
+in-sample fit quality and out-of-sample edge are not the same thing at
+7.5bps fees on these majors. The only standing positive finding remains
 DCA's already-shipped dip-buy feature, re-validated on its own schedule
 (next check due 2026-12-05 or later).
