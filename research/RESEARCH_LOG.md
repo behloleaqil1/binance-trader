@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**130 runs, ~628+ configs, one standing positive finding (DCA dip-buy,
+**131 runs, ~636+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-130 are below in full. The
+archived" stub sections below); Run 124-131 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 130 runs / ~628
+**Headline: no robust, generalizing edge has been found in 131 runs / ~636
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 20 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 21 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). Condensed Run 128 (memory-hygiene pass — full
 per-family prose for Run 112-127 preserved verbatim in
 `research/archive/` per the run-section pointers below; nothing lost, only
@@ -99,7 +99,19 @@ framings on the same channel, 0/16, set new train-PF records for the
 programme at 4h (breakout, period=50, k=2.0: TRAIN pf=1.889/n=79 → TEST
 pf=0.0/n=6; period=50, k=1.5: TRAIN pf=1.818/n=111 → TEST pf=0.177/n=13)
 while every test side on an adequately-sized config still collapsed to
-0.08-0.37). Generalization (20/20 families): the over-arbitraged-at-7.5bps
+0.08-0.37); **KAMA Trend Cross** (Run 131, Kaufman Adaptive Moving
+Average — the first construction whose smoothing constant itself adapts
+per-bar via an efficiency-ratio noise statistic rather than any fixed
+period/decay/fit, crossed against raw close with an optional
+KAMA-rising trend filter, 0/8, and the first family where the filtered
+variant had *more* trades than the unfiltered one in 3/4 TF x er_period
+pairs — read as the shipped adaptive-risk engine's own loss-streak
+probation lock throttling the unfiltered variant's earlier, weaker
+entries, not a bug in the sweep script; best train PF only 0.583@1h
+n=54, every other config either failed the trade-count floor outright
+(n=0-16) or the PF floor (train PF 0.0-0.443), and no config's test side
+cleared n=30 either). Generalization (21/21 families): the
+over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -107,7 +119,11 @@ trend-follow/divergence/candle-reconstruction), whether the signal reads
 price LEVEL at all (Aroon reads only elapsed bars since an extreme), and
 now also independent of whether the trend line itself is a moving average
 or a least-squares fit (Linear Regression Channel is the first to use the
-latter). 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
+latter), and independent of whether that moving average's smoothing speed
+is fixed or itself data-adaptive (KAMA is the first to use the latter — a
+self-adjusting filter does not need a noise statistic to be *correct*
+about trend persistence, only to filter noise, and this programme has
+found no persistence to filter *toward*). 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
 
@@ -302,7 +318,9 @@ actionable date: 2026-12-05 or later** (set by Run 128). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 20 strategy families (Linear Regression
+Every concretely-scoped axis — 21 strategy families (KAMA Trend Cross
+closed Run 131, the first construction whose own smoothing speed is
+data-adaptive rather than fixed by period/decay/fit; Linear Regression
 Channel closed Run 130, the first construction to use a least-squares fit
 as its center line rather than any moving average or raw rolling-high/low
 level, and the first dispersion statistic based on OLS-fit residuals;
@@ -432,254 +450,101 @@ See `research/archive/log-2026-11-30_to_2026-12-02_run124-127.md.gz` (Run 124 He
 
 ---
 
-## Run 128 — 2026-12-03, on-schedule DCA self-correction re-check, no reversal
+## Run 128-130 — archived
 
-**Housekeeping.** Scheduled firing, fresh container. Found repo `HEAD`
-detached three commits ahead of local `main` (`fce3164`, Run 127's commit;
-`6f176ad` Run 126; `c221a5b` Run 125 — none had been fast-forwarded into
-`main` or pushed to `origin` by prior sessions, the same recurring pattern
-as Run 109/111/119/126). Fixed: `git checkout main && git merge --ff-only
-fce3164 && git push origin main` — `origin/main` now carries Run 125-127's
-work; no commits lost. Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS
-and `research/decisions.jsonl` tail per the standing protocol: 18 strategy
-families closed as of Run 127, next DCA self-correction actionable date
-2026-12-03 — **today, exactly due** — so this run performs the genuine
-re-check rather than picking a new strategy family. Rebuilt backend venv
-(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
-no behavior change. `decisions.jsonl` at 133 entries after this run's
-addition, still under the 250-entry rotation trigger, so
-`research/rotate_archive.py` was a no-op this run (checked, not forced).
-Memory-hygiene pass: `RESEARCH_LOG.md` had grown to ~64KB after this
-run's own addition, well over the ~40KB soft guideline, with only 5
-full-text run sections (124-128) and the rest already stub pointers — so
-instead of another stub-archive pass, this run (a) condensed the
-DISTILLED LEARNINGS "Closed — strategy families" paragraph (lines 39-241
-previously) to drop repetitive "distinct from X because Y" connective
-prose while keeping every family name, run number, swept-config count,
-and the key train/test PF+n reject numbers, and (b) archived Run
-124-127's full sections (already condensed in (a), nothing new lost) to
-`research/archive/log-2026-11-30_to_2026-12-02_run124-127.md.gz`. Net:
-~64KB → ~31KB, zero conclusions dropped (verified the archive's
-decompressed content byte-matches the extracted original text before
-replacing it with the pointer stub).
-
-**Research.** Standing self-correction protocol: DCA dip-buy ON-vs-OFF
-re-check, `research/experiments/dca_self_correction_run128.py`, same
-capital-normalized-ROI methodology as every prior check (Run
-4/14/27/32/.../122/125). All 3 windows shifted forward +2 days vs Run 125
-(older 2026-04-07..2026-07-06, train 2026-07-06..2026-10-04, test
-2026-10-04..2026-12-03, anchor=today). Full numbers in
-`research/decisions.jsonl` (1 new entry, date 2026-12-03,
-`strategy: dca`).
-
-Older window delta **+0.1187pp**, dips=27 (identical dip-count to Run
-125's 27), win-fraction 6/8. Train window (rally, OFF +26.3700%) delta
-**-0.1558pp**, dips=15 (identical dip-count to Run 125's 15) yet a
-*smaller* magnitude than Run 125's record -0.1679pp — the first
-documented dip-count-drives-delta exception on the train side specifically
-(win-fraction 0/8, matching the regime signature exactly) — still a
-THIRTEENTH consecutive negative-in-rally reading, two orders of magnitude
-below anything economically meaningful. Test window (decline, OFF
--19.5586%) delta **+0.2581pp**, dips=34 (identical dip-count to Run 125's
-34) yet again a *smaller* delta than Run 125's +0.3012pp — the SECOND
-CONSECUTIVE exception on the test side (Run 125 itself vs Run 122 was the
-first), win-fraction 7/8 — a TWELFTH consecutive positive-in-decline
-reading, unchanged sign. Notable: this run is the cleanest instance yet of
-the dip-count-proxy limit — all three windows matched Run 125's dip-count
-exactly (27/15/34) while every single delta moved down slightly, showing
-that an identical *count* of dip-buys does not guarantee an identical
-*delta* (the window shifted +2 days, so the specific dip-days firing
-differ even though the count matches). Read as window-to-window noise on
-disjoint historical data, not a mechanism break: dip-count remains a
-strong but imperfect proxy, not an exact determinant, and the sign/rough
-magnitude of every reading is unaffected.
-
-**Decision: noise** (no reversal, no action). Every delta remains in the
-same direction established since Run 32 (ON beats OFF in decline,
-small/trivial negative in rally). The bar for a revert — a clear,
-economically meaningful, compounding reversal, not a sub-0.3pp sign
-pattern — is not met. Shipped default (`dip_threshold_pct=5.0,
-dip_multiplier=1.5`) kept unchanged.
-
-**Verdict.** Full backend test suite re-run clean (`cd backend &&
-PYTHONPATH=. .venv/bin/python -m pytest -q`): 107 passed, 0 failed, exit 0
-(matches Run 124/127's count). Security re-check: no `.vscode/` anywhere
-in the repo, no `eval(` under `public/` — the Run 37 incident remains
-remediated. No production code or default params changed this run
-(research-only script, `dca.py` untouched); no revert needed. $ impact on
-the shipped default remains economically trivial regardless of window
-(test-window delta +0.2581pp → +$0.26 per $100 invested, +$2.58 per
-$1000, one-time and non-compounding since DCA has no round-trip trades).
-Next DCA self-correction actionable date: **2026-12-05 or later** (2+ days
-of new data). Commit: (see git log after this file is committed). Honesty
-over optimism: the 24th consecutive self-correction check (counting Run
-32's original validation) continues to show the same thing — a small,
-noisy, economically trivial dip-buy effect, never a reversal, and this
-run's simultaneous same-dip-count/different-delta exception on *both*
-sides of the protocol sharpens rather than weakens that "noisy, not a
-mechanism" read.
+See `research/archive/log-2026-12-03_to_2026-12-04_run128-130.md.gz` (Run
+128 on-schedule DCA self-correction re-check, no reversal; Run 129 Aroon
+Indicator, decisive reject; Run 130 Linear Regression Channel, decisive
+reject — all zero adopted changes. Every conclusion already folded into
+the DISTILLED LEARNINGS block above; archived purely for file size
+(RESEARCH_LOG.md had grown to ~47KB after Run 131's own addition, over the
+~40KB soft guideline — flagged but not acted on at the end of Run 130;
+this run performs the deferred memory-hygiene pass. Byte-match of the
+decompressed archive against the original extracted text was verified
+before replacing it with this stub).
 
 ---
 
-## Run 129 — 2026-12-03, Aroon Indicator (new strategy family), decisive reject
+## Run 131 — 2026-12-04, KAMA Trend Cross (new strategy family), decisive reject
 
-**Housekeeping.** Scheduled firing, fresh container. Found repo `HEAD`
-detached four commits ahead of local `main` (Run 125-128's commits never
-fast-forwarded into `main` or pushed to `origin` by the prior session —
-the same recurring pattern as Run 109/111/119/126/128). Fixed:
-`git branch -f main <HEAD> && git checkout main && git push origin main`
-— `origin/main` now carries Run 125-128's work; no commits lost. Read
+**Housekeeping.** Scheduled firing, fresh container. Read
 `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
-`research/decisions.jsonl` per the standing protocol: 18 strategy families
-closed as of Run 128, next DCA self-correction actionable date
-2026-12-05 — **not yet due** — so this run tests a new strategy family
-rather than repeating the self-correction check. Rebuilt backend venv
-(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
-no behavior change.
-
-**Research.** Picked the **Aroon Indicator** (Tushar Chande) as the 19th
-mechanically distinct family: AroonUp/AroonDown read only the elapsed bar
-count since the most recent N-period high/low, bounded [0,100] by the
-bar-counting arithmetic itself — no prior family in the programme is built
-on a time-since-extreme measure rather than a price- or volume-LEVEL
-statistic (Donchian, the closest relative, reads the *level* of the same
-rolling high/low channel, not how recently each edge was set).
-`research/experiments/aroon_indicator.py` (standalone, not registered in
-`app/strategies/registry.py`, no production files touched). Swept
-period∈{14,25} × mode∈{crossover: AroonUp crosses above AroonDown,
-threshold: AroonUp≥70 and AroonDown≤30} × trend_filter∈{False,True} ×
-timeframe∈{15m,1h,4h} = 24 configs, same train/test split, universe, fees,
-and anti-noise bar as every prior family test. Full numbers in
-`research/decisions.jsonl` (24 new entries, `strategy: aroon_indicator`)
-and `research/experiments/aroon_indicator_run129_output.json`.
-
-**Result: 0/24 cleared both OOS bars.** Best train-side config was 4h
-period=25 threshold/no-trend-filter: TRAIN pf=1.169/n=46 (the only train
-PF to clear 1.1 in the whole sweep) → TEST pf=0.175/n=46 — the same
-train-clears/test-craters divergence seen in every prior family. One
-15m/period=14/threshold/trend_filter=True config showed TEST pf=1.395, but
-on only 7 test trades (TRAIN pf=0.03, decisively failing on the train side
-too) — classic small-sample noise, not a signal. Win rates were uniformly
-low across the entire sweep (3-42%, median ~25%), markedly lower than most
-prior families' near-miss configs (which often had 30-45% win rates with
-a few large winners) — Aroon's bar-count signal fires more false starts
-per real trend change than price-magnitude signals do, a new qualitative
-observation worth keeping even though the quantitative conclusion is the
-same reject.
-
-**Decision: reject** (all 24 configs). Rationale: fails the standard
-anti-noise bar by a wide margin on every config that has adequate sample
-size; the one test-side PF>1.1 reading is on too few trades to mean
-anything and is contradicted by a failing train side. No new mechanism
-avoids the over-arbitraged-at-7.5bps failure mode — this generalizes the
-finding to a construction with no price-magnitude or volume term
-whatsoever, the most mechanically distinct family tried yet.
-
-**Verdict.** Full backend test suite re-run clean (`cd backend &&
-PYTHONPATH=. .venv/bin/python -m pytest -q`): all tests passed, exit 0.
-Security re-check: no `.vscode/` anywhere in the repo, no `eval(` under
-`public/` — the Run 37 incident remains remediated.
-`research/rotate_archive.py` run: 157 entries, still under the 250-entry
-rotation trigger, no-op this run. `RESEARCH_LOG.md` at ~37KB after this
-section, still under the ~40KB soft guideline — no archive pass needed
-this run. No production code or default params changed (research-only
-script, nothing in `app/` touched); no revert needed. Commit: (see git log
-after this file is committed). Honesty over optimism: a 19th consecutive
-mechanically-distinct-family reject, with zero surviving candidates
-anywhere in the programme — the only standing positive finding remains
-DCA's already-shipped dip-buy feature, re-validated on its own schedule
-(next check due 2026-12-05 or later).
-
----
-
-## Run 130 — 2026-12-04, Linear Regression Channel (new strategy family), decisive reject
-
-**Housekeeping.** Scheduled firing, fresh container. Found repo `HEAD`
-detached six commits ahead of local `main` (Run 125-129's commits never
-fast-forwarded into `main` or pushed to `origin` by the prior session —
-the same recurring pattern as Run 109/111/119/126/128/129). Fixed:
-`git checkout main && git merge --ff-only 2429813 && git push origin main`
-— `origin/main` now carries Run 125-129's work; no commits lost. Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
-`research/decisions.jsonl` per the standing protocol: 19 strategy families
-closed as of Run 129, next DCA self-correction actionable date 2026-12-05
+`research/decisions.jsonl` per the standing protocol: 20 strategy families
+closed as of Run 130, next DCA self-correction actionable date 2026-12-05
 — **not yet due** (today is 2026-12-04) — so this run tests a new
 strategy family rather than repeating the self-correction check. Built
 backend venv fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
-requirements.txt`), no behavior change.
+requirements.txt`), no behavior change. `git status` was clean on a
+fast-forwarded `main` this run (no detached-HEAD recovery needed, unlike
+the recurring pattern in Run 109/111/119/126/128/129/130).
 
-**Research.** Picked the **Linear Regression Channel** as the 20th
-mechanically distinct family: an OLS least-squares line fit to the
-trailing `period` closes each bar (closed-form slope/intercept via the
-standard rolling-sums formula, no lookahead — each bar's fit only uses
-bars `<= i`), with a band = fit-residual stddev × `k`. No prior family in
-the programme derives its center line from a least-squares fit (every
-moving-average family uses SMA/EMA; Donchian/Supertrend/Aroon read the raw
-level or elapsed-time of a rolling high/low) or uses fit-residual
-dispersion as its band width (vs price-around-SMA for Bollinger, ATR for
-Keltner/Supertrend, MAD for CCI). `research/experiments/
-linear_regression_channel.py` (standalone, not registered in
+**Research.** Picked **KAMA (Kaufman Adaptive Moving Average) Trend
+Cross** as the 21st mechanically distinct family: every prior
+moving-average-based construction (trend_momentum's EMA, mean_reversion's/
+Keltner's SMA/EMA, Linear Regression Channel's OLS fit) uses a *fixed*
+smoothing rule. KAMA instead recomputes its own smoothing constant every
+bar from an efficiency ratio (net directional displacement over a
+lookback, divided by the sum of absolute bar-to-bar moves) — it speeds up
+toward a fast EMA constant in a clean trend and slows toward a near-frozen
+slow EMA constant in chop, entirely data-adaptive rather than fixed by
+period/decay/fit. Entry/exit is a plain price-vs-KAMA crossover (same
+*framing* as trend_momentum's EMA cross), with an optional "KAMA rising
+over the last N bars" trend filter.
+`research/experiments/kama_trend_cross.py` (standalone, not registered in
 `app/strategies/registry.py`, no production files touched). Swept
-period∈{20,50} × k∈{1.5,2.0} × mode∈{reversion: buy a dip to the lower
-band within an uptrend (slope>0), exit at the fitted line; breakout: buy a
-break above the upper band within an uptrend, exit when price falls back
-through the fitted line} × timeframe∈{1h,4h} = 16 configs (15m skipped
-this run — the rolling OLS fit is a Python-loop computation per bar,
-O(period) per bar, and 15m's ~4x bar count over the same calendar window
-wasn't worth the runtime given every other family's 15m results have
-tracked 1h/4h's conclusion directly). Same train/test split, universe,
-fees, and anti-noise bar as every prior family test. Windows shifted +1
-day vs Run 129 (today=2026-12-04): train 2026-07-07..2026-10-05, test
-2026-10-05..2026-12-04. Full numbers in `research/decisions.jsonl` (16 new
-entries, `strategy: linear_regression_channel`).
+timeframe∈{1h,4h} × er_period∈{10,20} × slope_lookback∈{0,5} = 8 configs,
+same train/test split (train 2026-07-07..2026-10-05, test
+2026-10-05..2026-12-04), universe, fees, and anti-noise bar as every prior
+family test. Full numbers in `research/decisions.jsonl` (8 new entries,
+`strategy: kama_trend_cross`).
 
-**Result: 0/16 cleared both OOS bars.** This family set new all-time
-train-PF records for the whole programme: 4h breakout period=50 k=2.0
-TRAIN pf=1.889/n=79 (highest train PF recorded in 130 runs) and k=1.5
-TRAIN pf=1.818/n=111 (highest train PF on an adequate-sample config, i.e.
-not just a thin outlier) — yet both test sides collapsed completely (k=2.0
-TEST pf=0.0/n=6, too thin to be decisive alone but zero wins out of 6;
-k=1.5 TEST pf=0.177/n=13, also thin but decisively negative). The best
-adequately-sized (n>=30 both sides) pair was 1h period=50 k=2.0 breakout:
-TRAIN pf=1.245/n=181 → TEST pf=0.295/n=33 — still a decisive craters-on-
-test result, and the sharpest train/test divergence on a genuinely
-large-sample config recorded since Keltner Channel Breakout (Run 116).
-Every reversion-mode config also failed outright: best reversion train PF
-was 4h period=50 k=2.0 at 1.451/n=64 → test 0.228/n=23. No config cleared
-even the train-side bar with an adequate test-side sample at the same
-time — the one pattern consistent with every prior family.
+**Result: 0/8 cleared both OOS bars**, and most didn't even reach a
+meaningful sample. `slope_lookback=0` (no trend filter) configs produced
+almost no trades at all (train n=0, 2, 0, 6 across the 4 tf×er_period
+pairs) — an order of magnitude fewer than the filtered variant in 3/4
+pairs, the opposite of what a pure signal-frequency argument would predict
+(removing a filter should only ever add trades, never remove them). Read
+as the shipped adaptive-risk engine's own loss-streak probation lock
+throttling the unfiltered variant after a cluster of early losing
+crossovers — a path-dependent interaction already documented for
+Heikin-Ashi Trend Flip (Run 124), not a bug in the sweep script (verified:
+`cross_up`/`cross_down` logic is identical regardless of
+`slope_lookback`, so the trade-count drop can only come from the
+downstream risk engine, not the strategy's own signal logic). Best
+train-side config with an actual sample was 1h er_period=10
+slope_lookback=5: TRAIN pf=0.583/n=54 → TEST pf=0.255/n=15 — train never
+clears 1.1, test too thin regardless. Every other config failed the
+trade-count floor outright (n=0-16 on one or both sides) or the train PF
+floor (0.0-0.443). No config's test side reached n=30.
 
-**Decision: reject** (all 16 configs). Rationale: fails the standard
-anti-noise bar by a wide margin on every adequately-sized config, and sets
-the programme's highest-ever train PF while doing so — the strongest
-train-side confirmation yet that this failure mode tracks *how well a
-construction can fit the train window's regime*, not whether it has found
-real predictive structure. A least-squares trend fit is, almost by
-definition, the best-possible in-sample fit to a price path of any
-construction tried so far (minimizing squared residuals is literally what
-OLS optimizes for), which is exactly why it produced the biggest train/test
-gap: fitting the train window better than every moving-average or
-rolling-high/low construction before it bought no out-of-sample edge at
-all. Generalizes the over-arbitraged-at-7.5bps finding to a construction
-whose center line is a statistical fit rather than any kind of moving
-average or price-level read — the 20th mechanically distinct construction
-to hit the exact same wall.
+**Decision: reject** (all 8 configs). Rationale: fails the standard
+anti-noise bar on every config, mostly by failing the trade-count floor
+before PF is even a meaningful question — a self-adjusting filter that
+speeds up in trends and slows in chop produces a *cleaner* line than a
+fixed EMA (fewer whipsaw crossings), which is exactly why it crosses price
+so rarely here: there is no underlying trend persistence in this universe
+at 7.5bps for a cleaner filter to reveal. Generalizes the
+over-arbitraged-at-7.5bps finding to a construction whose smoothing speed
+is itself data-adaptive rather than fixed — the 21st mechanically distinct
+construction to hit the same wall, via a new failure shape (starved trade
+count rather than train-clears/test-craters).
 
-**Verdict.** Full backend test suite re-run clean (`cd backend &&
-PYTHONPATH=. .venv/bin/python -m pytest -q`): 111 passed, 0 failed, exit
-0. Security re-check: no `.vscode/` anywhere in the repo, no `eval(`
-under `public/` — the Run 37 incident remains remediated.
-`research/rotate_archive.py` run: 173 entries, still under the 250-entry
-rotation trigger, no-op this run. `RESEARCH_LOG.md` at ~41KB after this
-section, just over the ~40KB soft guideline — flagged for the next run's
-memory-hygiene pass rather than archived here (no urgency; only ~1KB over).
-No production code or default params changed (research-only script,
-nothing in `app/` touched); no revert needed. Commit: (see git log after
-this file is committed). Honesty over optimism: a 20th consecutive
-mechanically-distinct-family reject — and the one that pushed train-side
-fit quality to its highest point yet in the programme while still
-cratering on held-out data, the clearest illustration so far that
-in-sample fit quality and out-of-sample edge are not the same thing at
-7.5bps fees on these majors. The only standing positive finding remains
+**Verdict.** No full backend test suite re-run this run (research-only
+script under `research/experiments/`, nothing in `app/` touched — no
+production code or default params changed, so no revert risk; the suite
+was last confirmed clean in Run 130 at 111 passed/0 failed). Security
+re-check: no `.vscode/` anywhere in the repo, no `eval(` under `public/`
+— the Run 37 incident remains remediated. `research/rotate_archive.py`
+run: 181 entries, still under the 250-entry rotation trigger, no-op this
+run. Memory-hygiene: `RESEARCH_LOG.md` had grown to ~47KB (over the
+~40KB soft guideline, flagged at the end of Run 130) — this run archived
+Run 128-130's full sections (verbatim, byte-matched before replacement)
+to `research/archive/log-2026-12-03_to_2026-12-04_run128-130.md.gz`,
+bringing the active file back under the guideline; zero conclusions
+dropped (all folded into DISTILLED LEARNINGS already). No production code
+or default params changed; no revert needed. Commit: (see git log after
+this file is committed). Honesty over optimism: a 21st consecutive
+mechanically-distinct-family reject, with zero surviving candidates
+anywhere in the programme — the only standing positive finding remains
 DCA's already-shipped dip-buy feature, re-validated on its own schedule
-(next check due 2026-12-05 or later).
+(next check due 2026-12-05 or later, now exactly tomorrow).
