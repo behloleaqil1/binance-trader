@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**131 runs, ~636+ configs, one standing positive finding (DCA dip-buy,
+**132 runs, ~645+ configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-131 are below in full. The
+archived" stub sections below); Run 124-132 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 131 runs / ~636
+**Headline: no robust, generalizing edge has been found in 132 runs / ~645
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -110,7 +110,19 @@ probation lock throttling the unfiltered variant's earlier, weaker
 entries, not a bug in the sweep script; best train PF only 0.583@1h
 n=54, every other config either failed the trade-count floor outright
 (n=0-16) or the PF floor (train PF 0.0-0.443), and no config's test side
-cleared n=30 either). Generalization (21/21 families): the
+cleared n=30 either); **Vortex Indicator Crossover** (Run 132, rolling-sum
+ratio of CROSS-bar high/low directional movement [+VM=|high-prev_low|,
+-VM=|low-prev_high|] to true range, crossed +VI vs -VI — the first
+construction reading cross-bar (high-vs-prev-low, low-vs-prev-high)
+differences rather than same-side high-high/low-low differences (ADX/DMI,
+used only as a gate in this programme, never as primary signal) or any
+single-price-series statistic, and the first using a ratio of two
+independently-accumulated rolling sums; 0/9, and the cleanest "signal
+barely fires" rejection yet — 5/9 configs had zero trades on one or both
+sides (crossovers of two independently-normalized ratios are rare events
+on these series, especially 15m where all 3 periods produced zero trades
+both sides), best adequately-sized config only train PF 0.513@4h/n=44 →
+test PF 0.083/n=7). Generalization (22/22 families): the
 over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
@@ -123,7 +135,11 @@ latter), and independent of whether that moving average's smoothing speed
 is fixed or itself data-adaptive (KAMA is the first to use the latter — a
 self-adjusting filter does not need a noise statistic to be *correct*
 about trend persistence, only to filter noise, and this programme has
-found no persistence to filter *toward*). 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
+found no persistence to filter *toward*), and now also independent of
+whether the directional-movement primitive compares same-side bars
+(high-vs-high, low-vs-low — ADX/DMI) or cross-bars (high-vs-prev-low,
+low-vs-prev-high — Vortex): both read the same underlying price action and
+both fail to generalize. 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
 
@@ -306,9 +322,20 @@ deltas have independently run negative for thirteen straight checks (Run
 the train side specifically, mirroring the test-side pattern and
 confirming the same-dip-count-can-still-shift-delta finding holds on both
 sides of the protocol, not just the test window), still two orders of
-magnitude below anything economically meaningful. **No reversal across 24
-checks (Run 32-128); shipped default kept unchanged throughout. Next
-actionable date: 2026-12-05 or later** (set by Run 128). See
+magnitude below anything economically meaningful. **Run 132 (2026-12-05,
+25th check): test-window dip-count jumped sharply to 43 (from 34), the
+largest single-check jump yet, driven by a genuinely severe test-window
+decline (avg ROI -33.17% across the universe) — delta rose in lockstep to
++0.3475pp (up from +0.2581pp), still short of Run 110's all-time record
++0.3771pp/dips=37, so dip-count and delta magnitude are not simply
+monotonic across the whole history either, only directionally correlated
+most of the time. Train-side delta -0.1635pp at dip-count 14 (down from 15
+at Run 128), continuing the unbroken 15-check negative train-side streak
+(Run 86-132) at a magnitude in-range of prior checks. Sign unchanged on
+both sides (ON beats OFF on test, OFF beats ON on train), 8/8 test-side
+symbol win-fraction. No reversal across 25 checks (Run 32-132); shipped
+default kept unchanged throughout. Next actionable date: 2026-12-07 or
+later** (set by Run 132). See
 `research/archive/log-2026-10-22_to_2026-10-27_run67-75.md.gz` (Run
 67-75), `log-2026-10-28_to_2026-10-31_run76-80.md.gz` (Run 76-80),
 `log-2026-11-04_to_2026-11-09_run86-88.md.gz` (Run 86-88),
@@ -548,3 +575,98 @@ mechanically-distinct-family reject, with zero surviving candidates
 anywhere in the programme — the only standing positive finding remains
 DCA's already-shipped dip-buy feature, re-validated on its own schedule
 (next check due 2026-12-05 or later, now exactly tomorrow).
+
+---
+
+## Run 132 — 2026-12-05, Vortex Indicator Crossover (new strategy family) + DCA self-correction, decisive reject / no reversal
+
+**Housekeeping.** Scheduled firing, fresh container. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
+`research/decisions.jsonl` per the standing protocol: 21 strategy families
+closed as of Run 131, next DCA self-correction actionable date 2026-12-05
+— **due today** — so this run does both: a new strategy family test, and
+the self-correction re-check (the two are independent, budget allowed
+both). Built backend venv fresh (`python3 -m venv .venv && .venv/bin/pip
+install -q -r requirements.txt`), no behavior change. `git status` was
+clean on a fast-forwarded `main` this run.
+
+**Research (new family).** Picked **Vortex Indicator (+VI/-VI)
+Crossover** as the 22nd mechanically distinct family: every prior
+directional-movement construction in this programme (ADX/DMI, used only
+as a gate, never primary signal) compares *same-side* bars — this bar's
+high vs the *previous bar's high*, this bar's low vs the previous bar's
+low. Vortex instead compares *cross*-bars: +VM = |high - prev_low| (how
+far this bar's high reached above the previous bar's low), -VM = |low -
+prev_high| (the mirror). Each of +VI/-VI is a rolling-sum ratio (sum of
++VM or -VM over N bars, divided by sum of true range over the same N
+bars) — the first construction in the programme built on a ratio of two
+independently-accumulated rolling sums. Entry: BUY when +VI crosses above
+-VI; exit: SELL when -VI crosses back above +VI (classic crossover
+framing, same shape as the EMA/KAMA/Stochastic-RSI crossovers already
+closed, applied to a new underlying pair of series).
+`research/experiments/vortex_indicator.py` (standalone, not registered in
+`app/strategies/registry.py`, no production files touched). Swept
+timeframe∈{15m,1h,4h} × period∈{14,21,28} = 9 configs, train/test split
+2026-07-08..2026-10-06 / 2026-10-06..2026-12-05, same universe, fees, and
+anti-noise bar as every prior family test. Full numbers in
+`research/decisions.jsonl` (9 new entries, `strategy: vortex_cross`).
+
+**Result: 0/9 cleared both OOS bars**, the cleanest "signal barely fires"
+rejection yet. All 3 15m configs produced exactly zero trades on both
+train and test sides — a crossover of two independently-normalized
+rolling-sum ratios is evidently a rare event at 15m resolution in this
+universe. 1h/4h fared only slightly better: 5/9 configs total had zero
+trades on at least one side, and the one adequately-attended config (4h,
+period=28: train n=44) only reached train PF 0.513 before collapsing to
+test PF 0.083/n=7. No config reached n=30 on the test side at all.
+
+**Decision: reject** (all 9 configs). Rationale: fails the trade-count
+floor outright on most configs, and the PF floor decisively on every
+config that did trade — there is no evidence of edge to even evaluate
+properly at most of the swept TF×period pairs. Generalizes the
+over-arbitraged-at-7.5bps finding to a construction built on cross-bar
+(rather than same-side) directional-movement differences: reading the
+same underlying high/low action a different way does not surface any new
+signal.
+
+**Research (self-correction).** `research/experiments/
+dca_self_correction_run132.py` (copied from Run 128's script, all 3
+windows shifted forward 2 days: older 2026-04-09..07-08, train
+07-08..10-06, test 10-06..12-05, anchor=today). ON(dip_enabled=True) vs
+OFF avg capital-normalized ROI delta: older +0.1103pp (dips=26,
+win-fraction 6/8), train -0.1635pp (dips=14, win-fraction 0/8), test
++0.3475pp (dips=43, win-fraction 8/8). Test-window dip-count jumped
+sharply from 34 (Run 128) to 43 — the largest single-check jump in the
+protocol's history — tracking a genuinely severe test-window decline
+(avg ROI -33.17% across the universe); delta rose with it, from +0.2581pp
+to +0.3475pp, though not to a new all-time record (Run 110's +0.3771pp at
+dips=37 still stands) — another instance of dip-count correlating with,
+but not exactly determining, delta magnitude. Train-side delta -0.1635pp
+at dip-count 14 continues the unbroken 15-check negative-train-delta
+streak (Run 86-132) at an in-range magnitude. **Decision: noise (no
+reversal).** Sign unchanged on both windows (ON beats OFF on test — now
+25 consecutive checks since Run 32 with that sign — OFF beats ON on
+train), magnitude still economically trivial (sub-0.5pp on $100-$1000
+positions). Shipped default (`dip_enabled=True, dip_threshold_pct=5.0,
+dip_multiplier=1.5`) kept unchanged; next actionable check 2026-12-07 or
+later.
+
+**Verdict.** No full backend test suite re-run needed for either script
+(research-only, nothing in `app/` touched) but ran it anyway as a
+baseline health check: `.venv/bin/python -m pytest` → **107 passed, 0
+failed**. Security re-check: no `.vscode/` anywhere in the repo, no
+`eval(` under `public/` — the Run 37 incident remains remediated.
+`research/rotate_archive.py` run: 191 entries, still under the
+250-entry rotation trigger, no-op this run. Memory-hygiene:
+`RESEARCH_LOG.md` is now ~43KB, marginally over the ~40KB soft guideline,
+but only Run 131-132 are kept in full (well under the "~15 runs" floor),
+so there is no oldest run-section left to archive without violating that
+floor — the overage is in the permanent DISTILLED LEARNINGS block itself,
+which is expected to grow slowly as new families close; revisit
+trimming/compacting that block specifically if it keeps growing, not by
+archiving recent run narrative. No production code or default params changed;
+no revert needed. Commit: (see git log after this file is committed).
+Honesty over optimism: a 22nd consecutive mechanically-distinct-family
+reject, plus a 25th consecutive non-reversing self-correction check — zero
+surviving candidates anywhere in the programme beyond DCA's
+already-shipped dip-buy feature.
