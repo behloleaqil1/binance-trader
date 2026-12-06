@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**133 runs, ~651 configs, one standing positive finding (DCA dip-buy,
+**134 runs, ~663 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-133 are below in full. The
+archived" stub sections below); Run 124-134 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 133 runs / ~651
+**Headline: no robust, generalizing edge has been found in 134 runs / ~663
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -129,8 +129,27 @@ CMF's close-location-value weighting, and CCI's no-volume SMA-deviation;
 test PF 0.367/n=92 (adequate), a clean decisive reject; period=25@1h set a
 new train-PF high-water mark among 30+-trade configs (2.053/n=31,
 previous record 1.97@1h Keltner) but test collapsed to 0.481/n=71 — read
-as the most extreme train-side regime-luck reading yet, not edge).
-Generalization (23/23 families): the over-arbitraged-at-7.5bps
+as the most extreme train-side regime-luck reading yet, not edge);
+**Fisher Transform signal cross** (Run 134, Ehlers' inverse-hyperbolic-
+tangent reshaping of min-max-normalized median price toward a Gaussian
+distribution with sharp turning points — the first transcendental-
+nonlinearity construction in the programme — crossed against its own
+1-bar-lag trigger, the first family whose PRIMARY entry is an
+oscillator-vs-its-own-lag signal-line cross rather than two independent
+series or a fixed band; 0/9 under production risk defaults, and the
+first family where the shipped adaptive-risk probation lock (6
+consecutive losses, Run 124's mechanism) starves ALL 9 configs —
+TRAIN n=0 on every single config because the whipsaw entry (fires on
+nearly every oscillator turning point) burns through the loss-streak
+threshold within days of backtest start, well before the 150-60d-ago
+TRAIN window even begins; confirmed not a starvation artifact via a
+research-only diagnostic sweep with the probation lock disabled (same
+verification method as Run 124/131): with the lock off the signal fires
+constantly (train n=358-6866 depending on TF) but win rate never exceeds
+~38% and PF tops out at 1.2 even on the best train config (4h), with
+every test side collapsing to 0.37-0.53 on an ample sample — a clean,
+well-powered, decisive reject with or without the lock).
+Generalization (24/24 families): the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -147,7 +166,18 @@ directional-movement primitive compares same-side bars (high-vs-high,
 low-vs-low — ADX/DMI) or cross-bars (high-vs-prev-low, low-vs-prev-high —
 Vortex), and now also independent of whether a bounded RS-style ratio's
 input is raw price (RSI) or volume-weighted money flow (MFI) — the same
-smoothing formula generalizes no better with a volume term bolted on.
+smoothing formula generalizes no better with a volume term bolted on —
+and now also independent of whether the entry crosses two independent
+series/a fixed band or an oscillator against its own lag (Fisher
+Transform), and independent of whether the normalization nonlinearity is
+algebraic (ratio/deviation/OLS-residual) or transcendental (inverse
+hyperbolic tangent). Also newly confirmed: the shipped adaptive-risk
+probation lock (loss-streak pause) can fully starve a high-frequency
+whipsaw signal of any trades at all under production risk settings — this
+is a feature of the lock working as designed, not a research-script bug,
+and does not change the underlying reject (diagnostic sweeps with the
+lock disabled, Run 124/131/134, always confirm the starved signal was
+decisively bad anyway).
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -773,3 +803,109 @@ production code or default params changed; no revert needed. Commit:
 consecutive mechanically-distinct-family reject — zero surviving
 candidates anywhere in the programme beyond DCA's already-shipped dip-buy
 feature.
+
+## Run 134 — 2026-12-06, Fisher Transform Signal Cross (new strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found HEAD detached
+2 commits ahead of local `main`/`origin/main` (Run 132-133 had been
+committed but `main` never fast-forwarded and never pushed) — fixed
+first via `git checkout main && git merge --ff-only` to the detached
+commit, then verified `origin/main` already carried both commits (push
+was a no-op; the branch pointer was the only thing stale). Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
+`research/decisions.jsonl` per the standing protocol: 23 strategy
+families closed as of Run 133, next DCA self-correction actionable date
+2026-12-07 or later — **not due yet**, so this run is a new-family test
+only. Reused existing backend venv (`.venv/bin/pip install -q -r
+requirements.txt` against the already-installed env), no behavior
+change.
+
+**Research (new family).** Picked **Ehlers Fisher Transform, signal-line
+(1-bar-lag trigger) crossover** as the 24th mechanically distinct family:
+every prior oscillator here normalizes price via a ratio (RSI/MFI/
+Stochastic-RSI), a deviation over a dispersion statistic (CCI/Bollinger/
+Keltner/Linear-Regression-Channel), a bar-count-since-extreme (Aroon), or
+a cumulative directional sum (OBV/Vortex/CMF/Awesome-Oscillator) — none
+applies a *transcendental nonlinearity*. The Fisher Transform min-max-
+normalizes median price `(high+low)/2` into [-1,1] over a lookback
+(stochastic-shaped normalization), damps it with a 0.33/0.67 EMA blend,
+clamps to ±0.999, then passes it through `0.5*ln((1+x)/(1-x))` (inverse
+hyperbolic tangent) blended again with its own prior value — deliberately
+reshaping the distribution toward Gaussian with sharp, high-amplitude
+turning points (Ehlers' stated design goal). Entry framing is also new:
+BUY when the fisher line crosses above its own 1-bar-lagged value (a
+"trigger" line) from below, SELL on the reverse cross — the first family
+whose PRIMARY signal is an oscillator crossing its own lag, rather than
+two independently-constructed series (Vortex, KAMA-vs-close) or a fixed
+band (MFI/CCI/Stochastic-RSI). Long-only, exchange-side 2%/4% SL/TP
+unchanged. `research/experiments/fisher_transform.py` (standalone, not
+registered in `app/strategies/registry.py`, no production files
+touched). Swept timeframe∈{15m,1h,4h} × period∈{9,14,21} = 9 configs,
+train/test split 2026-07-08..2026-10-06 / 2026-10-06..2026-12-06, same
+universe, fees, and anti-noise bar as every prior family test.
+
+**Result: 0/9 cleared both OOS bars under production risk defaults, and
+a new failure shape never seen this cleanly before: TRAIN n=0 on all 9
+configs.** The fisher-vs-trigger cross fires on nearly every local
+turning point of the oscillator — confirmed directly (`compute_indicators`
+inspected standalone: crosses every few bars) — making it a
+high-frequency whipsaw entry. Backtesting from a buffer well before the
+TRAIN window start, the strategy racks up its first ≥6-consecutive-loss
+streak within ~9 days of the backtest's actual start (June 2026) and gets
+PAUSED by the shipped adaptive-risk engine's PROBATION lock
+(`pause_after_consecutive_losses=6`, `app/risk/adaptive.py`) for the
+*entire remainder of the backtest* — there is no "re-save" event in a
+backtest to lift probation, so once locked, locked forever. This starves
+every TRAIN window observation (150-60d ago) and all but two TEST configs
+(4h period=14/21, n=17 each, both decisively losing: test PF 0.204 and
+0.149). Verified this is the lock working as designed, not a research-
+script bug, via a research-only diagnostic (`RiskConfig(
+auto_pause_enabled=False)`, SL/TP/daily-loss-halt/drawdown-kill-switch/
+position caps all left untouched — a read-only backtest diagnostic, never
+a production or default-param change): with the lock disabled the signal
+fires constantly (train n=358-6866 across TF/period, test n=246-4599) but
+win rate stays 20-38% throughout, PF never exceeds ~1.2 even on the best
+train config (4h, train PF 1.14-1.2/n=358-391 — barely clears the anti-
+noise train bar with ample samples), and every test side collapses to
+0.37-0.53 with an ample, well-powered sample. Full numbers in
+`research/decisions.jsonl` (12 new entries: 9 `strategy: fisher_transform`
+production configs + 3 representative `strategy:
+fisher_transform_diag_noprobation` diagnostic configs at period=14).
+
+**Decision: reject** (all 9 production configs; diagnostic configs
+logged as `noise` for the record, not separately adopted/rejected since
+they use a non-default risk config and exist only to characterize the
+signal). Rationale: fails the trade-count floor outright under
+production risk (probation-locked before the TRAIN window starts on
+every config), and the diagnostic with the lock removed shows decisively
+that there was never a real signal underneath it either — train-clears/
+test-craters is reproduced even with a huge, well-powered sample once the
+lock is out of the way. Generalizes the over-arbitraged-at-7.5bps finding
+to a transcendental-nonlinearity oscillator and to the self-vs-own-lag
+crossover framing, and adds a new standing note to the programme: a
+whipsaw-prone signal can be fully invisible to a backtest's TRAIN window
+under production risk defaults even when it has already been
+decisively characterized as bad, because the probation lock fires and
+never lifts mid-backtest — future new-family tests that produce an
+early, fast loss-streak should expect TRAIN n=0 and should run the same
+lock-disabled diagnostic before concluding "no signal at all" rather than
+"signal, but locked out."
+
+**Verdict.** No production code or default params changed (the
+`RiskConfig(auto_pause_enabled=False)` diagnostic only ever ran inside a
+throwaway research script invocation, never touched `app/risk/models.py`
+or any shipped default); no revert needed. Ran the full backend test
+suite as a baseline health check anyway: `.venv/bin/python -m pytest -q`
+→ exit 0, all passed (109 tests, up from Run 132's 107 — repo growth,
+not a regression). `research/rotate_archive.py` not yet run this commit
+(will run before commit per protocol). `RESEARCH_LOG.md` is ~54KB,
+further over the ~40KB soft guideline (same situation flagged in Run
+132/133: keeping Run 124-134 — 11 runs — is still under the "~15 runs"
+floor, so there is no oldest run-section to archive without violating
+that floor; the overage remains concentrated in the permanent DISTILLED
+LEARNINGS block, flagged again for a future run with budget to do a
+dedicated compaction pass). git state fixed at the top of this run (see
+Housekeeping); local `main` and `origin/main` now agree. Honesty over
+optimism: a 24th consecutive mechanically-distinct-family reject — zero
+surviving candidates anywhere in the programme beyond DCA's
+already-shipped dip-buy feature.
