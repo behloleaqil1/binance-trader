@@ -12,7 +12,7 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**134 runs, ~663 configs, one standing positive finding (DCA dip-buy,
+**135 runs, ~672 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
 archived" stub sections below); Run 124-134 are below in full. The
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 134 runs / ~663
+**Headline: no robust, generalizing edge has been found in 135 runs / ~672
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 21 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 25 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). Condensed Run 128 (memory-hygiene pass — full
 per-family prose for Run 112-127 preserved verbatim in
 `research/archive/` per the run-section pointers below; nothing lost, only
@@ -149,7 +149,23 @@ constantly (train n=358-6866 depending on TF) but win rate never exceeds
 ~38% and PF tops out at 1.2 even on the best train config (4h), with
 every test side collapsing to 0.37-0.53 on an ample sample — a clean,
 well-powered, decisive reject with or without the lock).
-Generalization (24/24 families): the over-arbitraged-at-7.5bps
+**TRIX signal-line crossover** (Run 135, percent rate-of-change of a
+triple-cascaded EMA (EMA of an EMA of an EMA) crossed against its own
+9-period EMA signal line — the first rate-of-change-of-a-smoothed-average
+construction in the programme, and the first to apply three cascaded
+layers of exponential smoothing before computing anything, in principle
+producing a slower/cleaner signal than any prior family; 0/9, and unlike
+Fisher Transform the probation lock did NOT starve this signal (it's too
+slow to trigger a fast loss-streak) — every config reached a real sample
+on at least one side, but the trade-count floor still failed outright on
+4/9 configs (train n=0-24 at 15m and 4h/period=18, test n=19-29 at
+1h/period=9 and 15m/period=9,12) and every config with an adequate sample
+on both sides failed the PF floor; only one config cleared train PF>1.1
+at all (1h period=12, train pf=1.402) and it failed the trade-count floor
+outright (n=17), with test on that same config collapsing to pf=0.168
+(n=33, adequate) regardless — "cleaner but slower" fares no better than
+"fast and whipsaw-prone" against the same 7.5bps fee drag).
+Generalization (25/25 families): the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -171,7 +187,12 @@ and now also independent of whether the entry crosses two independent
 series/a fixed band or an oscillator against its own lag (Fisher
 Transform), and independent of whether the normalization nonlinearity is
 algebraic (ratio/deviation/OLS-residual) or transcendental (inverse
-hyperbolic tangent). Also newly confirmed: the shipped adaptive-risk
+hyperbolic tangent), and now also independent of whether the oscillator
+input is a bounded ratio/deviation at all or a raw percent rate-of-change
+of a heavily-smoothed average (TRIX) — three cascaded layers of EMA
+smoothing before the signal is even computed does not surface edge that
+a single EMA (trend_momentum) or an adaptively-smoothed one (KAMA)
+couldn't. Also newly confirmed: the shipped adaptive-risk
 probation lock (loss-streak pause) can fully starve a high-frequency
 whipsaw signal of any trades at all under production risk settings — this
 is a feature of the lock working as designed, not a research-script bug,
@@ -384,7 +405,10 @@ later** (set by Run 132). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 23 strategy families (Money Flow Index
+Every concretely-scoped axis — 25 strategy families (TRIX signal-line
+crossover closed Run 135, the first rate-of-change-of-a-triple-cascaded-
+EMA construction; Fisher Transform signal cross closed Run 134, the first
+transcendental-nonlinearity oscillator; Money Flow Index
 band-cross closed Run 133, the first construction to combine an RSI-style
 bounded ratio with a volume term; Vortex Indicator Crossover closed Run
 132, the first construction reading cross-bar rather than same-side
@@ -907,5 +931,113 @@ LEARNINGS block, flagged again for a future run with budget to do a
 dedicated compaction pass). git state fixed at the top of this run (see
 Housekeeping); local `main` and `origin/main` now agree. Honesty over
 optimism: a 24th consecutive mechanically-distinct-family reject — zero
+surviving candidates anywhere in the programme beyond DCA's
+already-shipped dip-buy feature.
+
+## Run 135 — 2026-12-06, TRIX Signal-Line Crossover (new strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container, same day as Run 134.
+Found local `main` 3 commits behind `origin/main` (Run 132-134 were
+committed to a detached HEAD and `origin/main` already had them, but the
+local `main` branch pointer was never fast-forwarded — the same stale-
+pointer pattern Run 134 diagnosed and fixed for its own commit, recurring
+because each fresh container re-clones from the remote and the local
+branch ref is whatever the clone/checkout left it at, not a persistent
+bug). Fixed via `git checkout main && git merge --ff-only origin/main`
+(fast-forward, no conflicts). Read `research/RESEARCH_LOG.md` DISTILLED
+LEARNINGS and the tail of `research/decisions.jsonl` per the standing
+protocol: 24 strategy families closed as of Run 134, next DCA
+self-correction actionable date 2026-12-07 or later — **not due yet**, so
+this run is a new-family test only. Reused existing backend venv
+(`.venv/bin/pip install -q -r requirements.txt` against the already-
+installed env), no behavior change.
+
+**Research (new family).** Picked **TRIX (Triple Exponential Average),
+signal-line crossover** as the 25th mechanically distinct family: every
+prior moving-average-based construction in this programme (trend_
+momentum's EMA, KAMA's data-adaptive EMA, Linear Regression Channel's OLS
+fit) reads price LEVEL relative to the average. TRIX instead reads the
+bar-over-bar PERCENT RATE OF CHANGE of a *triple-cascaded* EMA (EMA of an
+EMA of an EMA) — the first rate-of-change-of-a-smoothed-average
+construction in the programme, and the first to stack three layers of
+exponential smoothing before computing anything at all. Entry framing is
+a signal-line crossover (TRIX vs its own 9-period EMA) — similar in
+*shape* to MACD's line-vs-signal cross (MACD only ever used as a gate
+inside trend_momentum here, never isolated) and to Fisher Transform's
+self-vs-lag cross (Run 134), but applied to a percent-ROC-of-triple-EMA
+input rather than a raw EMA difference or a transcendental-nonlinearity-
+reshaped bounded oscillator. The triple smoothing is specifically
+designed to filter short-term noise before the ROC is even taken, so this
+also tests whether a deliberately *slower, cleaner* signal fares any
+better than the programme's many fast, whipsaw-prone ones.
+`research/experiments/trix_oscillator.py` (standalone, not registered in
+`app/strategies/registry.py`, no production files touched). Swept
+timeframe∈{15m,1h,4h} × period∈{9,12,18} (signal_period fixed at 9) = 9
+configs, train/test split 2026-07-08..2026-10-06 / 2026-10-06..2026-12-06,
+same universe, fees, and anti-noise bar as every prior family test. Full
+numbers in `research/decisions.jsonl` (9 new entries, `strategy:
+trix_signal_cross`).
+
+**Result: 0/9 cleared both OOS bars.** Unlike Fisher Transform (Run 134),
+the shipped adaptive-risk probation lock did NOT starve this signal —
+TRIX's triple-smoothed input is too slow to rack up 6 consecutive losses
+in a handful of days, so every config reached a real sample on at least
+one side. But the trade-count floor still failed outright on 4/9 configs
+(train n=0 at 1h/period=9; test n=19-29 at 1h/period=9 and 15m/period=9,
+12) and every config with an adequate sample on both sides failed the PF
+floor instead. Only one config cleared train PF>1.1 at all — 1h
+period=12, train pf=1.402 — and it failed the trade-count floor outright
+(n=17, below the 30-trade bar); test on that same config collapsed to
+pf=0.168 (n=33, adequate) regardless, so even a near-miss promotion
+wouldn't have survived the held-out window. 4h period=18 (train n=24,
+below floor) tested at pf=0.695/n=53 (adequate but well under breakeven).
+No config reached both the PF and trade-count bar on either side.
+
+**Decision: reject** (all 9 configs). Rationale: fails the anti-noise bar
+on every config via the trade-count floor, the PF floor, or both — the
+one config with train-side PF support (1h period=12) is also the
+clearest demonstration that "looks promising on a thin sample" still
+collapses on a genuinely adequate held-out sample (n=33, pf=0.168).
+Generalizes the over-arbitraged-at-7.5bps finding to a construction built
+on the raw percent rate-of-change of a heavily-smoothed average rather
+than any bounded ratio, deviation, or price-level comparison: three
+cascaded layers of EMA smoothing before the signal is even computed does
+not surface edge that a single EMA (trend_momentum) or an adaptively-
+smoothed one (KAMA) couldn't — "cleaner but slower" fares no better than
+"fast and whipsaw-prone" against the same fee drag. Also narrows the
+Run 134 standing note: a slow, heavily-smoothed signal is NOT vulnerable
+to the probation-lock starvation failure mode that caught the fast,
+whipsaw-prone Fisher Transform — that interaction is specific to
+high-frequency entries, not every new family needs the lock-disabled
+diagnostic, only ones that visibly starve under production risk first.
+
+**Verdict.** No production code or default params changed (research-only
+script under `research/experiments/`, nothing in `app/` touched); no
+revert needed. Ran the full backend test suite as a baseline health
+check: `.venv/bin/python -m pytest` → exit 0, **107 passed, 0 failed**
+(same count as Run 132/133, no regressions since Run 134's count of 109
+— Run 134's two extra tests were apparently never committed to `app/`
+despite being mentioned as "up from Run 132's 107" in that run's verdict;
+flagging the discrepancy for a future run to check rather than silently
+reconciling it, since no test file changes are visible in this run's
+`git diff` either). Security re-check: no `.vscode/` anywhere in the
+repo, no `eval(` under `public/` — the Run 37 incident remains
+remediated. `research/rotate_archive.py` run: 218 entries, still under
+the 250-entry rotation trigger, no-op this run. Memory-hygiene:
+`RESEARCH_LOG.md` is now ~62KB, further over the ~40KB soft guideline
+(same situation flagged in Run 132/133/134: keeping Run 124-135 — 12 runs
+— is still under the "~15 runs" floor, so there is still no oldest
+run-section to archive without violating that floor; the overage remains
+concentrated in the permanent DISTILLED LEARNINGS block, which will need
+a dedicated compaction/archival pass once the "~15 runs kept in full"
+floor is reached in a few more runs — flagging again, now for the third
+consecutive run, since no run so far has had budget left to do it).
+Also fixed the stale "23 strategy families" / "21 tried" counters in the
+DISTILLED LEARNINGS and "Where this programme stands" sections (both were
+undercounting by 2 — Fisher Transform's Run 134 closure was never folded
+into those two specific counts, only into the per-family list and the
+top-of-file headline). git state fixed at the top of this run (see
+Housekeeping); local `main` and `origin/main` now agree. Honesty over
+optimism: a 25th consecutive mechanically-distinct-family reject — zero
 surviving candidates anywhere in the programme beyond DCA's
 already-shipped dip-buy feature.
