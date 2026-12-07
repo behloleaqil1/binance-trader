@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**136 runs, ~690 configs, one standing positive finding (DCA dip-buy,
+**137 runs, ~699 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-136 are below in full. The
+archived" stub sections below); Run 124-137 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 136 runs / ~690
+**Headline: no robust, generalizing edge has been found in 137 runs / ~699
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,13 +37,11 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 26 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 27 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
-nothing lost here, only narrative repetition trimmed (condensed Run 136,
-the fourth consecutive run to flag this block as the source of the file's
-over-the-guideline size, now finally acted on):
+nothing lost here, only narrative repetition trimmed (condensed Run 136):
 
 - **trend_momentum** (EMA-cross+RSI+MACD): best train PF ever 0.99@15m.
 - **mean_reversion** (BB+RSI): chronic train-clears/test-fails regime-luck
@@ -117,8 +115,14 @@ over-the-guideline size, now finally acted on):
   also n=0-1); lock-disabled diagnostic confirms a decisive reject
   regardless (PF never clears 0.72, win rate never exceeds ~26%, ample
   samples n=116-12692 across the sweep).
+- **Ultimate Oscillator band-cross** (Run 137, first same-primitive-at-
+  three-periods weighted-blend construction — BP/TR summed at 7/14/28,
+  4:2:1 weighted, vs Ichimoku's multi-LINE confluence of structurally
+  different lines): 0/9, best adequate-sample train PF 1.274@15m
+  (p=10/20/40, n=53) → test collapsed to 0.676/n=52; classic Williams
+  periods (7/14/28) never cleared train PF 1.1 at any TF.
 
-**Generalization (26/26 families):** the over-arbitraged-at-7.5bps
+**Generalization (27/27 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -144,7 +148,9 @@ production risk settings (Fisher Transform, Force Index) — this is a
 feature of the lock working as designed, not a research-script bug, and
 does not change the underlying reject (diagnostic sweeps with the lock
 disabled always confirm the starved signal was decisively bad anyway:
-Run 124/131/134/136).
+Run 124/131/134/136). Also independent of whether an oscillator reads a
+single lookback period or blends the SAME primitive at multiple periods
+into one weighted scalar (Ultimate Oscillator, Run 137).
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -1093,5 +1099,79 @@ guideline through archiving rather than further compaction. Honesty over
 optimism: a 26th consecutive mechanically-distinct-family reject, plus a
 26th consecutive non-reversing self-correction check (with a new,
 still-trivial-magnitude record flagged for attention) — zero surviving
+candidates anywhere in the programme beyond DCA's already-shipped dip-buy
+feature.
+
+## Run 137 — 2026-12-07, Ultimate Oscillator Band Cross (new strategy family), decisive reject
+
+**Setup.** Williams' Ultimate Oscillator (UO), band-cross-back framing,
+same shape as CCI (Run 126) and StochRSI (Run 117): BUY when UO re-crosses
+above 30 from an oversold extreme, SELL (exit) when it re-crosses below 70
+from an overbought extreme. UO is mechanically distinct from all 26 prior
+families: it's the first construction to compute the identical bounded
+primitive — buying pressure over true range, `BP[i] = close[i] -
+min(low[i], close[i-1])`, `TR[i] = max(high[i], close[i-1]) -
+min(low[i], close[i-1])`, `Avg_p = sum(BP,p)/sum(TR,p)` — at THREE
+different lookback periods and blend them 4:2:1 into one scalar:
+`UO = 100*(4*Avg_7 + 2*Avg_14 + 1*Avg_28)/7`. This is categorically
+different from Ichimoku's multi-LINE confluence (Run 112): same primitive,
+multiple periods, one weighted sum — not several structurally different
+lines. Swept 3 period triples (classic 7/14/28, fast 4/8/16, slow
+10/20/40) x 3 TFs (15m/1h/4h) = 9 configs, same sweep shape as every
+single-family run in this programme. Long-only, exchange SL/TP/daily-loss-
+halt/drawdown-kill-switch/position caps all untouched. Standalone research
+class in `research/experiments/ultimate_oscillator.py`, not registered in
+`app/strategies/registry.py`. Train 2026-07-10→2026-10-08, test
+2026-10-08→2026-12-07 (today), standard 8-symbol universe, 7.5bps fees,
+4bps slippage.
+
+**Results (full sweep):**
+
+| TF  | periods   | TRAIN pf | TRAIN n | TEST pf | TEST n |
+|-----|-----------|----------|---------|---------|--------|
+| 15m | 7/14/28   | 0.937    | 161     | 0.359   | 116    |
+| 15m | 4/8/16    | 0.870    | 168     | 0.321   | 63     |
+| 15m | 10/20/40  | 1.274    | 53      | 0.676   | 52     |
+| 1h  | 7/14/28   | 1.081    | 26      | 0.388   | 48     |
+| 1h  | 4/8/16    | 0.943    | 149     | 0.518   | 95     |
+| 1h  | 10/20/40  | 1.792    | 4       | 0.994   | 19     |
+| 4h  | 7/14/28   | 1.195    | 5       | 0.000   | 10     |
+| 4h  | 4/8/16    | 0.545    | 34      | 0.268   | 51     |
+| 4h  | 10/20/40  | 0.000    | 0       | 0.000   | 1      |
+
+0/9 cleared both OOS bars. The one adequate-sample config whose train PF
+cleared 1.1 (15m, p=10/20/40, train pf=1.274/n=53) collapsed on test to
+pf=0.676/n=52 — the familiar train-clears/test-craters shape. Classic
+Williams periods (7/14/28) never cleared train PF 1.1 at any TF. The three
+small-sample configs (1h 10/20/40, 4h 7/14/28, 4h 10/20/40; train n<30)
+are logged as `noise`, not `reject` — too thin to be evidence either way,
+but none of them hint at anything worth a dedicated re-run with a wider
+window either. $100/$1000 P&L: every config's test-window return is
+negative (worst 15m 7/14/28 at -$0.26/-$2.60 per $100/$1000; the
+"best"/least-bad, 1h 10/20/40, is -$0.0004/-$0.004, economically zero and
+on n=19).
+
+**Decision: reject**, all 9 configs (6 `reject`, 3 `noise` for thin
+samples) — see `research/decisions.jsonl` for per-config entries with
+full rationale. DCA self-correction standing check: last run today (Run
+136), not due again for ~2 days, skipped this run.
+
+**Memory hygiene.** `research/decisions.jsonl` at 240 active entries,
+still under `rotate_archive.py`'s rotation threshold — no rotation this
+run. `RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line
+family entry (27th) plus a one-clause generalization update; no further
+compaction attempted this run. Run 124-137 is now 14 runs in full — still
+one run under the "~15 runs kept in full" floor Run 136 flagged, so the
+file stays as-is rather than archiving a run-section; the next
+housekeeping-only run (a DCA self-correction check with no new family)
+will cross 15 and become the natural point to archive Run 124-127 (or
+similar) into `research/archive/`.
+
+Honesty over optimism: a 27th consecutive mechanically-distinct-family
+reject, decisive at every scale tried (3 period triples x 3 timeframes),
+with the shape (train marginal-at-best, test always collapsing) now so
+consistent across 27/27 families that it reads as a property of
+trying to trade 7.5bps-fee majors on OHLCV-only signals at these
+timeframes, not of any one indicator's construction. Zero surviving
 candidates anywhere in the programme beyond DCA's already-shipped dip-buy
 feature.
