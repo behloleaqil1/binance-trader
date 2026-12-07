@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**135 runs, ~672 configs, one standing positive finding (DCA dip-buy,
+**136 runs, ~690 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-134 are below in full. The
+archived" stub sections below); Run 124-136 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 135 runs / ~672
+**Headline: no robust, generalizing edge has been found in 136 runs / ~690
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,168 +37,114 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 25 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
-for the first 3). Condensed Run 128 (memory-hygiene pass — full
-per-family prose for Run 112-127 preserved verbatim in
-`research/archive/` per the run-section pointers below; nothing lost, only
-narrative repetition trimmed): **trend_momentum** (EMA-cross+RSI+MACD,
-best train PF ever 0.99@15m); **mean_reversion** (BB+RSI, chronic
-train-clears/test-fails regime-luck signature, reproduced on 10+
-orthogonal levers since Run 16); **grid** (range ladder — a directional
-bet in disguise, `flatten_on_stop=False` trade-PF is an accounting
-artifact — read account-level return for that mode); **Donchian
-breakout** (fixed N-period channel, cleanest reject in the programme, win
-rates 4-38%); **Supertrend** (ATR-adaptive trailing band, same whipsaw
-failure as Donchian); **Capitulation Wick Reversal** (candlestick-shape+
-volume, 12/12 reject); **BB-width squeeze breakout** (volatility-
-contraction precondition — the programme's one TEST+3rd-window
-double-clear while TRAIN failed, resolved as noise via per-symbol
-breakdown, 3-18 trades/symbol); **Price-vs-RSI Bullish Divergence** (0/8
-cleared). *Full per-family prose for the next 7 lives in the archived
-run-sections pointed to below; conclusions only here:* **Ichimoku Cloud**
-(Run 112, multi-line confluence, 10/10 TRAIN reject, best 0.965@4h);
-**VWAP Band Reversion** (Run 113, first volume-weighted price-level
-construction, 0/36, best adequate train 1.702/n=73 → test 0.547/n=109);
-**Keltner Channel Breakout** (Run 116, EMA±ATR BREAKOUT, 0/36, 1h
-mult=2.0-2.5 all-time train-PF record 1.74-1.97/n=142-198 → test collapsed
-0.08-0.23); **Stochastic RSI Crossover** (Run 117, RSI-of-stochastic,
-first 2nd-order RSI construction, 0/12, best adequate train 1.167-1.225@15m
-→ test 0.396-0.457); **Parabolic SAR Stop-and-Reverse** (Run 120, first
-stateful accel-memory construction, 0/24, best train only 0.976@1h);
-**OBV Trend Confirmation** (Run 121, first pure volume-direction
-construction, 0/18, train PF never reached 1.1, 0.513-0.631@4h);
-**Chaikin Money Flow** (Run 123, first intrabar close-location
-volume-pressure construction, 0/12, best train 1.564@4h → test 0.331).
-**Heikin-Ashi Trend Flip** (Run 124,
-reconstructs candles themselves before signaling, first
-candle-reconstruction family, 0/12 — also the first family partly
-rejected by the shipped adaptive-risk PROBATION lock itself on the
-unfiltered variant, confirmed not a bug via debug run; best train
-PF 1.387@4h → test 0.211); **CCI band-cross-back** (Run 126,
-MAD-normalized typical-price oscillator fading from extremes, first
-MAD-normalized construction, 0/12, best train PF 1.597@1h/n=146 → test
-0.282/n=88); **Awesome Oscillator** (Run 127, unbounded SMA-of-
-median-price difference, first zero-dispersion-normalization
-construction, 0/12, didn't even clear the train side, best train PF only
-1.029@4h); **Aroon Indicator** (Run 129, time-since-N-period-high/low
-construction — bounded [0,100] by bar-count arithmetic rather than any
-dispersion statistic, the first family built on elapsed-time-since-extreme
-rather than price/volume level; crossover vs threshold entry framings,
-0/24, best train PF 1.169@4h/n=46 → test 0.175/n=46, and uniquely low win
-rates throughout the whole sweep, 3-42%, vs typically-higher-but-still-
-losing win rates in most prior families); **Linear Regression Channel**
-(Run 130, OLS least-squares trend-line fit over a trailing window with a
-residual-stddev band, the first construction using a least-squares fit
-rather than a moving average or raw rolling-high/low level as its center
-line, and the first dispersion statistic based on fit residuals rather
-than price-around-an-average, ATR, or MAD; reversion vs breakout entry
-framings on the same channel, 0/16, set new train-PF records for the
-programme at 4h (breakout, period=50, k=2.0: TRAIN pf=1.889/n=79 → TEST
-pf=0.0/n=6; period=50, k=1.5: TRAIN pf=1.818/n=111 → TEST pf=0.177/n=13)
-while every test side on an adequately-sized config still collapsed to
-0.08-0.37); **KAMA Trend Cross** (Run 131, Kaufman Adaptive Moving
-Average — the first construction whose smoothing constant itself adapts
-per-bar via an efficiency-ratio noise statistic rather than any fixed
-period/decay/fit, crossed against raw close with an optional
-KAMA-rising trend filter, 0/8, and the first family where the filtered
-variant had *more* trades than the unfiltered one in 3/4 TF x er_period
-pairs — read as the shipped adaptive-risk engine's own loss-streak
-probation lock throttling the unfiltered variant's earlier, weaker
-entries, not a bug in the sweep script; best train PF only 0.583@1h
-n=54, every other config either failed the trade-count floor outright
-(n=0-16) or the PF floor (train PF 0.0-0.443), and no config's test side
-cleared n=30 either); **Vortex Indicator Crossover** (Run 132, rolling-sum
-ratio of CROSS-bar high/low directional movement [+VM=|high-prev_low|,
--VM=|low-prev_high|] to true range, crossed +VI vs -VI — the first
-construction reading cross-bar (high-vs-prev-low, low-vs-prev-high)
-differences rather than same-side high-high/low-low differences (ADX/DMI,
-used only as a gate in this programme, never as primary signal) or any
-single-price-series statistic, and the first using a ratio of two
-independently-accumulated rolling sums; 0/9, and the cleanest "signal
-barely fires" rejection yet — 5/9 configs had zero trades on one or both
-sides (crossovers of two independently-normalized ratios are rare events
-on these series, especially 15m where all 3 periods produced zero trades
-both sides), best adequately-sized config only train PF 0.513@4h/n=44 →
-test PF 0.083/n=7); **Money Flow Index band-cross** (Run 133, the RSI
-smoothing-ratio formula applied to a volume-weighted typical-price*volume
-"money flow" input bucketed by bar-over-bar typical-price sign, the first
-construction to combine an RSI-style bounded ratio with a volume term —
-distinct from RSI's pure-price ratio, OBV's direction-only cumulative sum,
-CMF's close-location-value weighting, and CCI's no-volume SMA-deviation;
-0/6, best-attendance config 1h/period=14 train PF 1.211/n=87 (adequate) →
-test PF 0.367/n=92 (adequate), a clean decisive reject; period=25@1h set a
-new train-PF high-water mark among 30+-trade configs (2.053/n=31,
-previous record 1.97@1h Keltner) but test collapsed to 0.481/n=71 — read
-as the most extreme train-side regime-luck reading yet, not edge);
-**Fisher Transform signal cross** (Run 134, Ehlers' inverse-hyperbolic-
-tangent reshaping of min-max-normalized median price toward a Gaussian
-distribution with sharp turning points — the first transcendental-
-nonlinearity construction in the programme — crossed against its own
-1-bar-lag trigger, the first family whose PRIMARY entry is an
-oscillator-vs-its-own-lag signal-line cross rather than two independent
-series or a fixed band; 0/9 under production risk defaults, and the
-first family where the shipped adaptive-risk probation lock (6
-consecutive losses, Run 124's mechanism) starves ALL 9 configs —
-TRAIN n=0 on every single config because the whipsaw entry (fires on
-nearly every oscillator turning point) burns through the loss-streak
-threshold within days of backtest start, well before the 150-60d-ago
-TRAIN window even begins; confirmed not a starvation artifact via a
-research-only diagnostic sweep with the probation lock disabled (same
-verification method as Run 124/131): with the lock off the signal fires
-constantly (train n=358-6866 depending on TF) but win rate never exceeds
-~38% and PF tops out at 1.2 even on the best train config (4h), with
-every test side collapsing to 0.37-0.53 on an ample sample — a clean,
-well-powered, decisive reject with or without the lock).
-**TRIX signal-line crossover** (Run 135, percent rate-of-change of a
-triple-cascaded EMA (EMA of an EMA of an EMA) crossed against its own
-9-period EMA signal line — the first rate-of-change-of-a-smoothed-average
-construction in the programme, and the first to apply three cascaded
-layers of exponential smoothing before computing anything, in principle
-producing a slower/cleaner signal than any prior family; 0/9, and unlike
-Fisher Transform the probation lock did NOT starve this signal (it's too
-slow to trigger a fast loss-streak) — every config reached a real sample
-on at least one side, but the trade-count floor still failed outright on
-4/9 configs (train n=0-24 at 15m and 4h/period=18, test n=19-29 at
-1h/period=9 and 15m/period=9,12) and every config with an adequate sample
-on both sides failed the PF floor; only one config cleared train PF>1.1
-at all (1h period=12, train pf=1.402) and it failed the trade-count floor
-outright (n=17), with test on that same config collapsing to pf=0.168
-(n=33, adequate) regardless — "cleaner but slower" fares no better than
-"fast and whipsaw-prone" against the same 7.5bps fee drag).
-Generalization (25/25 families): the over-arbitraged-at-7.5bps
+All 26 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+for the first 3). One line each below — full per-family construction
+detail and numbers are preserved verbatim in `research/decisions.jsonl`
+and the archived run-section prose pointed to further down this file;
+nothing lost here, only narrative repetition trimmed (condensed Run 136,
+the fourth consecutive run to flag this block as the source of the file's
+over-the-guideline size, now finally acted on):
+
+- **trend_momentum** (EMA-cross+RSI+MACD): best train PF ever 0.99@15m.
+- **mean_reversion** (BB+RSI): chronic train-clears/test-fails regime-luck
+  signature, reproduced on 10+ orthogonal levers since Run 16.
+- **grid** (range ladder): a directional bet in disguise;
+  `flatten_on_stop=False` trade-PF is an accounting artifact.
+- **Donchian breakout**: cleanest reject in the programme, win rates 4-38%.
+- **Supertrend** (ATR-adaptive trailing band): same whipsaw failure as
+  Donchian.
+- **Capitulation Wick Reversal** (candlestick-shape+volume): 12/12 reject.
+- **BB-width squeeze breakout**: the programme's one TEST+3rd-window
+  double-clear while TRAIN failed — resolved as noise (3-18 trades/symbol).
+- **Price-vs-RSI Bullish Divergence**: 0/8 cleared.
+- **Ichimoku Cloud** (Run 112, multi-line confluence): 10/10 TRAIN reject,
+  best 0.965@4h.
+- **VWAP Band Reversion** (Run 113, first volume-weighted price-level
+  construction): 0/36, best adequate train 1.702/n=73 → test 0.547/n=109.
+- **Keltner Channel Breakout** (Run 116, EMA±ATR BREAKOUT): 0/36, 1h
+  mult=2.0-2.5 train-PF 1.74-1.97/n=142-198 → test collapsed 0.08-0.23.
+- **Stochastic RSI Crossover** (Run 117, first 2nd-order RSI
+  construction): 0/12, best adequate train 1.167-1.225@15m → test
+  0.396-0.457.
+- **Parabolic SAR Stop-and-Reverse** (Run 120, first stateful
+  accel-memory construction): 0/24, best train only 0.976@1h.
+- **OBV Trend Confirmation** (Run 121, first pure volume-direction
+  construction): 0/18, train PF never reached 1.1, 0.513-0.631@4h.
+- **Chaikin Money Flow** (Run 123, first intrabar close-location
+  volume-pressure construction): 0/12, best train 1.564@4h → test 0.331.
+- **Heikin-Ashi Trend Flip** (Run 124, first candle-reconstruction
+  family, also the first partly rejected by the shipped adaptive-risk
+  PROBATION lock itself — confirmed not a bug via debug run): 0/12, best
+  train PF 1.387@4h → test 0.211.
+- **CCI band-cross-back** (Run 126, first MAD-normalized construction):
+  0/12, best train PF 1.597@1h/n=146 → test 0.282/n=88.
+- **Awesome Oscillator** (Run 127, first zero-dispersion-normalization
+  construction): 0/12, didn't even clear the train side, best train PF
+  only 1.029@4h.
+- **Aroon Indicator** (Run 129, first elapsed-time-since-extreme
+  construction): 0/24, best train PF 1.169@4h/n=46 → test 0.175/n=46, and
+  uniquely low win rates throughout (3-42%).
+- **Linear Regression Channel** (Run 130, first least-squares-fit
+  center line, first OLS-residual dispersion statistic): 0/16, set
+  programme train-PF records at 4h (breakout k=2.0: train 1.889/n=79 →
+  test 0.0/n=6; k=1.5: train 1.818/n=111 → test 0.177/n=13).
+- **KAMA Trend Cross** (Run 131, first data-adaptive smoothing-speed
+  construction): 0/8, unfiltered variant probation-starved in 3/4
+  TF×er_period pairs; best train PF only 0.583@1h n=54.
+- **Vortex Indicator Crossover** (Run 132, first cross-bar [rather than
+  same-side] directional-movement construction): 0/9, cleanest "signal
+  barely fires" reject — 5/9 configs zero trades on one or both sides;
+  best adequate config train PF 0.513@4h/n=44 → test 0.083/n=7.
+- **Money Flow Index band-cross** (Run 133, first RSI-formula-on-
+  volume-weighted-input construction): 0/6, best-attendance config
+  (1h/p=14) train PF 1.211/n=87 → test 0.367/n=92; p=25@1h set an
+  all-time train-PF high-water mark among 30+-trade configs (2.053/n=31)
+  → test still collapsed to 0.481/n=71.
+- **Fisher Transform signal cross** (Run 134, first transcendental-
+  nonlinearity oscillator, first self-vs-own-lag crossover framing): 0/9
+  under production risk — the first family where the probation lock
+  starves ALL configs (TRAIN n=0 universally); lock-disabled diagnostic
+  confirms a decisive reject anyway (train PF never exceeds ~1.2, test
+  collapses to 0.37-0.53 on an ample sample).
+- **TRIX signal-line crossover** (Run 135, first rate-of-change-of-a-
+  triple-cascaded-EMA construction): 0/9, probation lock did NOT starve
+  this slower signal; only one config cleared train PF>1.1 (1h p=12,
+  1.402) and it failed the trade-count floor (n=17) — test on that same
+  config collapsed to 0.168/n=33 anyway.
+- **Elder Force Index zero-cross** (Run 136, first raw-price-delta-
+  times-volume construction): 0/9 under production risk — the most total
+  starvation yet (TRAIN n=0 on literally all 9 configs, 6/9 TEST configs
+  also n=0-1); lock-disabled diagnostic confirms a decisive reject
+  regardless (PF never clears 0.72, win rate never exceeds ~26%, ample
+  samples n=116-12692 across the sweep).
+
+**Generalization (26/26 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
-trend-follow/divergence/candle-reconstruction), whether the signal reads
-price LEVEL at all (Aroon reads only elapsed bars since an extreme), and
-now also independent of whether the trend line itself is a moving average
-or a least-squares fit (Linear Regression Channel is the first to use the
-latter), independent of whether that moving average's smoothing speed
-is fixed or itself data-adaptive (KAMA is the first to use the latter — a
-self-adjusting filter does not need a noise statistic to be *correct*
-about trend persistence, only to filter noise, and this programme has
-found no persistence to filter *toward*), independent of whether the
-directional-movement primitive compares same-side bars (high-vs-high,
-low-vs-low — ADX/DMI) or cross-bars (high-vs-prev-low, low-vs-prev-high —
-Vortex), and now also independent of whether a bounded RS-style ratio's
-input is raw price (RSI) or volume-weighted money flow (MFI) — the same
-smoothing formula generalizes no better with a volume term bolted on —
-and now also independent of whether the entry crosses two independent
-series/a fixed band or an oscillator against its own lag (Fisher
-Transform), and independent of whether the normalization nonlinearity is
-algebraic (ratio/deviation/OLS-residual) or transcendental (inverse
-hyperbolic tangent), and now also independent of whether the oscillator
-input is a bounded ratio/deviation at all or a raw percent rate-of-change
-of a heavily-smoothed average (TRIX) — three cascaded layers of EMA
-smoothing before the signal is even computed does not surface edge that
-a single EMA (trend_momentum) or an adaptively-smoothed one (KAMA)
-couldn't. Also newly confirmed: the shipped adaptive-risk
-probation lock (loss-streak pause) can fully starve a high-frequency
-whipsaw signal of any trades at all under production risk settings — this
-is a feature of the lock working as designed, not a research-script bug,
-and does not change the underlying reject (diagnostic sweeps with the
-lock disabled, Run 124/131/134, always confirm the starved signal was
-decisively bad anyway).
+trend-follow/divergence/candle-reconstruction/self-vs-own-lag), whether
+the signal reads price LEVEL at all (Aroon reads only elapsed bars since
+an extreme), whether the trend line is a moving average or a
+least-squares fit (Linear Regression Channel), whether that average's
+smoothing speed is fixed or data-adaptive (KAMA), whether the
+directional-movement primitive compares same-side or cross-bars
+(ADX/DMI vs Vortex), whether a bounded RS-style ratio's input is raw
+price (RSI) or volume-weighted money flow (MFI), whether the
+normalization nonlinearity is algebraic or transcendental (Fisher
+Transform), whether the oscillator input is a bounded ratio/deviation or
+a raw percent rate-of-change of a heavily-smoothed average (TRIX), and
+now also independent of whether a volume term is combined with price via
+direction-only cumulative sum (OBV), close-location-value weighting
+(CMF), a bounded RSI-style ratio (MFI), or direct multiplication by the
+RAW, unbounded price delta (Force Index) — every mechanically distinct
+way tried of folding volume into a signal fares the same. Also confirmed:
+the shipped adaptive-risk probation lock (loss-streak pause) can fully
+starve a high-frequency whipsaw signal of any trades at all under
+production risk settings (Fisher Transform, Force Index) — this is a
+feature of the lock working as designed, not a research-script bug, and
+does not change the underlying reject (diagnostic sweeps with the lock
+disabled always confirm the starved signal was decisively bad anyway:
+Run 124/131/134/136).
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -405,50 +351,20 @@ later** (set by Run 132). See
 per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
-Every concretely-scoped axis — 25 strategy families (TRIX signal-line
-crossover closed Run 135, the first rate-of-change-of-a-triple-cascaded-
-EMA construction; Fisher Transform signal cross closed Run 134, the first
-transcendental-nonlinearity oscillator; Money Flow Index
-band-cross closed Run 133, the first construction to combine an RSI-style
-bounded ratio with a volume term; Vortex Indicator Crossover closed Run
-132, the first construction reading cross-bar rather than same-side
-directional movement; KAMA Trend Cross
-closed Run 131, the first construction whose own smoothing speed is
-data-adaptive rather than fixed by period/decay/fit; Linear Regression
-Channel closed Run 130, the first construction to use a least-squares fit
-as its center line rather than any moving average or raw rolling-high/low
-level, and the first dispersion statistic based on OLS-fit residuals;
-Aroon Indicator closed Run 129, the first construction built on elapsed
-time since an extreme rather than any price/volume level; Awesome Oscillator
-closed Run 127, the first construction with no dispersion-statistic
-normalization at all and the first to use median price as its input; CCI
-band-cross-back closed Run 126, the first construction normalized by mean
-absolute deviation rather than stddev or ATR; Heikin-Ashi Trend Flip
-closed Run 124, the first construction to reconstruct the candles
-themselves before reading any signal, rather than overlaying an indicator
-on raw OHLC like every other family, and the first family rejected in part
-by the shipped adaptive-risk probation layer itself rather than by profit
-factor alone; Chaikin Money Flow zero/band-cross closed Run 123, the first
-intrabar close-location volume-pressure construction, mechanically
-distinct from all 14 families before it including OBV Trend Confirmation
-closed Run 121, the first pure cumulative volume-flow construction,
-Parabolic SAR Stop-and-Reverse closed Run 120, the first stateful
-accelerating trailing-stop construction, Stochastic RSI Crossover closed
-Run 117, the first pure second-order RSI-oscillator construction, and
-Keltner Channel Breakout closed Run 116, the first direct
-volatility-channel BREAKOUT construction), 5 signal-source categories, 3
-confirmation gates (+ 1 stacked combo), 2 cross-symbol
-constructions (now both re-tested with real shorting too, per Run 65/66),
-sizing, exit mechanism (now including a volume-weighted trailing-stop
-variant, Run 115), cost level, symbol universe, TF range, historical
-era, and now DCA's dip-buy trend-conditioning — is closed with zero
-surviving candidates. Short-selling is no longer structurally out of reach
+Every concretely-scoped axis is closed with zero surviving candidates:
+26 strategy families (full list with one-line results in the "Closed —
+strategy families" block above), 5 signal-source categories, 3
+confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
+re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
+(including a volume-weighted trailing-stop variant, Run 115), cost level,
+symbol universe, TF range, historical era, and DCA's dip-buy
+trend-conditioning. Short-selling is no longer structurally out of reach
 (backtest-only `allow_short` capability added 2026-10-21) but has itself
 been exhaustively tried and closed (trend-following shorts: Run 65; pairs
 mean-reversion shorts: Run 66) — fees apply symmetrically, so the
-over-arbitraged-at-7.5bps conclusion transfers from longs to shorts without
-exception found so far. The only remaining structurally out-of-reach item
-is futures/funding data (geo-blocked).
+over-arbitraged-at-7.5bps conclusion transfers from longs to shorts
+without exception found so far. The only remaining structurally
+out-of-reach item is futures/funding data (geo-blocked).
 **Going forward: default to the self-correction protocol** (DCA dip-buy
 ON-vs-OFF re-check on rolling-forward windows, roughly every 2+ days of new
 data since the last check, per Run 31/32/35/36/38/50) **and the top-of-file
@@ -1041,3 +957,141 @@ Housekeeping); local `main` and `origin/main` now agree. Honesty over
 optimism: a 25th consecutive mechanically-distinct-family reject — zero
 surviving candidates anywhere in the programme beyond DCA's
 already-shipped dip-buy feature.
+
+## Run 136 — 2026-12-07, Elder Force Index zero-cross (new strategy family) + DCA self-correction, decisive reject / no reversal, with memory-hygiene compaction
+
+**Housekeeping.** Scheduled firing, fresh container. Found local `main` 4
+commits behind `origin/main` (Run 132-135 had been committed and pushed
+correctly this time, but the local branch pointer in this fresh container
+was stale, the same re-clone artifact Run 134/135 already diagnosed — not
+a persistent bug, just how each fresh container's `git checkout` leaves
+the local ref). Fixed via `git fetch origin main && git checkout main &&
+git merge --ff-only origin/main` (fast-forward, no conflicts; the first
+`git merge --ff-only origin/main` attempt before fetching silently no-op'd
+on a stale local `origin/main` ref — fetching first was the missing step,
+noted here in case a future run hits the same false "already up to date"
+read). Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
+`research/decisions.jsonl` per the standing protocol: 25 strategy families
+closed as of Run 135, next DCA self-correction actionable date 2026-12-07
+or later — **due today** — so this run does both: a new strategy family
+test, and the self-correction re-check (the two are independent, budget
+allowed both, same pattern as Run 132). Built backend venv fresh
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
+no behavior change.
+
+**Research (new family).** Picked **Elder's Force Index (EFI), EMA-
+smoothed, zero-line crossover** as the 26th mechanically distinct family:
+every prior volume construction here uses pure direction (OBV: cumulative
+sum of signed volume, no price magnitude), close-location-within-the-bar
+weighting (Chaikin Money Flow), or an RSI-style bounded ratio fed a
+volume-weighted input (Money Flow Index). Force Index instead multiplies
+the RAW bar-over-bar close CHANGE directly by that bar's volume
+(`raw_force[i] = (close[i]-close[i-1]) * volume[i]`), EMA-smoothed — the
+first construction to combine an unbounded price DELTA (not just its
+sign, not a close-location fraction, not a ratio) with volume by direct
+multiplication. Entry: BUY on the smoothed series crossing above zero;
+exit: SELL on crossing back below zero (same zero-line-cross framing as
+Chaikin Money Flow, Run 123, but on an unbounded rather than bounded
+quantity). `research/experiments/force_index.py` (standalone, not
+registered in `app/strategies/registry.py`, no production files touched).
+Swept timeframe∈{15m,1h,4h} × period∈{2,13,20} (Elder's own "short"/
+"standard" variants plus a slower control) = 9 configs, train/test split
+2026-07-10..2026-10-08 / 2026-10-08..2026-12-07, same universe, fees, and
+anti-noise bar as every prior family test.
+
+**Result: 0/9 cleared both OOS bars, and the most total probation-lock
+starvation seen yet.** Under production risk, **TRAIN n=0 on literally
+all 9 configs** — worse than Fisher Transform (Run 134), which still had 2
+TEST configs reach a real sample. Direct inspection confirmed the
+mechanism: BTC/1h/period=13 fires rapidly and racks up a 6-consecutive-
+loss streak by 2026-06-12, just 2 days into the 30-day pre-TRAIN buffer,
+and gets PAUSED by the shipped adaptive-risk PROBATION lock
+(`pause_after_consecutive_losses=6`) for the entire remainder of the
+backtest. 6/9 TEST configs also show n=0-1; the best-attended TEST config
+(4h, period=20) reached only n=16, still under the 30-trade floor. Ran the
+same lock-disabled diagnostic methodology as Run 124/131/134
+(`research/experiments/force_index_diag_noprobation.py`,
+`RiskConfig(auto_pause_enabled=False)`, SL/TP/daily-loss-halt/drawdown-
+kill-switch/position caps all untouched, never a production/default-param
+change): with the lock removed the signal fires constantly (ample
+samples, n=116-12692 across the 9-config sweep) but **PF never clears
+0.72 on either side at any TF or period, and win rate never exceeds ~26%**
+— a clean, well-powered, decisive reject with or without the lock. Full
+numbers in `research/decisions.jsonl` (9 production `strategy:
+force_index_cross` entries + 3 representative `strategy:
+force_index_cross_diag_noprobation` entries at period=13, one per TF).
+
+**Decision: reject** (all 9 production configs; diagnostic entries logged
+as `noise` for the record, same convention as Run 134's Fisher Transform
+diagnostics). Rationale: fails the trade-count floor outright under
+production risk on every config, and the lock-disabled diagnostic shows
+decisively there was no real signal underneath regardless. Generalizes
+the over-arbitraged-at-7.5bps finding to a construction that folds volume
+into a signal via direct multiplication with a raw, unbounded price delta
+rather than a direction sign, a close-location fraction, or an RSI-style
+ratio — the fourth mechanically distinct way of combining price and
+volume tried in this programme (after OBV, CMF, MFI), and the fourth to
+fail identically.
+
+**Research (self-correction).**
+`research/experiments/dca_self_correction_run136.py` (copied from Run
+132's script, all 3 windows shifted forward 2 days: older
+2026-04-11..07-10, train 07-10..10-08, test 10-08..12-07, anchor=today).
+ON(dip_enabled=True) vs OFF avg capital-normalized ROI delta: older
++0.1126pp (dips=27, win-fraction 6/8), train -0.1649pp (dips=15,
+win-fraction 0/8), test **+0.5654pp (dips=50, win-fraction 8/8)**. The
+test-window delta and dip-count both set **new all-time records** for the
+26-check protocol — previous records were +0.3771pp/dips=37 at Run 110;
+this check's test-window OFF avg ROI (-29.2802%) is the steepest decline
+sampled yet in the series, consistent with the dip-count-drives-delta
+mechanism identified at Run 88 (a sharper decline draws more real 24h
+dip-buys, which draws a larger ON-vs-OFF delta). Sign is unchanged (ON
+beats OFF in decline, 8/8 symbols, the same direction established since
+Run 32 — now 26 consecutive checks) and the magnitude, while a new record,
+remains a small fraction of a percent of invested capital (0.57% on this
+check), consistent with the established "economically trivial,
+non-compounding" framing — a new record within that band, not a
+qualitative change, so the bar for a revert is not met. Train-side delta
+-0.1649pp at dips=15 continues the unbroken negative-in-rally streak
+(Run 86-136, now 16 consecutive checks) at an in-range magnitude.
+**Decision: noise (no reversal), but flagging the new test-side record
+explicitly for the next check** — if the delta keeps climbing in lockstep
+with still-deeper decline windows, a future run should take a closer look
+at whether the "trivial" framing still holds at the tail, though one
+record on its own does not meet that bar. Shipped default
+(`dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5`) kept
+unchanged; next actionable check 2026-12-09 or later.
+
+**Verdict.** Full backend test suite re-run: `.venv/bin/python -m pytest`
+→ **107 passed, 0 failed, exit 0** (matches Run 132/133/135's count,
+resolving the Run 134/135 discrepancy note in favor of 107 being the
+stable baseline — no test files have changed in `git diff` across any of
+Run 132-136, so 109 was very likely a one-off transcription slip in Run
+134's own verdict text, not a real regression that then reverted). No
+production code or default params changed in either research track; no
+revert needed. Security re-check: no `.vscode/` anywhere in the repo, no
+`eval(` under `public/` — the Run 37 incident remains remediated.
+`research/rotate_archive.py` not yet run this commit (will run before
+commit per protocol); `research/decisions.jsonl` at 231 entries before
+rotation, still under the 250-entry trigger. **Memory-hygiene: finally
+acted on the compaction flagged for four consecutive runs (Run
+133/134/135/136)** — rewrote the "Closed — strategy families" block in
+DISTILLED LEARNINGS from a ~11.5KB cumulative-prose paragraph to a ~7.1KB
+one-line-per-family list (every fact preserved, full prose still intact
+verbatim in `research/decisions.jsonl` and the archived run-sections), and
+condensed the duplicative "Where this programme stands" paragraph from
+~3.1KB to ~1KB by pointing at the family list above instead of restating
+it. Net effect: `RESEARCH_LOG.md` dropped from ~62KB to ~61KB even before
+this run's own section was appended (this section alone added back
+several KB) — the file remains over the ~40KB soft guideline, but Run
+124-136 (13 runs) is still under the "~15 runs kept in full" floor, so no
+run-section can be archived yet without violating that floor; the next 1-2
+runs that are housekeeping-only (self-correction re-checks with no new
+family) should reach the 15-run mark and become eligible to archive
+Run 124-127 or similar, finally bringing the active file back under the
+guideline through archiving rather than further compaction. Honesty over
+optimism: a 26th consecutive mechanically-distinct-family reject, plus a
+26th consecutive non-reversing self-correction check (with a new,
+still-trivial-magnitude record flagged for attention) — zero surviving
+candidates anywhere in the programme beyond DCA's already-shipped dip-buy
+feature.
