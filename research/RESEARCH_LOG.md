@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**138 runs, ~708 configs, one standing positive finding (DCA dip-buy,
+**139 runs, ~717 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-137 are below in full. The
+archived" stub sections below); Run 124-139 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 138 runs / ~708
+**Headline: no robust, generalizing edge has been found in 139 runs / ~717
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 27 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 29 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -129,8 +129,16 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   floor) → test 0.189/n=13; one config (4h, fast 8/5/3) did clear train
   PF>1.1 with n=60 but its held-out test window had only 5 trades (PF=0.0)
   — too thin to confirm or refute, logged `noise` not a win.
+- **Coppock Curve zero-line cross** (Run 139, first linearly-weighted-MA
+  [WMA, weights decay linearly rather than exponentially/uniformly] AND
+  first sum-of-two-independent-raw-ROC construction): 0/9, train PF never
+  reached 1.1 at any TF (best adequate-sample train 0.799@15m slow
+  variant n=38, 0.728@4h classic n=70); the fast variant (p1=7/p2=5/
+  wma=5) produced literally zero trades at both 15m and 1h on both train
+  and test — the signal essentially never fires at that period
+  combination, a "signal barely fires" shape matching Vortex (Run 132).
 
-**Generalization (28/28 families):** the over-arbitraged-at-7.5bps
+**Generalization (29/29 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -163,7 +171,14 @@ does not change the underlying reject (diagnostic sweeps with the lock
 disabled always confirm the starved signal was decisively bad anyway:
 Run 124/131/134/136). Also independent of whether an oscillator reads a
 single lookback period or blends the SAME primitive at multiple periods
-into one weighted scalar (Ultimate Oscillator, Run 137).
+into one weighted scalar (Ultimate Oscillator, Run 137). Now also
+independent of whether the moving average weights its lookback window
+uniformly/exponentially/adaptively or *linearly* (WMA, weight ~ recency
+rank, Coppock Curve Run 139), and of whether a momentum primitive is a
+single bounded rate-of-change blended with other periods via a formula
+(TRIX) or the RAW, UNBOUNDED sum of two independently-computed
+different-period rate-of-change series (Coppock, Run 139) — both reduce
+to the same train-clears/test-craters (or never-fires) shape.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -371,7 +386,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-28 strategy families (full list with one-line results in the "Closed —
+29 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -1266,4 +1281,81 @@ from the freshest bar. The failure mode continues to read as a property
 of trying to trade 7.5bps-fee majors on OHLCV-only signals at these
 timeframes, not of any one indicator's recency, smoothing constant, or
 construction. Zero surviving candidates anywhere in the programme beyond
+DCA's already-shipped dip-buy feature.
+
+## Run 139 — 2026-12-08, Coppock Curve Zero-Line Cross (new strategy family), decisive reject
+
+**Setup.** Coppock Curve: WMA_m(ROC_p1(close) + ROC_p2(close)), a
+linearly-weighted moving average (weight ~ recency rank, decaying
+linearly rather than exponentially/uniformly/adaptively — never used in
+this programme) applied to the SUM of two independently-computed, raw
+(unbounded), different-period rate-of-change series — also never used:
+every prior momentum construction read a single bounded ratio (RSI/CCI/
+MFI/StochRSI/UO) or a single ROC blended via a formula (TRIX), not a raw
+sum of two separate ROCs. Entry framing matches the established
+zero-cross shape (Elder Force Index, Run 136) for direct comparability:
+BUY when Coppock re-crosses above 0 from below; SELL (exit) on the
+mirror cross below 0. Long-only. Swept 3 period triples (classic
+monthly-chart periods adapted here: p1=14/p2=11/wma=10; fast: 7/5/5;
+slow: 21/14/15) x 3 TFs (15m/1h/4h) = 9 configs, same sweep shape as
+every single-family run in this programme. Exchange SL/TP/daily-loss-
+halt/drawdown-kill-switch/position caps all untouched. Standalone
+research class in `research/experiments/coppock_curve.py`, not
+registered in `app/strategies/registry.py`. Train 2026-07-11→2026-10-09,
+test 2026-10-09→2026-12-08 (today), standard 8-symbol universe, 7.5bps
+fees, 4bps slippage.
+
+**Results (full sweep):**
+
+| TF  | variant (p1/p2/wma) | TRAIN pf | TRAIN n | TEST pf | TEST n |
+|-----|----------------------|----------|---------|---------|--------|
+| 15m | classic 14/11/10     | 0.0      | 0       | 0.0     | 1      |
+| 15m | fast 7/5/5           | 0.0      | 0       | 0.0     | 0      |
+| 15m | slow 21/14/15        | 0.799    | 38      | 0.572   | 15     |
+| 1h  | classic 14/11/10     | 0.629    | 37      | 0.022   | 18     |
+| 1h  | fast 7/5/5           | 0.0      | 0       | 0.0     | 0      |
+| 1h  | slow 21/14/15        | 0.722    | 44      | 0.151   | 42     |
+| 4h  | classic 14/11/10     | 0.728    | 70      | 0.206   | 31     |
+| 4h  | fast 7/5/5           | 0.468    | 35      | 0.385   | 39     |
+| 4h  | slow 21/14/15        | 0.513    | 61      | 0.042   | 34     |
+
+0/9 cleared both OOS bars, all 9 logged `reject` — unlike several recent
+families, none even got close to a train-side PF>1.1, so there was no
+near-miss or thin-sample `noise` case this run. The fast variant
+(p1=7/p2=5/wma=5) produced literally zero trades at 15m and 1h on both
+train and test — the two independent short-period ROCs summed and
+WMA-smoothed almost never cross zero at that combination, a
+"signal-barely-fires" shape matching Vortex (Run 132) rather than a
+whipsaw-and-lose shape. Where the signal did fire adequately, the
+familiar train-clears-partially/test-craters divergence held: best
+adequate-sample train PF was only 0.799 (15m slow, n=38) and 0.728 (4h
+classic, n=70) — never reaching the 1.1 floor at all, the weakest
+train-side showing of any family since Aroon (Run 129). $100/$1000 P&L:
+every test-side config with a non-trivial sample is negative (worst 4h
+slow at -$0.1107/-$1.107 per $100/$1000); none economically meaningful.
+
+**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
+per-config entries with full rationale. DCA self-correction standing
+check: last run 2026-12-07 (Run 136/137), due again 2026-12-09 or later
+per the ~2-day cadence; skipped this run (unchanged from Run 138).
+
+**Memory hygiene.** `research/decisions.jsonl` crossed the 250-entry
+rotation trigger this run (258 after appending Run 139's 9 entries);
+`research/rotate_archive.py` ran and archived the oldest 138 entries to
+`research/archive/decisions-2026-11-25_to_2026-12-03.jsonl.gz`, active
+file now at 120 entries — nothing lost. `RESEARCH_LOG.md` DISTILLED
+LEARNINGS block got one new one-line family entry (29th) plus a
+two-clause generalization update (new linearly-weighted-MA axis, new
+raw-sum-of-two-ROCs axis). Run 131-139 is now 9 run-sections in full,
+still under the "~15 runs kept in full" floor — per Run 136/138's own
+plan, archiving run-sections stays deferred to the next housekeeping-only
+run (a DCA self-correction check with no new family).
+
+Honesty over optimism: a 29th consecutive mechanically-distinct-family
+reject, and the weakest train-side showing in over 10 runs — not even a
+near-miss this time, plus a literal "almost never fires" degenerate case
+at the fast parameterization. The failure mode continues to read as a
+property of trying to trade 7.5bps-fee majors on OHLCV-only signals at
+these timeframes, not of any one indicator's smoothing type or momentum
+formula. Zero surviving candidates anywhere in the programme beyond
 DCA's already-shipped dip-buy feature.
