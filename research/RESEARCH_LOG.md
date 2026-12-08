@@ -12,7 +12,7 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**137 runs, ~699 configs, one standing positive finding (DCA dip-buy,
+**138 runs, ~708 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
 archived" stub sections below); Run 124-137 are below in full. The
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 137 runs / ~699
+**Headline: no robust, generalizing edge has been found in 138 runs / ~708
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -121,8 +121,16 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   different lines): 0/9, best adequate-sample train PF 1.274@15m
   (p=10/20/40, n=53) → test collapsed to 0.676/n=52; classic Williams
   periods (7/14/28) never cleared train PF 1.1 at any TF.
+- **Williams Alligator fan cross** (Run 138, first Wilder-SMMA [alpha=
+  1/period, slower-decaying than EMA] AND first forward-time-displaced-line
+  construction — Jaw/Teeth/Lips each plotted `offset` bars stale):
+  0/9 (7 reject, 2 noise for a thin side), best adequate-both-sides config
+  train PF only 1.063@1h (fib-scaled 21/13/8, n=99, just under the 1.1
+  floor) → test 0.189/n=13; one config (4h, fast 8/5/3) did clear train
+  PF>1.1 with n=60 but its held-out test window had only 5 trades (PF=0.0)
+  — too thin to confirm or refute, logged `noise` not a win.
 
-**Generalization (27/27 families):** the over-arbitraged-at-7.5bps
+**Generalization (28/28 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -141,7 +149,12 @@ now also independent of whether a volume term is combined with price via
 direction-only cumulative sum (OBV), close-location-value weighting
 (CMF), a bounded RSI-style ratio (MFI), or direct multiplication by the
 RAW, unbounded price delta (Force Index) — every mechanically distinct
-way tried of folding volume into a signal fares the same. Also confirmed:
+way tried of folding volume into a signal fares the same. Now also
+independent of the moving-average smoothing formula itself: Wilder's SMMA
+(alpha=1/period, Run 138) fares the same as SMA/EMA/KAMA, and independent
+of whether the trend line reads the freshest bar or a deliberately
+forward-displaced, already-stale one (Williams Alligator, Run 138 — the
+first and only deliberately-stale-input construction tried). Also confirmed:
 the shipped adaptive-risk probation lock (loss-streak pause) can fully
 starve a high-frequency whipsaw signal of any trades at all under
 production risk settings (Fisher Transform, Force Index) — this is a
@@ -358,7 +371,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-26 strategy families (full list with one-line results in the "Closed —
+28 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -1175,3 +1188,82 @@ trying to trade 7.5bps-fee majors on OHLCV-only signals at these
 timeframes, not of any one indicator's construction. Zero surviving
 candidates anywhere in the programme beyond DCA's already-shipped dip-buy
 feature.
+
+## Run 138 — 2026-12-08, Williams Alligator Fan Cross (new strategy family), decisive reject
+
+**Setup.** Williams Alligator: three Wilder-SMMA lines (Jaw/Teeth/Lips),
+each forward-displaced in time by a fixed bar offset (the chart convention
+of plotting each line `offset` bars ahead of where it was computed).
+Replayed causally here: the value "seen" at bar i is the SMMA as of bar
+i-offset, i.e. deliberately stale. Mechanically distinct from all 27
+prior families in two independent ways at once: (1) Wilder's SMMA
+(alpha=1/period) is a slower-decaying recursive smoothing constant than
+every prior MA type tried (SMA, EMA, KAMA's adaptive EMA); (2) no prior
+family has used a deliberately time-displaced (stale) input — every other
+trend/oscillator line read the freshest available bar. Entry framing:
+BUY when (displaced) Lips crosses above Teeth while Teeth is already
+above Jaw (mouth already opening upward, i.e. trend confirmation,
+matching trend_momentum's EMA-cross intent on a structurally different
+line construction); SELL (exit) on the mirror bearish Lips-under-Teeth
+cross. Long-only. Swept 3 period/offset triples (classic Williams
+13/8/5 offsets 8/5/3; fast halved-period 8/5/3 offsets 5/3/2; Fibonacci-
+scaled slow 21/13/8 offsets 8/5/3) x 3 TFs (15m/1h/4h) = 9 configs, same
+sweep shape as every single-family run in this programme. Exchange
+SL/TP/daily-loss-halt/drawdown-kill-switch/position caps all untouched.
+Standalone research class in `research/experiments/alligator.py`, not
+registered in `app/strategies/registry.py`. Train 2026-07-11→2026-10-09,
+test 2026-10-09→2026-12-08 (today), standard 8-symbol universe, 7.5bps
+fees, 4bps slippage.
+
+**Results (full sweep):**
+
+| TF  | variant (jaw/teeth/lips, offsets) | TRAIN pf | TRAIN n | TEST pf | TEST n |
+|-----|------------------------------------|----------|---------|---------|--------|
+| 15m | classic 13/8/5, 8/5/3              | 0.818    | 44      | 0.288   | 46     |
+| 15m | fast 8/5/3, 5/3/2                   | 0.0      | 4       | 0.284   | 18     |
+| 15m | fib_slow 21/13/8, 8/5/3             | 0.741    | 68      | 0.092   | 56     |
+| 1h  | classic 13/8/5, 8/5/3               | 0.268    | 42      | 0.121   | 53     |
+| 1h  | fast 8/5/3, 5/3/2                   | 0.617    | 51      | 0.268   | 46     |
+| 1h  | fib_slow 21/13/8, 8/5/3             | 1.063    | 99      | 0.189   | 13     |
+| 4h  | classic 13/8/5, 8/5/3               | 0.594    | 41      | 0.377   | 10     |
+| 4h  | fast 8/5/3, 5/3/2                    | 1.236    | 60      | 0.000   | 5      |
+| 4h  | fib_slow 21/13/8, 8/5/3             | 0.456    | 41      | 0.000   | 0      |
+
+0/9 cleared both OOS bars (7 logged `reject`, 2 logged `noise` for a thin
+side — 15m fast's train n=4, and 4h fast's test n=5 despite its train
+side being the only one to adequately clear PF>1.1 with n>=30). The
+closest adequate-both-sides near-miss, 1h fib_slow, just missed the train
+floor (pf=1.063, n=99) and collapsed on test anyway (pf=0.189, n=13 —
+also thin). No config reached a 3rd-window check. $100/$1000 P&L: every
+config with a non-trivial test sample shows a negative or zero test-window
+return (worst 15m fib_slow at -$0.054/-$0.54 per $100/$1000); none
+economically meaningful even where nominally least-bad.
+
+**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
+per-config entries with full rationale. DCA self-correction standing
+check: last run 2026-12-07 (Run 136/137), not due again for ~1 more day
+per the ~2-day cadence; skipped this run, due again 2026-12-09 or later.
+
+**Memory hygiene.** `research/decisions.jsonl` now at 249 active entries,
+still under `rotate_archive.py`'s 250-entry rotation threshold (checked
+this run, no rotation triggered). `RESEARCH_LOG.md` DISTILLED LEARNINGS
+block got one new one-line family entry (28th) plus a two-clause
+generalization update (new MA-type axis, new stale-vs-fresh-input axis).
+Run 131-138 is now 8 run-sections in full, still well under the "~15
+runs kept in full" floor — the file is over the ~40KB soft guideline on
+raw size (compounded by `research/experiments/*.py` accumulating 20+
+one-off scripts, which are not part of this file), but per Run 136/137's
+own plan, archiving stays deferred to the next housekeeping-only run
+(a DCA self-correction check with no new family) to avoid archiving
+mid-stream on a run that itself adds new content.
+
+Honesty over optimism: a 28th consecutive mechanically-distinct-family
+reject. This run specifically falsifies two candidate "maybe it's the MA
+type" and "maybe it's the lag" hypotheses in one shot — Wilder's slower
+SMMA fares identically to EMA/SMA/KAMA, and a line built from
+deliberately stale (not freshest) data fares identically to one built
+from the freshest bar. The failure mode continues to read as a property
+of trying to trade 7.5bps-fee majors on OHLCV-only signals at these
+timeframes, not of any one indicator's recency, smoothing constant, or
+construction. Zero surviving candidates anywhere in the programme beyond
+DCA's already-shipped dip-buy feature.
