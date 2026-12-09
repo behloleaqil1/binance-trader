@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**140 runs, ~726 configs, one standing positive finding (DCA dip-buy,
+**141 runs, ~735 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-140 are below in full. The
+archived" stub sections below); Run 124-141 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 30 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 31 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -144,8 +144,17 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   fires" cases (n=0-3 on most configs); only 4h fired adequately
   (n=20-68), best train PF just 0.865@period=28/n=59 → test 0.213/n=29,
   never approaching the 1.1 floor at any period/TF.
+- **Stochastic Oscillator zone crossover** (Run 141, first raw-price
+  RANGE-POSITION statistic promoted to a primary signal — distinct from
+  Stochastic RSI's [Run 117] application of the same formula to RSI's
+  OUTPUT rather than raw price): 0/9, two 4h configs (k=9/14) nominally
+  cleared train PF>1.1 with n>=30 (1.122/n=39, 1.166/n=30) but both
+  collapsed on test (0.076/n=37, 0.134/n=30) — the clearest train-clears/
+  test-craters pair in the programme; 4h k=21 set the sweep's best train
+  PF (1.929) but at n=19, below the trade-count floor — logged `noise`,
+  and its test PF (0.364) failed anyway, reinforcing the noise read.
 
-**Generalization (30/30 families):** the over-arbitraged-at-7.5bps
+**Generalization (31/31 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -192,6 +201,14 @@ promoted to the PRIMARY entry/exit signal itself via a two-line crossover
 (DMI +DI/-DI, Run 140) — the primitive fares the same either way, and
 Wilder's original same-side DM construction fails identically to Vortex's
 cross-bar VM construction (Run 132) despite being mechanically distinct.
+Now also confirmed independent of whether the oscillator's normalization
+uses a derived central-tendency-plus-dispersion statistic (every
+deviation-style family: BB/Keltner/CCI/VWAP) or the rolling extremes
+themselves as the band edges, linearly rescaling raw price's RAW POSITION
+within that range (Stochastic Oscillator, Run 141, the primitive
+Stochastic RSI [Run 117] applies to RSI's output rather than price) — the
+same train-clears/test-craters shape reproduces on the one dispersion-free,
+extremes-anchored construction left untried.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -418,7 +435,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-30 strategy families (full list with one-line results in the "Closed —
+31 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -1510,3 +1527,96 @@ standing positive finding behaving exactly as documented for 27 checks
 running — a small, noisy, non-reversing, economically trivial edge from
 the already-shipped dip-buy feature, nothing more. Zero surviving
 candidates anywhere in the programme beyond that.
+
+## Run 141 — 2026-12-09, Stochastic Oscillator Zone Crossover (31st strategy family), decisive reject
+
+**Setup.** Scheduled firing, fresh container. Built backend venv fresh
+(`python3 -m venv .venv && pip install -q -r requirements.txt`). Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 140, 30 closed
+families) and `research/decisions.jsonl` (139 active entries) per the
+standing memory protocol; did not read `research/archive/*.gz`. Self-
+correction mandate checked: Run 140's DCA re-check set next actionable
+date 2026-12-11 or later, not yet due — this run picks a new strategy
+family per the rotation instead.
+
+**Stochastic Oscillator Zone Crossover (new strategy family).** Classic
+Lane Stochastic %K/%D applied directly to raw price (not RSI's output,
+which is what Stochastic RSI, Run 117, already tested and closed): %K =
+100 * (close - low_n) / (high_n - low_n) over a rolling k_period window,
+%D = 3-bar SMA of %K. Entry rule is Lane's intended zone-gated form (not
+a naive unconditional cross, which every other crossover family already
+generalizes away): BUY when %K crosses above %D while %K<=20 (oversold);
+exit when %K crosses below %D while %K>=80 (overbought). Implemented as
+a standalone research strategy
+(`research/experiments/stochastic_oscillator.py`, not registered in
+`app/strategies/registry.py`, no production code touched). Swept 15m/1h/4h
+x k_period in {9, 14, 21} = 9 configs, same symbol universe/fees/
+train-test windows as every prior run (train 2026-07-12→10-10, test
+2026-10-10→12-09).
+
+| TF  | k_period | train PF | train n | test PF | test n |
+|-----|----------|----------|---------|---------|--------|
+| 15m | 9        | 0.695    | 128     | 0.445   | 44     |
+| 15m | 14       | 0.619    | 135     | 0.432   | 51     |
+| 15m | 21       | 0.559    | 116     | 0.315   | 74     |
+| 1h  | 9        | 0.880    | 156     | 0.539   | 94     |
+| 1h  | 14       | 0.886    | 162     | 0.572   | 116    |
+| 1h  | 21       | 0.932    | 146     | 0.524   | 132    |
+| 4h  | 9        | 1.122    | 39      | 0.076   | 37     |
+| 4h  | 14       | 1.166    | 30      | 0.134   | 30     |
+| 4h  | 21       | 1.929    | 19      | 0.364   | 59     |
+
+0/9 cleared both OOS bars. 15m/1h never even approach the 1.1 train floor
+(0.56-0.93), consistent with every other oscillator family's 15m/1h shape.
+4h is the interesting part: k=9 and k=14 **both** nominally clear train
+PF>1.1 with an adequate sample (1.122/n=39, 1.166/n=30) — among the
+cleanest train-side passes in the whole programme — yet both collapse
+decisively on the held-out test window (0.076/n=37, 0.134/n=30), the
+sharpest two-config train-clears/test-craters pair recorded to date. k=21
+set the sweep's single best train PF (1.929) but at only n=19 trades,
+below the 30-trade floor — logged `noise` per the anti-noise rule (small-
+sample high PF), and its test PF (0.364/n=59) failed decisively anyway,
+so there is no ambiguity to flag beyond the label itself. $100/$1000 P&L:
+every test-side config is negative (worst 1h k=21 at -20.97%/-$209.7 per
+$100/$1000; the 4h near-misses are -11.86%/-$118.6 and -9.36%/-$93.6).
+
+**Decision: reject**, 8 configs `reject` + 1 (4h k=21) `noise` — see
+`research/decisions.jsonl` for per-config entries with full rationale.
+This is the cleanest train-clears/test-craters evidence the programme has
+produced for a range-position (rather than deviation-from-average or
+flow-ratio) oscillator construction, and specifically closes the question
+left implicit since Run 117 of whether the plain (non-RSI-wrapped)
+Stochastic Oscillator behaves any differently from its RSI-wrapped
+cousin — it does not.
+
+**Self-correction (top-of-file mandate).** Re-checked git log: local
+`main` matched `origin/main` at start of this run, no un-pushed or
+reverted work pending. No committed conclusion was found to have quietly
+stopped holding; the standing DCA self-correction check is not due until
+2026-12-11 per Run 140, so it was not re-run this cycle (avoiding a
+sub-2-day re-check per the protocol's own cadence).
+
+**Tests.** No production code was touched this run (only `research/`
+files), so the full suite was not re-run — consistent with Run 140's
+"no production code touched" runs. `cd backend && .venv/bin/python -m
+pytest` last confirmed green at Run 140 (107 passed).
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 Stochastic
+Oscillator configs, now at 148 active entries, still under
+`rotate_archive.py`'s 250-entry trigger (ran it this run — "139 entries,
+no rotation needed" — then appended, confirmed no action needed yet, will
+rotate automatically once a future run crosses 250). `RESEARCH_LOG.md`
+DISTILLED LEARNINGS block got one new one-line family entry (31st) plus a
+generalization clause for the first dispersion-free, extremes-anchored
+("range position") oscillator construction. Run 131-141 is now 11
+run-sections in full, still under the "~15 runs kept in full" floor. The
+file is at ~100KB, still over the ~40KB soft guideline (flagged again, as
+at Run 139/140) — deferring the archive-oldest-sections housekeeping pass
+to the next run that adds no new family, per the standing plan.
+
+Honesty over optimism: a 31st consecutive mechanically-distinct-family
+reject. The two 4h near-misses (k=9, k=14) are worth remembering as the
+programme's clearest illustration yet of why the train+test double bar
+exists — a naive researcher stopping at the train-side PF>1.1 check alone
+would have shipped this. Zero surviving candidates anywhere in the
+programme beyond the already-shipped DCA dip-buy feature.
