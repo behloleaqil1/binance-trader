@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**142 runs, ~744 configs, one standing positive finding (DCA dip-buy,
+**143 runs, ~762 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-142 are below in full. The
+archived" stub sections below); Run 124-143 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 142 runs / ~744
+**Headline: no robust, generalizing edge has been found in 143 runs / ~762
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 32 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 33 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -162,8 +162,22 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   pair; no config cleared both bars, no config was even noise-filtered
   (every train-failing config also failed on trade count or PF, no
   thin-sample near-miss to flag).
+- **Relative Vigor Index (RVI) signal-line crossover** (Run 143, first
+  construction to use the OPEN price as a signal input at all — a
+  candle-body-vs-range ratio (close-open)/(high-low), smoothed with a
+  symmetric (1,2,2,1)/6 FIR filter on numerator and denominator before
+  ratioing, plus a second FIR-smoothed signal line for the crossover):
+  0/9 under production risk — probation lock starves TRAIN n=0 on all 9
+  configs and TEST n=0 on 6/9 (the fast whipsaw entry racks up 6
+  consecutive losses within the pre-TRAIN buffer window on 15m/1h at
+  every period, and on TRAIN at every 4h period too); lock-disabled
+  diagnostic confirms a decisive reject regardless — 15m/1h train PF
+  never exceeds 0.75 on a very large sample (n=1566-6477), and all three
+  4h configs show the clearest train-clears/test-craters shape in the
+  diagnostic set (best: period=10, train PF 1.664/n=342 → test
+  PF 0.546/n=269).
 
-**Generalization (32/32 families):** the over-arbitraged-at-7.5bps
+**Generalization (33/33 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -223,7 +237,18 @@ combined via Wilder's exponential-decay running average (RSI, MFI — both
 already closed) or a raw, unsmoothed rolling SUM with no exponential decay
 at all (CMO, Run 142, also the first flow-ratio statistic bounded
 symmetrically around zero rather than centered at 50) — the smoothing
-method of the two inputs being ratioed doesn't matter either.
+method of the two inputs being ratioed doesn't matter either. Now also
+confirmed independent of whether a signal uses the OPEN price at all
+(Relative Vigor Index, Run 143, the first and only construction to
+differ close from open rather than from a lagged value of itself or
+another price series) and of whether the smoothing filter's weights are
+symmetric/peaked-in-the-middle (RVI's (1,2,2,1)/6 FIR) rather than
+monotonically decaying from the most-recent bar (every EMA/Wilder-SMMA/
+WMA family) — a candle-body-vs-range vigor statistic fares the same as
+every price-level, momentum, or volume statistic tried before it; RVI is
+also the clearest case yet of the adaptive-risk probation lock starving
+a signal under production risk (TRAIN n=0 on all 9 configs) while the
+lock-disabled diagnostic still confirms a decisive reject.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -1717,3 +1742,96 @@ reject, and a useful correction to a prior run's own rationale text (CMO
 was asserted as "already closed" before it had actually been tested — now
 it genuinely is). Zero surviving candidates anywhere in the programme
 beyond the already-shipped DCA dip-buy feature.
+
+## Run 143 — 2026-12-10, Relative Vigor Index (RVI) Signal-Line Cross (33rd strategy family), decisive reject
+
+**Memory check (per top-of-file mandate):** read DISTILLED LEARNINGS and
+the tail of `decisions.jsonl` before starting. Self-correction protocol
+(DCA ON-vs-OFF re-check) last ran Run 140 (2026-12-09); next actionable
+date per that run's own note is 2026-12-11, so skipped again this run in
+favor of a new strategy family. Surveyed the 32 closed families for an
+unused OHLC input: every prior family read close, high, low, typical/
+median price, or volume — none had used the OPEN price as a signal input
+at all. Picked the classic Relative Vigor Index (RVI) to close that gap.
+
+**Construction** (`research/experiments/rvi_oscillator.py`, standalone,
+not registered in production): `num = FIR4(close - open)`, `den =
+FIR4(high - low)`, where `FIR4` is the causal symmetric (1,2,2,1)/6
+filter (peaked in the middle of its 4-bar window, unlike every monotonic
+EMA/Wilder-SMMA/WMA decay already tried). `RVI = SMA(num, period) /
+SMA(den, period)`; `signal = FIR4(RVI)`. BUY when RVI crosses up through
+its own signal line; exit (SELL) when RVI crosses down through it. Long-
+only, exchange-side 2%/4% SL/TP unchanged. Causal/no-lookahead throughout
+(every filter only reads bars at or before index `i`).
+
+**Sweep:** 3 TFs (15m/1h/4h) x 3 periods (10/14/20) = 9 configs, same
+train/test split (train 2026-07-13→2026-10-11, test 2026-10-11→
+2026-12-10, today=2026-12-10), same 8-symbol universe, fees 7.5bps,
+slippage 4bps. Evaluated under BOTH production risk defaults (adaptive
+probation ON) and, as a diagnostic only (never shipped, never changes the
+production decision — same pattern as Run 124/131/134/136), with the
+probation lock disabled, because an initial production-risk run came back
+with TRAIN n=0 on every single config — the most total starvation seen
+since Elder Force Index (Run 136).
+
+| TF | period | PROD TRAIN n | PROD TEST pf/n | DIAG TRAIN pf | DIAG TRAIN n | DIAG TEST pf | DIAG TEST n |
+|----|--------|-------------|---------------|--------------|-------------|-------------|------------|
+| 15m | 10 | 0 | 0.0/0  | 0.427 | 6238 | 0.387 | 4116 |
+| 15m | 14 | 0 | 0.0/0  | 0.382 | 6477 | 0.427 | 4118 |
+| 15m | 20 | 0 | 0.0/0  | 0.398 | 6394 | 0.403 | 4125 |
+| 1h  | 10 | 0 | 0.0/0  | 0.637 | 1569 | 0.564 | 1023 |
+| 1h  | 14 | 0 | 0.0/0  | 0.752 | 1579 | 0.437 | 1028 |
+| 1h  | 20 | 0 | 0.0/0  | 0.744 | 1566 | 0.470 | 1071 |
+| 4h  | 10 | 0 | 0.0/3  | **1.664** | 342 | 0.546 | 269 |
+| 4h  | 14 | 0 | 0.921/6 | 1.028 | 364 | 0.484 | 249 |
+| 4h  | 20 | 0 | 0.084/18 | 1.399 | 392 | 0.416 | 279 |
+
+**Result: 0/9 under production risk, 0/9 in the diagnostic.** Confirmed
+(via one-symbol ad-hoc check before the full sweep) that RVI's raw
+crossover mechanically fires often — BTC alone at 1h/period=10 had 221
+cross-up events over 2433 bars — but the fast whipsaw entry racks up >=6
+consecutive losses within the pre-TRAIN fetch buffer, triggering the
+shipped adaptive-risk PROBATION lock before the TRAIN window even starts;
+the lock never resets because no further trade ever occurs to break the
+losing streak, so TRAIN n=0 on every one of the 9 configs, and TEST n=0
+on 6/9 (only the 3 4h configs trade at all under production risk, and all
+3 are below the 30-trade floor: n=3,6,18). The lock-disabled diagnostic
+confirms this is not a lock-starvation artifact: 15m/1h never clear train
+PF 0.75 even with a very large sample (n=1566-6477), and all three 4h
+configs show train PF nominally clearing 1.1 on an adequate sample
+(period=10: 1.664/n=342; period=20: 1.399/n=392) only to collapse on test
+(0.546/n=269; 0.416/n=279) — the same train-clears/test-craters shape as
+32/32 prior families; the one 4h config that doesn't clear train (period=14,
+1.028/n=364) fails outright regardless. All 18 entries (9 production + 9
+diagnostic) logged to `decisions.jsonl` — production entries `reject`,
+diagnostic entries `noise` (consistent with the Run 134/136 convention: a
+disabled-safety-lock run is never itself an actionable production
+candidate, whatever its PF).
+
+**Generalization:** extends the "no mechanism/input axis matters"
+conclusion to the OPEN price (never used as a signal input before) and to
+a symmetric, peaked-in-the-middle FIR smoothing weight shape (every prior
+MA/smoothing family decayed monotonically from the most recent bar).
+Updated DISTILLED LEARNINGS (33rd family entry + two new generalization
+clauses) accordingly.
+
+**Decision:** reject (all 18 logged entries — 9 production, 9 diagnostic).
+No code/config change — no bar cleared either way. `decisions.jsonl`:
+166 entries after appending, confirmed via `rotate_archive.py` — no
+rotation needed (<=250). `RESEARCH_LOG.md` DISTILLED LEARNINGS block got
+one new family entry (33rd) plus generalization clauses for the open-price
+and symmetric-FIR axes. Run 131-143 is now 13 run-sections in full, still
+under the "~15 runs kept in full" floor, so the file-size housekeeping
+pass (currently ~113KB, over the ~40KB soft guideline) is deferred again
+per the standing plan noted in Run 139-142 — moving any of Run 131-143 to
+archive now would drop below the 15-run floor. DCA self-correction not due
+until 2026-12-11 — skipped this run, will run next time it's due.
+
+Honesty over optimism: a 33rd consecutive mechanically-distinct-family
+reject, and the clearest demonstration yet that the shipped adaptive-risk
+probation lock can fully starve a fast whipsaw signal under production
+risk while a disabled-lock diagnostic still shows the same underlying
+signal is decisively unprofitable — the lock isn't hiding a real edge
+here, it's correctly declining to keep feeding a bad one. Zero surviving
+candidates anywhere in the programme beyond the already-shipped DCA
+dip-buy feature.
