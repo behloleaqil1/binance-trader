@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**141 runs, ~735 configs, one standing positive finding (DCA dip-buy,
+**142 runs, ~744 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-141 are below in full. The
+archived" stub sections below); Run 124-142 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 140 runs / ~726
+**Headline: no robust, generalizing edge has been found in 142 runs / ~744
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 31 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 32 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -153,8 +153,17 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   test-craters pair in the programme; 4h k=21 set the sweep's best train
   PF (1.929) but at n=19, below the trade-count floor — logged `noise`,
   and its test PF (0.364) failed anyway, reinforcing the noise read.
+- **Chande Momentum Oscillator (CMO) zone-band crossover** (Run 142,
+  first RAW UNSMOOTHED up/down-sum ratio construction — distinct from
+  RSI/MFI's Wilder-smoothed running average, bounded symmetrically
+  +/-100 around zero rather than 0-100): 0/9, best adequate-sample train
+  config (4h, period=9, train PF 1.787/n=48, win% 58.33) → test
+  collapsed to 0.204/n=62 — another clean train-clears/test-craters
+  pair; no config cleared both bars, no config was even noise-filtered
+  (every train-failing config also failed on trade count or PF, no
+  thin-sample near-miss to flag).
 
-**Generalization (31/31 families):** the over-arbitraged-at-7.5bps
+**Generalization (32/32 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -208,7 +217,13 @@ themselves as the band edges, linearly rescaling raw price's RAW POSITION
 within that range (Stochastic Oscillator, Run 141, the primitive
 Stochastic RSI [Run 117] applies to RSI's output rather than price) — the
 same train-clears/test-craters shape reproduces on the one dispersion-free,
-extremes-anchored construction left untried.
+extremes-anchored construction left untried. Now also confirmed
+independent of whether a flow-ratio oscillator's up/down-move inputs are
+combined via Wilder's exponential-decay running average (RSI, MFI — both
+already closed) or a raw, unsmoothed rolling SUM with no exponential decay
+at all (CMO, Run 142, also the first flow-ratio statistic bounded
+symmetrically around zero rather than centered at 50) — the smoothing
+method of the two inputs being ratioed doesn't matter either.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -435,7 +450,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-31 strategy families (full list with one-line results in the "Closed —
+32 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -1620,3 +1635,85 @@ programme's clearest illustration yet of why the train+test double bar
 exists — a naive researcher stopping at the train-side PF>1.1 check alone
 would have shipped this. Zero surviving candidates anywhere in the
 programme beyond the already-shipped DCA dip-buy feature.
+
+---
+
+## Run 142 — 2026-12-10, Chande Momentum Oscillator (CMO) Zone Cross (32nd strategy family), decisive reject
+
+**Memory check (per top-of-file mandate):** read DISTILLED LEARNINGS and
+the tail of `decisions.jsonl` before starting. Self-correction protocol
+(DCA ON-vs-OFF re-check) last ran Run 140 (2026-12-09) — only 1 day of new
+data since, below the "roughly every 2+ days" cadence, so skipped this run
+in favor of a new strategy family. Noticed Run 141's rationale text had
+named-checked "CMO" in a parenthetical list of already-closed flow-ratio
+families alongside RSI/MFI — grepped `decisions.jsonl`/`RESEARCH_LOG.md`/
+`research/experiments/*.py` and confirmed CMO was never actually built or
+backtested; that parenthetical was imprecise (RSI and MFI were closed,
+CMO was not). This run closes the gap for real.
+
+**Construction** (`research/experiments/cmo_oscillator.py`, standalone,
+not registered in production): Chande Momentum Oscillator — `CMO = 100 *
+(Su - Sd) / (Su + Sd)` where `Su`/`Sd` are the RAW, UNSMOOTHED rolling
+sums of up/down bar-to-bar price changes over the trailing `period` bars
+(a plain sliding-window sum, not Wilder's exponential-decay running
+average used by RSI/MFI). Bounded symmetrically -100..+100 around zero,
+unlike RSI/MFI's 0-100 centered at 50 — the first flow-ratio statistic in
+the programme with that symmetry. Entry mechanic deliberately reused the
+already-validated band-cross shape from MFI/CCI (BUY on CMO crossing up
+through the oversold band at -50; exit on CMO crossing down through the
+overbought band at +50, Chande's own suggested zones) so this run isolates
+exactly one new variable — the underlying statistic — against a
+methodology already known not to introduce its own artifacts. Long-only,
+exchange-side 2%/4% SL/TP unchanged. Causal/no-lookahead by construction
+(rolling sum only ever looks backward from bar `i`).
+
+**Sweep:** 3 TFs (15m/1h/4h) x 3 periods (9/14/20) = 9 configs, full
+train/test split (train 2026-07-13→2026-10-11, test 2026-10-11→2026-12-10,
+today=2026-12-10), same 8-symbol universe, fees 7.5bps, slippage 4bps.
+
+| TF | period | TRAIN pf | TRAIN n | TRAIN win% | TEST pf | TEST n | TEST win% |
+|----|--------|---------|---------|-----------|--------|-------|----------|
+| 15m | 9  | 0.474 | 42  | 45.24 | 0.517 | 19  | 26.32 |
+| 15m | 14 | 0.619 | 118 | 45.76 | 0.585 | 92  | 42.39 |
+| 15m | 20 | 0.964 | 207 | 54.59 | 0.532 | 111 | 37.84 |
+| 1h  | 9  | 0.362 | 54  | 42.59 | 0.449 | 43  | 44.19 |
+| 1h  | 14 | 0.896 | 128 | 50.00 | 0.349 | 100 | 29.00 |
+| 1h  | 20 | 0.791 | 105 | 40.95 | 0.093 | 60  | 6.67  |
+| 4h  | 9  | **1.787** | 48  | 58.33 | 0.204 | 62  | 17.74 |
+| 4h  | 14 | 1.077 | 34  | 38.24 | 0.610 | 53  | 28.30 |
+| 4h  | 20 | 0.252 | 14  | 28.57 | 0.773 | 39  | 28.21 |
+
+**Result: 0/9.** Only one config (4h, period=9) clears the train-side bar
+(PF 1.787 > 1.1, n=48 >= 30) — a genuinely adequate-sample train result,
+below MFI's all-time record (2.053/n=31, Run 133) and Linear Regression
+Channel's (1.889/n=79, Run 130) but still the best train PF this run — and
+it collapses to TEST pf=0.204/n=62 on the held-out window, the same
+train-clears/test-craters shape as 31/31 prior families. No config is a
+thin-sample near-miss worth flagging as `noise`: every other config either
+never cleared train PF>1.1 at all (7/9) or cleared it on too small a
+sample while also failing test cleanly (4h period=14, n=34, test
+pf=0.610). All 9 configs logged `reject` in `decisions.jsonl`.
+
+**Generalization:** extends the "smoothing method doesn't matter"
+conclusion one more notch — RSI/MFI's Wilder exponential-decay running
+average and CMO's raw unsmoothed rolling sum produce the identical
+train-clears/test-craters failure shape when ratioing the same two
+up/down-move inputs. Updated DISTILLED LEARNINGS (32nd family entry +
+generalization clause) accordingly.
+
+**Decision:** reject (all 9 configs). No code/config change — no bar
+cleared. `decisions.jsonl` appended (9 entries, still under the 250-entry
+rotation threshold, confirmed via `rotate_archive.py` — no rotation
+performed). `RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new
+one-line family entry (32nd) plus a generalization clause for the
+raw-sum-vs-exponential-smoothing axis. Run 131-142 is now 12 run-sections
+in full, still under the "~15 runs kept in full" floor, so the file-size
+housekeeping pass (currently ~108KB, over the ~40KB soft guideline) is
+deferred again per the standing plan noted in Run 139/140/141 — moving any
+of Run 131-142 to archive now would drop below the 15-run floor.
+
+Honesty over optimism: a 32nd consecutive mechanically-distinct-family
+reject, and a useful correction to a prior run's own rationale text (CMO
+was asserted as "already closed" before it had actually been tested — now
+it genuinely is). Zero surviving candidates anywhere in the programme
+beyond the already-shipped DCA dip-buy feature.
