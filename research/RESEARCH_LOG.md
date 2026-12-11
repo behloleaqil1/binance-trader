@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**143 runs, ~762 configs, one standing positive finding (DCA dip-buy,
+**145 runs, ~780 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-143 are below in full. The
+archived" stub sections below); Run 124-145 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 143 runs / ~762
+**Headline: no robust, generalizing edge has been found in 145 runs / ~780
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 33 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 35 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -184,8 +184,22 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   period=21, n=49/47 both sides) sat at breakeven (train PF 1.008 → test
   0.598); one thin 15m config (period=34, train PF 1.51/n=4) logged
   `noise`.
+- **Consecutive Close-Streak Reversal** (Run 145, first pure run-length/
+  Bernoulli-streak COUNTING construction with NO magnitude or dispersion
+  input at all — distinct from Aroon's [Run 129] elapsed-bars-since-
+  extreme scalar): BUY after N consecutive down closes, exit on first up
+  close. 0/9, the fast streak_len=2/3 configs hit total probation-lock
+  starvation (TRAIN/TEST n=0 at 15m/1h, 4h streak_len=2) exactly as
+  documented for Fisher Transform/Force Index/RVI; lock-disabled
+  diagnostics confirm a decisive reject regardless on huge samples
+  (train PF never exceeds 0.63, e.g. 15m streak_len=2 diag TRAIN
+  pf=0.151/n=8739). The one adequately-sampled production config with
+  real trades on both sides (1h streak_len=5, train n=67/test n=144)
+  failed decisively on train (pf=0.296) despite a near-breakeven test
+  (pf=0.973) — no train-side support to even test, so the test number is
+  moot.
 
-**Generalization (34/34 families):** the over-arbitraged-at-7.5bps
+**Generalization (35/35 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -491,7 +505,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-34 strategy families (full list with one-line results in the "Closed —
+35 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -1974,3 +1988,100 @@ with the strongest evidence yet, on both the test AND train sides in the
 same run, that dip-count is a correlated-but-inexact proxy rather than a
 determinant of the self-correction delta) — zero surviving candidates
 anywhere in the programme beyond the already-shipped DCA dip-buy feature.
+
+## Run 145 — 2026-12-11, Consecutive Close-Streak Reversal (35th strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing. Branch `main` was already attached and
+up to date with `origin/main` at `b2d565c` (Run 144's commit) — no
+detached-HEAD recovery needed this time. Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` per the
+standing protocol: 34 strategy families closed as of Run 144, DCA
+self-correction next actionable date 2026-12-13 or later — **not due
+today**, so this run is new-family research only (same pattern as Run
+137/138/139/141/142/143). Built backend venv fresh (`python3 -m venv
+.venv && .venv/bin/pip install -q -r requirements.txt`), no behavior
+change.
+
+**Research (new family).** Picked **Consecutive Close-Streak Reversal**
+as the 35th mechanically distinct family: every prior family used some
+magnitude/dispersion input (distance from a band or line, a bounded
+ratio, a raw price delta, an elapsed-bars-since-extreme scalar for
+Aroon). This family is the first pure RUN-LENGTH / Bernoulli-streak
+COUNTING statistic with **no magnitude input at all** — a classic
+Connors-style "N consecutive down closes" fade setup never tried here.
+`down_streak[i]` = number of consecutive prior bars (ending at `i`) where
+`close[t] < close[t-1]`, resetting to 0 on any up-or-flat close. BUY when
+`down_streak >= streak_len`; exit (SELL) on the first subsequent up close
+(streak breaks). Long-only, exchange-side 2%/4% SL/TP unchanged. Standalone
+class in `research/experiments/consecutive_close_streak.py`
+(`ConsecutiveCloseStreakReversalStrategy`), not registered in
+`app/strategies/registry.py`. Swept 3 TF (15m/1h/4h) x 3 `streak_len`
+(2/3/5) = 9 configs, same train (2026-07-14..10-12) / test
+(2026-10-12..12-11) split as Run 140-144.
+
+| TF | streak_len | TRAIN pf | n | TEST pf | n |
+|----|------------|----------|-----|---------|-----|
+| 15m | 2 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
+| 15m | 3 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
+| 15m | 5 | 0.39  | 16 | 0.301 | 13 |
+| 1h  | 2 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
+| 1h  | 3 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
+| 1h  | 5 | 0.296 | 67 | 0.973 | 144 |
+| 4h  | 2 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
+| 4h  | 3 | 0.0 (starved) | 0 | 0.983 | 60 |
+| 4h  | 5 | 0.307 | 43 | 0.387 | 65 |
+
+**Result: 0/9 cleared both OOS bars.** `streak_len=2` and `streak_len=3`
+fire so frequently (a 2-3-bar down streak is common noise on all three
+TFs) that the shipped adaptive-risk probation lock starves them to
+TRAIN/TEST n=0 almost everywhere — the same mechanism already documented
+for Fisher Transform/Force Index/RVI (Run 134/136/143) — with one
+asymmetric case (4h `streak_len=3`: TRAIN n=0, TEST n=60, matching the
+asymmetric-starvation pattern from Elder Ray/RVI where the lock's trigger
+depends on the specific loss sequence sampled in each disjoint window, not
+a fixed config property). A lock-disabled diagnostic (`RiskConfig
+(adaptive_enabled=False, auto_pause_enabled=False)`) was run for all 9
+configs to confirm the underlying signal quality regardless of
+starvation: TRAIN diagnostic PF never exceeds 0.63 (best: 4h
+`streak_len=3`, train pf=0.63/n=310) on samples ranging n=57-8739 — a
+decisive reject independent of the probation lock. The one adequately
+sampled production config with real trades on both sides (`1h
+streak_len=5`, train n=67/test n=144) failed decisively on train
+(pf=0.296, far below the 1.1 floor) despite a near-breakeven test
+(pf=0.973) — textbook "no train-side support to even test," so the test
+number is moot per the standing train-then-test discipline. `15m
+streak_len=5` is thin on both sides (n=16/13, below the 30-trade floor)
+but far enough below 1.1 to log as a clean reject rather than noise. $100/
+$1000 P&L: every config with trades is flat-to-negative on test (worst 4h
+`streak_len=5` at -7.9%/-$79 per $100/$1000).
+
+**Decision: reject**, all 9 configs `reject` — see
+`research/decisions.jsonl` for the per-config entries with full
+rationale, including the lock-disabled diagnostic numbers. Generalizes
+the over-arbitraged-at-7.5bps finding to a construction with NO magnitude
+input at all: counting the length of a directional run fares the same as
+every continuous-statistic family tried before it.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged — no production code touched Run 141-145, only
+`research/` files). Security re-check: no `.vscode/` anywhere in the
+repo, no `eval(` under `public/` — the Run 37 incident remains
+remediated. `research/rotate_archive.py` run: 184 entries, still under
+the 250-entry rotation trigger, no-op this run. Memory-hygiene:
+`RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line family
+entry (35th) plus a generalization clause for the no-magnitude-input
+construction; headline run/config counts and the "Where this programme
+stands" family count bumped to 145/~780/35. Run 131-145 is now 15
+run-sections in full, exactly at the "~15 runs kept in full" floor noted
+in Run 139-144's deferred-archive plan — archiving Run 131 now would drop
+below that floor, so the file-size housekeeping pass (currently ~128KB,
+over the ~40KB soft guideline) is deferred once more; the next run should
+perform the deferred archive-oldest-sections pass (move Run 131-13x into
+`research/archive/log-2026-12-0x_to_2026-12-1x_runNNN-NNN.md.gz`) since
+this run already used its budget on new-family research plus the
+no-op-trigger rotation check.
+
+Honesty over optimism: a 35th consecutive mechanically-distinct-family
+reject, the first with literally zero magnitude/dispersion input of any
+kind — zero surviving candidates anywhere in the programme beyond the
+already-shipped DCA dip-buy feature.
