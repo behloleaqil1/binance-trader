@@ -176,8 +176,16 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   4h configs show the clearest train-clears/test-craters shape in the
   diagnostic set (best: period=10, train PF 1.664/n=342 → test
   PF 0.546/n=269).
+- **Elder Ray Index (Bull Power/Bear Power) zero-cross** (Run 144, first
+  construction to compute TWO independent spread series [high-EMA,
+  low-EMA] each crossing its OWN zero line, rather than one deviation
+  statistic or a crossover between two lines): 0/9, no config reached an
+  adequate sample with train PF>1.1 — best adequate-sample config (4h
+  period=21, n=49/47 both sides) sat at breakeven (train PF 1.008 → test
+  0.598); one thin 15m config (period=34, train PF 1.51/n=4) logged
+  `noise`.
 
-**Generalization (33/33 families):** the over-arbitraged-at-7.5bps
+**Generalization (34/34 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -248,7 +256,15 @@ WMA family) — a candle-body-vs-range vigor statistic fares the same as
 every price-level, momentum, or volume statistic tried before it; RVI is
 also the clearest case yet of the adaptive-risk probation lock starving
 a signal under production risk (TRAIN n=0 on all 9 configs) while the
-lock-disabled diagnostic still confirms a decisive reject.
+lock-disabled diagnostic still confirms a decisive reject. Now also
+confirmed independent of whether a signal computes a SINGLE deviation
+statistic against one band/center line (every BB/Keltner/CCI/VWAP/RVI-
+style family) or TWO independent spread series each tested against its
+own zero line rather than against each other (Elder Ray's Bull Power/Bear
+Power, Run 144, the first two-independent-series-each-self-crossing
+construction) — the extra degree of freedom doesn't surface edge either;
+best adequate-sample Elder Ray config sat at exact breakeven on train
+(PF 1.008/n=49) before falling to 0.598 on test.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -475,7 +491,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-32 strategy families (full list with one-line results in the "Closed —
+34 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -1835,3 +1851,126 @@ signal is decisively unprofitable — the lock isn't hiding a real edge
 here, it's correctly declining to keep feeding a bad one. Zero surviving
 candidates anywhere in the programme beyond the already-shipped DCA
 dip-buy feature.
+
+## Run 144 — 2026-12-11, Elder Ray Index zero-cross (34th strategy family) + DCA self-correction, decisive reject / no reversal
+
+**Housekeeping.** Scheduled firing. Found the container in a detached-HEAD
+state at the same commit as `origin/main` (`b1578dd`, Run 143's commit) —
+the recurring pattern already documented in Run 109/111/119/126/128/129/
+130; checked out `main` and fast-forwarded (no-op content change, just
+re-attaching the branch ref). Read `research/RESEARCH_LOG.md` DISTILLED
+LEARNINGS and the tail of `research/decisions.jsonl` per the standing
+protocol: 33 strategy families closed as of Run 143, DCA self-correction
+next actionable date 2026-12-11 — **due today** — so this run does both: a
+new strategy family test, and the self-correction re-check (the two are
+independent, budget allowed both, same pattern as Run 132/136/140). Built
+backend venv fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`), no behavior change.
+
+**Research (self-correction).** `research/experiments/
+dca_self_correction_run144.py` (copied from Run 140's script, all 3
+windows shifted forward 2 days: older 2026-04-15..07-14, train
+07-14..10-12, test 10-12..12-11, anchor=today). ON(dip_enabled=True) vs
+OFF avg capital-normalized ROI delta: older +0.0970pp (dips=27,
+win-fraction 6/8), train -0.1438pp (dips=15, win-fraction 0/8), test
++0.4218pp (dips=50, win-fraction 8/8). Test-window dip-count held
+**exactly unchanged at 50** for the third check running (Run 136/140/144
+all 50), yet delta moved again — down to +0.4218pp from +0.4914pp (Run
+140), which itself was down from Run 136's all-time record +0.5654pp —
+three different deltas from the identical dip-count, the clearest run yet
+that dip-count is correlated with but does not determine delta magnitude.
+Train-side dip-count also held exactly unchanged at 15 for the third check
+(Run 136/140/144), with delta ticking from -0.1649pp (136) to -0.1492pp
+(140) to -0.1438pp (144) — a third consecutive same-dip-count-different-
+delta instance on the train side too, now an 18-check unbroken negative
+train-delta streak (Run 86-144). **Decision: noise (no reversal).** Sign
+unchanged on both windows (ON beats OFF on test — 28 consecutive checks
+since Run 32 — OFF beats ON on train), magnitude still economically
+trivial (sub-0.5pp on $100-$1000 positions). Shipped default
+(`dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5`) kept
+unchanged; next actionable check 2026-12-13 or later.
+
+**Research (new family).** Picked **Elder Ray Index (Bull Power/Bear
+Power) zero-cross** as the 34th mechanically distinct family: every prior
+deviation-style construction (BB/Keltner/CCI/VWAP/RVI) computes exactly
+ONE spread/ratio series against ONE center line. Elder Ray instead
+computes TWO independent series simultaneously from the same EMA baseline
+— Bull Power = high − EMA(close), Bear Power = low − EMA(close) — and
+each crosses its OWN zero line (not each other, which would just be the
+already-closed EMA-cross framing; not a ratio of the two, which was
+avoided deliberately to keep this mechanically distinct from CMO's
+ratio-of-two-sums). BUY when Bear Power crosses up through zero (the
+bar's low has stopped undershooting the EMA); exit (SELL) when Bull Power
+crosses down through zero (the bar's high has stopped overshooting the
+EMA). Long-only, exchange-side 2%/4% SL/TP unchanged.
+(`research/experiments/elder_ray_index.py`, standalone, not registered in
+production.) Swept 3 TFs (15m/1h/4h) × 3 EMA periods (13/21/34, Elder's
+own classic choices) = 9 configs, same train/test split as the
+self-correction check's train/test windows (train 2026-07-14→2026-10-12,
+test 2026-10-12→2026-12-11), same 8-symbol universe, fees 7.5bps,
+slippage 4bps.
+
+| TF | period | TRAIN pf | TRAIN n | TEST pf | TEST n |
+|----|--------|---------|---------|--------|-------|
+| 15m | 13 | 0.0   | 0  | 0.049 | 10 |
+| 15m | 21 | 0.0   | 0  | 0.0   | 0  |
+| 15m | 34 | 1.51  | 4  | 0.0   | 6  |
+| 1h  | 13 | 1.072 | 15 | 0.0   | 0  |
+| 1h  | 21 | 0.791 | 14 | 0.0   | 3  |
+| 1h  | 34 | 1.045 | 6  | 0.0   | 5  |
+| 4h  | 13 | 0.807 | 27 | 0.368 | 20 |
+| 4h  | 21 | 1.008 | 49 | 0.598 | 47 |
+| 4h  | 34 | 0.806 | 88 | 0.292 | 35 |
+
+**Result: 0/9 cleared both OOS bars**, and no config even got close. 15m
+is a near-total "signal barely fires" case under production risk (period
+13/21: TRAIN n=0, the shipped adaptive-risk probation lock starving a
+fast whipsaw entry the same way documented for Heikin-Ashi/KAMA/Vortex/
+Fisher Transform/Force Index/RVI); period=34's TRAIN pf=1.51 is a textbook
+thin-sample noise flag (n=4). 1h never reaches an adequate sample on
+either side (n=5-15 throughout) and never clears train PF>1.1 cleanly
+(best 1.072, essentially a coin flip above breakeven at n=15). 4h is the
+cleanest reject: all 3 periods reach ample samples (n=27-88 train, n=20-47
+test) and NONE clears train PF>1.1 — period=21's train PF sits at exactly
+1.008, the closest-to-breakeven "no train support at all, on a large
+sample" result in the whole 34-family programme, and its test PF (0.598)
+confirms no hidden edge was being missed by the train window. $100/$1000
+P&L: every test-side config with trades is negative or zero (worst 4h
+period=34 at -9.12%/-$91.2 per $100/$1000).
+
+**Decision: reject**, 8 configs `reject` + 1 (15m period=34) `noise` — see
+`research/decisions.jsonl` for the 9 per-config entries with full
+rationale. Generalizes the over-arbitraged-at-7.5bps finding to a
+construction with an extra degree of freedom (two independent spread
+series instead of one) — more structure in the signal doesn't translate
+into more edge; if anything, the best-attendance config (4h period=21) is
+the flattest, most decisive "exactly at breakeven on train" result the
+programme has produced for an adequately-sampled config, a new and
+unusually clean falsification shape rather than the more common
+train-clears/test-craters divergence.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged from Run 140 — no production code touched Run
+141-144, only `research/` files). Security re-check: no `.vscode/`
+anywhere in the repo, no `eval(` under `public/` — the Run 37 incident
+remains remediated. `research/rotate_archive.py` run: 175 entries, still
+under the 250-entry rotation trigger, no-op this run. Memory-hygiene:
+`RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line family
+entry (34th) plus a generalization clause for the two-independent-series
+construction; the "Where this programme stands" family count was
+corrected to 34 (had drifted stale at 32 since before Run 142/143 updated
+the per-family list without updating this summary count — no content
+lost, just a count fix). Run 131-144 is now 14 run-sections in full,
+still under the "~15 runs kept in full" floor, so the file-size
+housekeeping pass (currently ~118KB, over the ~40KB soft guideline) is
+deferred again per the standing plan noted in Run 139-143 — archiving any
+of Run 131-144 now would drop below the 15-run floor; the next run that
+adds no new family should perform the deferred archive-oldest-sections
+pass instead.
+
+Honesty over optimism: a 34th consecutive mechanically-distinct-family
+reject, plus a 28th consecutive non-reversing self-correction check (now
+with the strongest evidence yet, on both the test AND train sides in the
+same run, that dip-count is a correlated-but-inexact proxy rather than a
+determinant of the self-correction delta) — zero surviving candidates
+anywhere in the programme beyond the already-shipped DCA dip-buy feature.
