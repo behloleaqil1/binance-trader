@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**145 runs, ~780 configs, one standing positive finding (DCA dip-buy,
+**146 runs, ~783 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-145 are below in full. The
+archived" stub sections below); Run 124-146 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 145 runs / ~780
+**Headline: no robust, generalizing edge has been found in 146 runs / ~783
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +37,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 35 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 36 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -198,6 +198,18 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   failed decisively on train (pf=0.296) despite a near-breakeven test
   (pf=0.973) — no train-side support to even test, so the test number is
   moot.
+- **Classic Floor-Trader Pivot Point S1 Bounce** (Run 146, first
+  PERIOD-ANCHORED, piecewise-constant reference-level construction —
+  PP/S1/R1 computed once from the PRIOR calendar day's (or ISO week's,
+  for 4h) fixed H/L/C via the floor-trader formula and held static for
+  the whole next period, distinct from every rolling every-bar-
+  recomputed center line/band tried before it): BUY on close crossing
+  up through S1, exit at PP or on a close back below S1. 0/3, the
+  cleanest "no train support at any granularity" reject yet — best
+  train PF only 0.584@4h/weekly (n=26), win rates 17-44% across the
+  board; 1h/daily reached the largest sample (train n=39, test n=169,
+  diagnostic n=307-328) and still never approached the 1.1 floor on
+  either side.
 
 **Generalization (35/35 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
@@ -278,7 +290,14 @@ own zero line rather than against each other (Elder Ray's Bull Power/Bear
 Power, Run 144, the first two-independent-series-each-self-crossing
 construction) — the extra degree of freedom doesn't surface edge either;
 best adequate-sample Elder Ray config sat at exact breakeven on train
-(PF 1.008/n=49) before falling to 0.598 on test.
+(PF 1.008/n=49) before falling to 0.598 on test. Now also confirmed
+independent of whether the reference level is recomputed every bar from a
+rolling window at all, or held STATIC for an entire calendar period and
+anchored to that period's fixed prior H/L/C (classic floor-trader Pivot
+Points, Run 146, the first piecewise-constant, period-anchored
+construction) — a level that never moves intrabar fares no better than one
+that moves every bar; train PF never exceeded 0.584 at any anchor
+granularity (daily or weekly).
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -628,89 +647,17 @@ before replacing it with this stub).
 
 ---
 
-## Run 131 — 2026-12-04, KAMA Trend Cross (new strategy family), decisive reject
+## Run 131 — archived
 
-**Housekeeping.** Scheduled firing, fresh container. Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
-`research/decisions.jsonl` per the standing protocol: 20 strategy families
-closed as of Run 130, next DCA self-correction actionable date 2026-12-05
-— **not yet due** (today is 2026-12-04) — so this run tests a new
-strategy family rather than repeating the self-correction check. Built
-backend venv fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
-requirements.txt`), no behavior change. `git status` was clean on a
-fast-forwarded `main` this run (no detached-HEAD recovery needed, unlike
-the recurring pattern in Run 109/111/119/126/128/129/130).
-
-**Research.** Picked **KAMA (Kaufman Adaptive Moving Average) Trend
-Cross** as the 21st mechanically distinct family: every prior
-moving-average-based construction (trend_momentum's EMA, mean_reversion's/
-Keltner's SMA/EMA, Linear Regression Channel's OLS fit) uses a *fixed*
-smoothing rule. KAMA instead recomputes its own smoothing constant every
-bar from an efficiency ratio (net directional displacement over a
-lookback, divided by the sum of absolute bar-to-bar moves) — it speeds up
-toward a fast EMA constant in a clean trend and slows toward a near-frozen
-slow EMA constant in chop, entirely data-adaptive rather than fixed by
-period/decay/fit. Entry/exit is a plain price-vs-KAMA crossover (same
-*framing* as trend_momentum's EMA cross), with an optional "KAMA rising
-over the last N bars" trend filter.
-`research/experiments/kama_trend_cross.py` (standalone, not registered in
-`app/strategies/registry.py`, no production files touched). Swept
-timeframe∈{1h,4h} × er_period∈{10,20} × slope_lookback∈{0,5} = 8 configs,
-same train/test split (train 2026-07-07..2026-10-05, test
-2026-10-05..2026-12-04), universe, fees, and anti-noise bar as every prior
-family test. Full numbers in `research/decisions.jsonl` (8 new entries,
-`strategy: kama_trend_cross`).
-
-**Result: 0/8 cleared both OOS bars**, and most didn't even reach a
-meaningful sample. `slope_lookback=0` (no trend filter) configs produced
-almost no trades at all (train n=0, 2, 0, 6 across the 4 tf×er_period
-pairs) — an order of magnitude fewer than the filtered variant in 3/4
-pairs, the opposite of what a pure signal-frequency argument would predict
-(removing a filter should only ever add trades, never remove them). Read
-as the shipped adaptive-risk engine's own loss-streak probation lock
-throttling the unfiltered variant after a cluster of early losing
-crossovers — a path-dependent interaction already documented for
-Heikin-Ashi Trend Flip (Run 124), not a bug in the sweep script (verified:
-`cross_up`/`cross_down` logic is identical regardless of
-`slope_lookback`, so the trade-count drop can only come from the
-downstream risk engine, not the strategy's own signal logic). Best
-train-side config with an actual sample was 1h er_period=10
-slope_lookback=5: TRAIN pf=0.583/n=54 → TEST pf=0.255/n=15 — train never
-clears 1.1, test too thin regardless. Every other config failed the
-trade-count floor outright (n=0-16 on one or both sides) or the train PF
-floor (0.0-0.443). No config's test side reached n=30.
-
-**Decision: reject** (all 8 configs). Rationale: fails the standard
-anti-noise bar on every config, mostly by failing the trade-count floor
-before PF is even a meaningful question — a self-adjusting filter that
-speeds up in trends and slows in chop produces a *cleaner* line than a
-fixed EMA (fewer whipsaw crossings), which is exactly why it crosses price
-so rarely here: there is no underlying trend persistence in this universe
-at 7.5bps for a cleaner filter to reveal. Generalizes the
-over-arbitraged-at-7.5bps finding to a construction whose smoothing speed
-is itself data-adaptive rather than fixed — the 21st mechanically distinct
-construction to hit the same wall, via a new failure shape (starved trade
-count rather than train-clears/test-craters).
-
-**Verdict.** No full backend test suite re-run this run (research-only
-script under `research/experiments/`, nothing in `app/` touched — no
-production code or default params changed, so no revert risk; the suite
-was last confirmed clean in Run 130 at 111 passed/0 failed). Security
-re-check: no `.vscode/` anywhere in the repo, no `eval(` under `public/`
-— the Run 37 incident remains remediated. `research/rotate_archive.py`
-run: 181 entries, still under the 250-entry rotation trigger, no-op this
-run. Memory-hygiene: `RESEARCH_LOG.md` had grown to ~47KB (over the
-~40KB soft guideline, flagged at the end of Run 130) — this run archived
-Run 128-130's full sections (verbatim, byte-matched before replacement)
-to `research/archive/log-2026-12-03_to_2026-12-04_run128-130.md.gz`,
-bringing the active file back under the guideline; zero conclusions
-dropped (all folded into DISTILLED LEARNINGS already). No production code
-or default params changed; no revert needed. Commit: (see git log after
-this file is committed). Honesty over optimism: a 21st consecutive
-mechanically-distinct-family reject, with zero surviving candidates
-anywhere in the programme — the only standing positive finding remains
-DCA's already-shipped dip-buy feature, re-validated on its own schedule
-(next check due 2026-12-05 or later, now exactly tomorrow).
+See `research/archive/log-2026-12-04_run131.md.gz` (KAMA Trend Cross, 21st
+strategy family, decisive reject — zero adopted changes). Conclusion
+already folded into the DISTILLED LEARNINGS block above; archived purely
+for file size (RESEARCH_LOG.md had grown to ~133KB after Run 145/146,
+well over the ~40KB soft guideline, and Run 131 is the oldest full
+run-section at the "~15 runs kept in full" floor — archiving it keeps
+Run 132-146 at exactly that floor). Byte-match of the decompressed
+archive against the original extracted text was verified before
+replacing it with this stub.
 
 ---
 
@@ -2085,3 +2032,89 @@ Honesty over optimism: a 35th consecutive mechanically-distinct-family
 reject, the first with literally zero magnitude/dispersion input of any
 kind — zero surviving candidates anywhere in the programme beyond the
 already-shipped DCA dip-buy feature.
+
+## Run 146 — 2026-12-12, Classic Floor-Trader Pivot Point S1 Bounce (36th strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
+`research/decisions.jsonl` per the standing protocol: 35 strategy families
+closed as of Run 145, DCA self-correction last re-checked Run 144
+(2026-12-11) — not due again for a few more days, so this run is new-family
+research only. Built backend venv fresh (`python3 -m venv .venv &&
+.venv/bin/pip install -q -r requirements.txt`), no behavior change. Local
+`main` was behind `origin/main` by one commit (Run 145's, pushed by the
+prior session but not reflected in this fresh container's stale ref) —
+fetched, fast-forwarded `main` to `origin/main`, and rebuilt this run's
+working changes on top (no detached-HEAD recovery needed this time, the
+branch pointer was simply stale, not actually detached from history).
+
+**Research (new family).** Picked **Classic Floor-Trader Pivot Point S1
+Bounce** as the 36th mechanically distinct family: every prior family
+computes its reference level/band as a ROLLING statistic recomputed every
+single bar (every moving average, every rolling dispersion measure, every
+rolling-extremes band). This family instead anchors S/R levels to the
+PRIOR CALENDAR PERIOD's fixed H/L/C (previous UTC day for 15m/1h, previous
+ISO week for 4h) via the textbook floor-trader formula — `PP=(H+L+C)/3,
+R1=2*PP-L, S1=2*PP-H` — and holds those levels perfectly STATIC
+(piecewise-constant) for the entire next period, never moving intrabar or
+even bar-to-bar within the period. No prior family here used a
+period-anchored, piecewise-constant reference level. Mechanic: BUY when
+close crosses up through S1 (a close-based bounce/rejection off support);
+exit (SELL) on a close crossing up through PP (take-profit at the pivot)
+or back down through S1 (failed-bounce breakdown). Long-only, exchange-side
+2%/4% SL/TP unchanged throughout. Standalone class in
+`research/experiments/pivot_point_bounce.py`
+(`PivotPointBounceStrategy`), not registered in
+`app/strategies/registry.py`, no production files touched. Swept 3
+configs — 15m/daily-anchor, 1h/daily-anchor, 4h/weekly-anchor (4h uses a
+week rather than a day because a UTC day is only 6 bars at 4h, too few for
+a meaningful period-local S/R structure) — same train
+(2026-07-14..2026-10-12) / test (2026-10-12..2026-12-12) split as Run
+140-145.
+
+| TF | Anchor | TRAIN pf | n | win% | TEST pf | n | win% |
+|----|--------|----------|-----|------|---------|-----|------|
+| 15m | daily | 0.307 | 40 | 27.5 | 0.6 | 112 | 26.79 |
+| 1h | daily | 0.513 | 39 | 38.46 | 0.937 | 169 | 43.79 |
+| 4h | weekly | 0.584 | 26 | 30.77 | 0.199 | 60 | 16.67 |
+
+**Result: 0/3 cleared both OOS bars — the cleanest "no train-side support
+at any granularity" reject in the programme.** No config even approached
+the 1.1 train floor (best 0.584@4h/weekly), so none of the test-side
+numbers matter per the standing train-then-test discipline; win rates were
+low across the board (17-44%). A lock-disabled diagnostic (`RiskConfig
+(adaptive_enabled=False, auto_pause_enabled=False)`) was run for all 3
+configs to rule out probation-lock starvation as the cause (precedent:
+Fisher Transform/Force Index/RVI/Elder Ray/Close-Streak): 1h diagnostic
+reached the largest sample in the sweep (train n=328, test n=307) and
+still topped out at train PF 0.634 — confirms the reject is a genuine
+signal-quality finding, not a lock artifact, on an ample sample. $100/
+$1000 P&L: every config is flat-to-sharply-negative on test (worst 4h at
+-15.15%/-$151.50 per $100/$1000).
+
+**Decision: reject**, all 3 configs `reject` — see
+`research/decisions.jsonl` for the per-config entries with full rationale,
+including the lock-disabled diagnostic numbers. Generalizes the
+over-arbitraged-at-7.5bps finding to a construction with a reference level
+that is period-anchored and static rather than rolling: a level that never
+moves intrabar fares no better than one recomputed every bar.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged — no production code touched Run 142-146, only
+`research/` files). `research/rotate_archive.py` run: 187 entries, still
+under the 250-entry rotation trigger, no-op this run. Memory-hygiene:
+`RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line family
+entry (36th) plus a generalization clause for the period-anchored/static
+reference-level construction; headline run/config counts bumped to
+146/~783/36. Performed the file-size housekeeping pass deferred at the end
+of Run 145: moved Run 131 (KAMA Trend Cross) into
+`research/archive/log-2026-12-04_run131.md.gz` (byte-match verified before
+replacing it with a stub), keeping Run 132-146 — 15 run-sections — at the
+"~15 runs kept in full" floor. No production code or default params
+changed; no revert needed.
+
+Honesty over optimism: a 36th consecutive mechanically-distinct-family
+reject, the first to vary the reference level's TIME-ANCHORING (static
+period-anchor vs. rolling window) rather than its shape or input — zero
+surviving candidates anywhere in the programme beyond the already-shipped
+DCA dip-buy feature.
