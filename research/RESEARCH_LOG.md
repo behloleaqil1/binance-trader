@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**150 runs, ~813 configs, one standing positive finding (DCA dip-buy,
+**151 runs, ~822 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-150 are below in full (Run 135
+archived" stub sections below); Run 124-151 are below in full (Run 136
 archived this run to hold the "~15 runs kept in full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
@@ -26,7 +26,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 149 runs / ~804
+**Headline: no robust, generalizing edge has been found in 151 runs / ~822
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -38,7 +38,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 40 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 41 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -260,7 +260,20 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   never exceeded 0.864 and test PF never exceeded 0.5 regardless of the
   production probation lock.
 
-**Generalization (40/40 families):** the over-arbitraged-at-7.5bps
+- **Volume Price Trend (VPT) cross-over-its-own-SMA** (Run 151, the
+  final cell in the volume-construction matrix — cumulative like OBV/
+  NVI, but UNCONDITIONAL update every bar like OBV [never skips, unlike
+  NVI's volume-down-only gate], scaled by the bar's PERCENT price return
+  like NVI [not sign-only like OBV, not raw delta like Force Index, not
+  a divisive density term like EMV]): 0/9, no config cleared train
+  PF>1.1 at any TF/period; best adequate-sample train config (4h,
+  period=50, train PF 0.94/n=71, lock-disabled diagnostic train PF
+  1.001/n=82 — essentially exact breakeven) collapsed to test PF
+  0.305/n=45; every other config's train PF stayed materially below 1.0
+  (0.0-0.94), the weakest train-side showing of any volume family yet
+  despite closing the matrix's last untested combination.
+
+**Generalization (41/41 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -382,7 +395,18 @@ with no moving average, dispersion statistic, or volume term anywhere in
 the construction (Bullish/Bearish Engulfing, Run 150, the first
 construction of this kind) — a pure same-vs-prior-bar body-containment
 rule fares the same as every indicator-derived signal tried before it;
-train PF never exceeded 0.899 at any TF/body-filter combination.
+train PF never exceeded 0.899 at any TF/body-filter combination. Now also
+confirmed independent of whether a cumulative volume index updates
+UNCONDITIONALLY every bar scaled by only the SIGN of the price move (OBV)
+or UNCONDITIONALLY every bar scaled by the bar's full PERCENT return
+(Volume Price Trend, Run 151, the last untested cell in the volume-
+construction matrix: unconditional-update x percent-return-scaled x
+cumulative) — using the move's actual magnitude instead of just its sign
+does not help; VPT's train PF never exceeded 0.94, the weakest train-side
+showing of any volume family in the programme. This closes the full
+2x2x2-ish volume-construction matrix (update condition: unconditional/
+conditional; magnitude: sign-only/raw-delta/percent-return/ratio; form:
+cumulative/bounded-ratio/EMA/divisive) with zero surviving cells.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -781,143 +805,16 @@ test on that same config collapsed to 0.168/n=33 anyway. Conclusions
 folded into DISTILLED LEARNINGS above; full run-section prose preserved
 verbatim in the archive.
 
-## Run 136 — 2026-12-07, Elder Force Index zero-cross (new strategy family) + DCA self-correction, decisive reject / no reversal, with memory-hygiene compaction
+## Run 136 — archived (see `research/archive/log-2026-12-07_run136.md.gz`)
 
-**Housekeeping.** Scheduled firing, fresh container. Found local `main` 4
-commits behind `origin/main` (Run 132-135 had been committed and pushed
-correctly this time, but the local branch pointer in this fresh container
-was stale, the same re-clone artifact Run 134/135 already diagnosed — not
-a persistent bug, just how each fresh container's `git checkout` leaves
-the local ref). Fixed via `git fetch origin main && git checkout main &&
-git merge --ff-only origin/main` (fast-forward, no conflicts; the first
-`git merge --ff-only origin/main` attempt before fetching silently no-op'd
-on a stale local `origin/main` ref — fetching first was the missing step,
-noted here in case a future run hits the same false "already up to date"
-read). Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
-`research/decisions.jsonl` per the standing protocol: 25 strategy families
-closed as of Run 135, next DCA self-correction actionable date 2026-12-07
-or later — **due today** — so this run does both: a new strategy family
-test, and the self-correction re-check (the two are independent, budget
-allowed both, same pattern as Run 132). Built backend venv fresh
-(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
-no behavior change.
+Elder Force Index zero-cross (26th mechanically distinct family, first
+raw-price-delta-times-volume construction). 0/9 under production risk —
+the most total probation-lock starvation yet recorded (TRAIN n=0 on all 9
+configs); lock-disabled diagnostic confirms a decisive reject regardless
+(train PF never exceeds 0.72). DCA self-correction re-check: no reversal.
+Conclusions folded into DISTILLED LEARNINGS above; full run-section prose
+preserved verbatim in the archive.
 
-**Research (new family).** Picked **Elder's Force Index (EFI), EMA-
-smoothed, zero-line crossover** as the 26th mechanically distinct family:
-every prior volume construction here uses pure direction (OBV: cumulative
-sum of signed volume, no price magnitude), close-location-within-the-bar
-weighting (Chaikin Money Flow), or an RSI-style bounded ratio fed a
-volume-weighted input (Money Flow Index). Force Index instead multiplies
-the RAW bar-over-bar close CHANGE directly by that bar's volume
-(`raw_force[i] = (close[i]-close[i-1]) * volume[i]`), EMA-smoothed — the
-first construction to combine an unbounded price DELTA (not just its
-sign, not a close-location fraction, not a ratio) with volume by direct
-multiplication. Entry: BUY on the smoothed series crossing above zero;
-exit: SELL on crossing back below zero (same zero-line-cross framing as
-Chaikin Money Flow, Run 123, but on an unbounded rather than bounded
-quantity). `research/experiments/force_index.py` (standalone, not
-registered in `app/strategies/registry.py`, no production files touched).
-Swept timeframe∈{15m,1h,4h} × period∈{2,13,20} (Elder's own "short"/
-"standard" variants plus a slower control) = 9 configs, train/test split
-2026-07-10..2026-10-08 / 2026-10-08..2026-12-07, same universe, fees, and
-anti-noise bar as every prior family test.
-
-**Result: 0/9 cleared both OOS bars, and the most total probation-lock
-starvation seen yet.** Under production risk, **TRAIN n=0 on literally
-all 9 configs** — worse than Fisher Transform (Run 134), which still had 2
-TEST configs reach a real sample. Direct inspection confirmed the
-mechanism: BTC/1h/period=13 fires rapidly and racks up a 6-consecutive-
-loss streak by 2026-06-12, just 2 days into the 30-day pre-TRAIN buffer,
-and gets PAUSED by the shipped adaptive-risk PROBATION lock
-(`pause_after_consecutive_losses=6`) for the entire remainder of the
-backtest. 6/9 TEST configs also show n=0-1; the best-attended TEST config
-(4h, period=20) reached only n=16, still under the 30-trade floor. Ran the
-same lock-disabled diagnostic methodology as Run 124/131/134
-(`research/experiments/force_index_diag_noprobation.py`,
-`RiskConfig(auto_pause_enabled=False)`, SL/TP/daily-loss-halt/drawdown-
-kill-switch/position caps all untouched, never a production/default-param
-change): with the lock removed the signal fires constantly (ample
-samples, n=116-12692 across the 9-config sweep) but **PF never clears
-0.72 on either side at any TF or period, and win rate never exceeds ~26%**
-— a clean, well-powered, decisive reject with or without the lock. Full
-numbers in `research/decisions.jsonl` (9 production `strategy:
-force_index_cross` entries + 3 representative `strategy:
-force_index_cross_diag_noprobation` entries at period=13, one per TF).
-
-**Decision: reject** (all 9 production configs; diagnostic entries logged
-as `noise` for the record, same convention as Run 134's Fisher Transform
-diagnostics). Rationale: fails the trade-count floor outright under
-production risk on every config, and the lock-disabled diagnostic shows
-decisively there was no real signal underneath regardless. Generalizes
-the over-arbitraged-at-7.5bps finding to a construction that folds volume
-into a signal via direct multiplication with a raw, unbounded price delta
-rather than a direction sign, a close-location fraction, or an RSI-style
-ratio — the fourth mechanically distinct way of combining price and
-volume tried in this programme (after OBV, CMF, MFI), and the fourth to
-fail identically.
-
-**Research (self-correction).**
-`research/experiments/dca_self_correction_run136.py` (copied from Run
-132's script, all 3 windows shifted forward 2 days: older
-2026-04-11..07-10, train 07-10..10-08, test 10-08..12-07, anchor=today).
-ON(dip_enabled=True) vs OFF avg capital-normalized ROI delta: older
-+0.1126pp (dips=27, win-fraction 6/8), train -0.1649pp (dips=15,
-win-fraction 0/8), test **+0.5654pp (dips=50, win-fraction 8/8)**. The
-test-window delta and dip-count both set **new all-time records** for the
-26-check protocol — previous records were +0.3771pp/dips=37 at Run 110;
-this check's test-window OFF avg ROI (-29.2802%) is the steepest decline
-sampled yet in the series, consistent with the dip-count-drives-delta
-mechanism identified at Run 88 (a sharper decline draws more real 24h
-dip-buys, which draws a larger ON-vs-OFF delta). Sign is unchanged (ON
-beats OFF in decline, 8/8 symbols, the same direction established since
-Run 32 — now 26 consecutive checks) and the magnitude, while a new record,
-remains a small fraction of a percent of invested capital (0.57% on this
-check), consistent with the established "economically trivial,
-non-compounding" framing — a new record within that band, not a
-qualitative change, so the bar for a revert is not met. Train-side delta
--0.1649pp at dips=15 continues the unbroken negative-in-rally streak
-(Run 86-136, now 16 consecutive checks) at an in-range magnitude.
-**Decision: noise (no reversal), but flagging the new test-side record
-explicitly for the next check** — if the delta keeps climbing in lockstep
-with still-deeper decline windows, a future run should take a closer look
-at whether the "trivial" framing still holds at the tail, though one
-record on its own does not meet that bar. Shipped default
-(`dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5`) kept
-unchanged; next actionable check 2026-12-09 or later.
-
-**Verdict.** Full backend test suite re-run: `.venv/bin/python -m pytest`
-→ **107 passed, 0 failed, exit 0** (matches Run 132/133/135's count,
-resolving the Run 134/135 discrepancy note in favor of 107 being the
-stable baseline — no test files have changed in `git diff` across any of
-Run 132-136, so 109 was very likely a one-off transcription slip in Run
-134's own verdict text, not a real regression that then reverted). No
-production code or default params changed in either research track; no
-revert needed. Security re-check: no `.vscode/` anywhere in the repo, no
-`eval(` under `public/` — the Run 37 incident remains remediated.
-`research/rotate_archive.py` not yet run this commit (will run before
-commit per protocol); `research/decisions.jsonl` at 231 entries before
-rotation, still under the 250-entry trigger. **Memory-hygiene: finally
-acted on the compaction flagged for four consecutive runs (Run
-133/134/135/136)** — rewrote the "Closed — strategy families" block in
-DISTILLED LEARNINGS from a ~11.5KB cumulative-prose paragraph to a ~7.1KB
-one-line-per-family list (every fact preserved, full prose still intact
-verbatim in `research/decisions.jsonl` and the archived run-sections), and
-condensed the duplicative "Where this programme stands" paragraph from
-~3.1KB to ~1KB by pointing at the family list above instead of restating
-it. Net effect: `RESEARCH_LOG.md` dropped from ~62KB to ~61KB even before
-this run's own section was appended (this section alone added back
-several KB) — the file remains over the ~40KB soft guideline, but Run
-124-136 (13 runs) is still under the "~15 runs kept in full" floor, so no
-run-section can be archived yet without violating that floor; the next 1-2
-runs that are housekeeping-only (self-correction re-checks with no new
-family) should reach the 15-run mark and become eligible to archive
-Run 124-127 or similar, finally bringing the active file back under the
-guideline through archiving rather than further compaction. Honesty over
-optimism: a 26th consecutive mechanically-distinct-family reject, plus a
-26th consecutive non-reversing self-correction check (with a new,
-still-trivial-magnitude record flagged for attention) — zero surviving
-candidates anywhere in the programme beyond DCA's already-shipped dip-buy
-feature.
 
 ## Run 137 — 2026-12-07, Ultimate Oscillator Band Cross (new strategy family), decisive reject
 
@@ -2278,6 +2175,76 @@ noted again as a standing, not-yet-addressed gap, same observation as Run
 139-149.
 
 Honesty over optimism: a 40th consecutive mechanically-distinct-family
+reject, with the DCA self-correction check not yet due (next actionable
+2026-12-15+). Zero surviving candidates anywhere in the programme beyond
+the already-shipped DCA dip-buy feature.
+
+## Run 151 — 2026-12-14, Volume Price Trend Cross (41st strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found local `main`
+detached from `HEAD` at Run 150's commit (`668b0a2`) — a different flavor
+of the re-clone artifact prior runs have hit (stale local ref), this time
+the checkout landed on a detached HEAD one commit ahead of the local
+`main` pointer rather than behind it. Fixed via `git checkout main && git
+merge --ff-only 668b0a2` (fast-forward, no conflicts); `git fetch` then
+confirmed `origin/main` already held `668b0a2` — Run 150's commit itself
+had been pushed correctly, only the local branch pointer was stale. No
+data lost, logged for pattern-tracking alongside Run 134/135/136's
+analogous stale-local-ref notes.
+
+**Research.** `research/experiments/volume_price_trend.py`: Volume Price
+Trend (VPT, Pring/Colby), the 41st mechanically distinct strategy family
+and the last untested cell in the programme's volume-construction matrix.
+Prior volume families spanned: direction-only cumulative sum (OBV, Run
+121, unconditional update, sign-only magnitude), bounded ratio-of-sums
+(CMF/MFI), raw-delta-times-volume EMA (Force Index, Run 136), divisive
+displacement/density (EMV, Run 148), and conditional-update percent-return
+compounding (NVI, Run 149, only updates on volume-down bars). VPT closes
+the remaining cell: cumulative AND unconditional (like OBV, never skips a
+bar) AND scaled by the bar's full PERCENT price return (like NVI, not
+just its sign). Mechanic: `vpt[i] = vpt[i-1] + volume[i] * pct_change[i]`,
+BUY when VPT crosses up through its own SMA(period), exit on crossing back
+down — same crossover framing as OBV/NVI for apples-to-apples comparison.
+Swept timeframe x period (15m/1h/4h x 14/20/50 = 9 configs), same
+train/test split as every prior run (train 2026-07-16 to 2026-10-14, test
+2026-10-14 to 2026-12-14), production risk config (adaptive probation lock
++ auto-pause enabled) plus a lock-disabled diagnostic pass on every config.
+
+**Result: 0/9.** No config cleared train PF>1.1 at any TF/period — the
+weakest train-side showing of any volume family tested so far. Best
+adequate-sample config (4h, period=50): train PF 0.94/n=71 (lock-disabled
+diagnostic train PF 1.001/n=82, essentially exact breakeven) → test PF
+0.305/n=45. Every other config's train PF stayed below 0.94 (range
+0.0-0.94 across the sweep); 15m period=14/20 were thin on trade count
+(n=0 and n=5) at production risk, consistent with the fast-whipsaw
+starvation pattern already documented for other short-period families,
+but even the lock-disabled 15m diagnostics (n=2049-4052) never exceeded
+train PF 0.638. No near-miss worth flagging `noise` anywhere in the
+sweep — every config's train PF sat clearly below the 1.1 floor, several
+far below 1.0. All 9 configs logged to `research/decisions.jsonl` as
+`reject` with full train/test/diagnostic numbers and rationale.
+`research/rotate_archive.py` run after logging per the standing protocol.
+
+**Self-correction check.** Not due this run (next actionable date
+2026-12-15+ per Run 150's note) — skipped to conserve budget, as planned.
+
+**Conclusion.** VPT closes the volume-construction matrix (update
+condition: unconditional/conditional; magnitude: sign-only/raw-delta/
+percent-return/bounded-ratio; aggregation: cumulative/EMA/divisive) with
+zero surviving cells — every mechanically distinct way of folding volume
+into a signal has now been tried on this universe at 7.5bps fees and
+failed to generalize. DISTILLED LEARNINGS refreshed above; headline
+run/config counts bumped to 151/~822/41. File-size housekeeping: Run
+136-150 had grown back to 15 full run-sections (at the "~15 runs kept in
+full" floor) and Run 151 would have pushed it to 16, so moved Run 136
+(Elder Force Index) into `research/archive/log-2026-12-07_run136.md.gz`,
+keeping Run 137-151 at the floor. File is still well over the ~40KB soft
+guideline (driven mainly by the now-41-family-long DISTILLED LEARNINGS
+block itself, which cannot shrink without losing durable conclusions) —
+noted again as a standing, not-yet-addressed gap, same observation as Run
+139-150.
+
+Honesty over optimism: a 41st consecutive mechanically-distinct-family
 reject, with the DCA self-correction check not yet due (next actionable
 2026-12-15+). Zero surviving candidates anywhere in the programme beyond
 the already-shipped DCA dip-buy feature.
