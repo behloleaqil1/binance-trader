@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**151 runs, ~822 configs, one standing positive finding (DCA dip-buy,
+**152 runs, ~831 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-151 are below in full (Run 136
+archived" stub sections below); Run 124-152 are below in full (Run 137
 archived this run to hold the "~15 runs kept in full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
@@ -26,7 +26,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 151 runs / ~822
+**Headline: no robust, generalizing edge has been found in 152 runs / ~831
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -273,7 +273,23 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   (0.0-0.94), the weakest train-side showing of any volume family yet
   despite closing the matrix's last untested combination.
 
-**Generalization (41/41 families):** the over-arbitraged-at-7.5bps
+- **Williams Fractal Breakout** (Run 152, first SPARSE, EVENT-CONFIRMED
+  local-extremum reference level — a bar is a confirmed swing high/low
+  only once n bars on each side have printed and it's the strict extreme
+  of that centered window, known n bars after the fact, vs every rolling
+  band/extreme [Donchian/Keltner/BB/VWAP] recomputed every bar or every
+  calendar-anchored level [Pivot Points/ORB] updated once per period):
+  BUY on close breaking above the last confirmed fractal swing high,
+  exit on close breaking below the last confirmed fractal swing low.
+  0/9, no config — production or lock-disabled diagnostic — cleared
+  train PF>1.1 at any TF/n_bars; best production train config (4h,
+  n_bars=5, train PF 1.027/n=76) is unmasked by its own ample-sample
+  diagnostic (PF 0.96/n=87, below the floor) as lock-selected luck, not
+  edge; the full diagnostic sweep tops out at train PF 1.018 (1h,
+  n_bars=5, n=302) — the cleanest "no train-side support anywhere,
+  confirmed on ample samples" reject since Pivot Points (Run 146).
+
+**Generalization (42/42 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -406,7 +422,16 @@ does not help; VPT's train PF never exceeded 0.94, the weakest train-side
 showing of any volume family in the programme. This closes the full
 2x2x2-ish volume-construction matrix (update condition: unconditional/
 conditional; magnitude: sign-only/raw-delta/percent-return/ratio; form:
-cumulative/bounded-ratio/EMA/divisive) with zero surviving cells.
+cumulative/bounded-ratio/EMA/divisive) with zero surviving cells. Now also
+confirmed independent of whether a reference level is updated every bar
+(every rolling band/extreme/MA), once per calendar period (Pivot
+Points/ORB), or only at SPARSE, IRREGULARLY-SPACED confirmation events
+tied to a fixed-lag local-extremum detector rather than any clock (Williams
+Fractal, Run 152, the first event-confirmed-cadence construction): train PF
+never exceeded 1.027 in production (itself unmasked as lock-selected luck
+by its own larger-sample diagnostic, which tops out at 1.018) across the
+full 9-config sweep — the update cadence of a reference level doesn't
+matter any more than its shape, input, or anchoring already didn't.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -621,8 +646,24 @@ proxy, not a near-exact determinant, of delta magnitude on both sides of
 the protocol at once.** Sign unchanged on both sides across all 27 checks
 (ON beats OFF on test, OFF beats ON on train), 8/8 test-side symbol
 win-fraction every check since Run 32. No reversal across 27 checks (Run
-32-140); shipped default kept unchanged throughout. Next actionable date:
-2026-12-11 or later** (set by Run 140). See
+32-140); shipped default kept unchanged throughout.** **Run 144
+(2026-12-11, 28th check): both multi-check plateaus (train dip-count 15
+since Run 136, test dip-count 50 since Run 136) held exactly unchanged a
+third consecutive time, with delta still ticking on both sides (test
++0.4218pp, train -0.1438pp) — the strongest same-dip-count-different-delta
+evidence yet, on both sides in the same run.** **Run 148 (2026-12-13, 29th
+check): both multi-check dip-count plateaus finally broke (train 15→16,
+test 50→52) — confirmed coincidental, not structural, exactly as Run 144's
+finding predicted; no reversal (sign unchanged both sides, 19-check
+negative train streak).** **Run 152 (2026-12-15, 30th check, this run):
+test dip-count eased to 48 (delta +0.4301pp, down from +0.4481pp) and train
+dip-count rose to 20 (delta -0.1461pp, a 20-check unbroken negative
+streak) — both moved in the same direction as their dip-count this time,
+unlike several recent same-dip-count-different-delta exceptions. Sign
+unchanged on both sides across all 30 checks since Run 32 (ON beats OFF on
+test, OFF beats ON on train), 8/8 test-side symbol win-fraction every
+check. No reversal. Shipped default kept unchanged throughout. Next
+actionable date: 2026-12-17 or later** (set by Run 152). See
 `research/archive/log-2026-10-22_to_2026-10-27_run67-75.md.gz` (Run
 67-75), `log-2026-10-28_to_2026-10-31_run76-80.md.gz` (Run 76-80),
 `log-2026-11-04_to_2026-11-09_run86-88.md.gz` (Run 86-88),
@@ -633,7 +674,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-35 strategy families (full list with one-line results in the "Closed —
+42 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -816,80 +857,13 @@ Conclusions folded into DISTILLED LEARNINGS above; full run-section prose
 preserved verbatim in the archive.
 
 
-## Run 137 — 2026-12-07, Ultimate Oscillator Band Cross (new strategy family), decisive reject
+## Run 137 — archived (see `research/archive/log-2026-12-07_run137.md.gz`)
 
-**Setup.** Williams' Ultimate Oscillator (UO), band-cross-back framing,
-same shape as CCI (Run 126) and StochRSI (Run 117): BUY when UO re-crosses
-above 30 from an oversold extreme, SELL (exit) when it re-crosses below 70
-from an overbought extreme. UO is mechanically distinct from all 26 prior
-families: it's the first construction to compute the identical bounded
-primitive — buying pressure over true range, `BP[i] = close[i] -
-min(low[i], close[i-1])`, `TR[i] = max(high[i], close[i-1]) -
-min(low[i], close[i-1])`, `Avg_p = sum(BP,p)/sum(TR,p)` — at THREE
-different lookback periods and blend them 4:2:1 into one scalar:
-`UO = 100*(4*Avg_7 + 2*Avg_14 + 1*Avg_28)/7`. This is categorically
-different from Ichimoku's multi-LINE confluence (Run 112): same primitive,
-multiple periods, one weighted sum — not several structurally different
-lines. Swept 3 period triples (classic 7/14/28, fast 4/8/16, slow
-10/20/40) x 3 TFs (15m/1h/4h) = 9 configs, same sweep shape as every
-single-family run in this programme. Long-only, exchange SL/TP/daily-loss-
-halt/drawdown-kill-switch/position caps all untouched. Standalone research
-class in `research/experiments/ultimate_oscillator.py`, not registered in
-`app/strategies/registry.py`. Train 2026-07-10→2026-10-08, test
-2026-10-08→2026-12-07 (today), standard 8-symbol universe, 7.5bps fees,
-4bps slippage.
-
-**Results (full sweep):**
-
-| TF  | periods   | TRAIN pf | TRAIN n | TEST pf | TEST n |
-|-----|-----------|----------|---------|---------|--------|
-| 15m | 7/14/28   | 0.937    | 161     | 0.359   | 116    |
-| 15m | 4/8/16    | 0.870    | 168     | 0.321   | 63     |
-| 15m | 10/20/40  | 1.274    | 53      | 0.676   | 52     |
-| 1h  | 7/14/28   | 1.081    | 26      | 0.388   | 48     |
-| 1h  | 4/8/16    | 0.943    | 149     | 0.518   | 95     |
-| 1h  | 10/20/40  | 1.792    | 4       | 0.994   | 19     |
-| 4h  | 7/14/28   | 1.195    | 5       | 0.000   | 10     |
-| 4h  | 4/8/16    | 0.545    | 34      | 0.268   | 51     |
-| 4h  | 10/20/40  | 0.000    | 0       | 0.000   | 1      |
-
-0/9 cleared both OOS bars. The one adequate-sample config whose train PF
-cleared 1.1 (15m, p=10/20/40, train pf=1.274/n=53) collapsed on test to
-pf=0.676/n=52 — the familiar train-clears/test-craters shape. Classic
-Williams periods (7/14/28) never cleared train PF 1.1 at any TF. The three
-small-sample configs (1h 10/20/40, 4h 7/14/28, 4h 10/20/40; train n<30)
-are logged as `noise`, not `reject` — too thin to be evidence either way,
-but none of them hint at anything worth a dedicated re-run with a wider
-window either. $100/$1000 P&L: every config's test-window return is
-negative (worst 15m 7/14/28 at -$0.26/-$2.60 per $100/$1000; the
-"best"/least-bad, 1h 10/20/40, is -$0.0004/-$0.004, economically zero and
-on n=19).
-
-**Decision: reject**, all 9 configs (6 `reject`, 3 `noise` for thin
-samples) — see `research/decisions.jsonl` for per-config entries with
-full rationale. DCA self-correction standing check: last run today (Run
-136), not due again for ~2 days, skipped this run.
-
-**Memory hygiene.** `research/decisions.jsonl` at 240 active entries,
-still under `rotate_archive.py`'s rotation threshold — no rotation this
-run. `RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line
-family entry (27th) plus a one-clause generalization update; no further
-compaction attempted this run. Run 124-137 is now 14 runs in full — still
-one run under the "~15 runs kept in full" floor Run 136 flagged, so the
-file stays as-is rather than archiving a run-section; the next
-housekeeping-only run (a DCA self-correction check with no new family)
-will cross 15 and become the natural point to archive Run 124-127 (or
-similar) into `research/archive/`.
-
-Honesty over optimism: a 27th consecutive mechanically-distinct-family
-reject, decisive at every scale tried (3 period triples x 3 timeframes),
-with the shape (train marginal-at-best, test always collapsing) now so
-consistent across 27/27 families that it reads as a property of
-trying to trade 7.5bps-fee majors on OHLCV-only signals at these
-timeframes, not of any one indicator's construction. Zero surviving
-candidates anywhere in the programme beyond DCA's already-shipped dip-buy
-feature.
-
+Ultimate Oscillator Band Cross (27th mechanically distinct family, first
+same-primitive-at-three-periods weighted-blend construction). 0/9, decisive
+reject (one 15m near-miss train-clears/test-craters config, two thin-sample
+noise flags). Conclusions folded into DISTILLED LEARNINGS above; full
+run-section prose preserved verbatim in the archive.
 ## Run 138 — 2026-12-08, Williams Alligator Fan Cross (new strategy family), decisive reject
 
 **Setup.** Williams Alligator: three Wilder-SMMA lines (Jaw/Teeth/Lips),
@@ -2248,3 +2222,139 @@ Honesty over optimism: a 41st consecutive mechanically-distinct-family
 reject, with the DCA self-correction check not yet due (next actionable
 2026-12-15+). Zero surviving candidates anywhere in the programme beyond
 the already-shipped DCA dip-buy feature.
+
+## Run 152 — 2026-12-15, Williams Fractal Breakout (42nd strategy family) + DCA self-correction, decisive reject / no reversal
+
+**Housekeeping.** Scheduled firing, fresh container. Found HEAD detached
+at `a3feb63` (Run 151's commit, already matching `origin/main`) — another
+instance of the recurring stale-local-ref pattern (Run 109/111/119/126/
+128/129/130/134/144/148/151): `git checkout main && git merge --ff-only
+a3feb63` reattached the branch with no content change. Built backend venv
+fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`), full test suite confirmed green before any change
+(107 passed). Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the
+tail of `research/decisions.jsonl` (226 active entries) per the standing
+protocol: 41 strategy families closed as of Run 151, DCA self-correction
+next actionable date "2026-12-15 or later" — **due today** (Run 148 ran
+the check 2026-12-13, exactly 2 days ago) — so this run does both: a new
+strategy family test, and the self-correction re-check (same pattern as
+Run 132/136/140/144/148).
+
+**Research (self-correction).** `research/experiments/
+dca_self_correction_run152.py` (copied from Run 148's script, all 3
+windows shifted forward 2 days: older 2026-04-19→07-18, train
+07-18→10-16, test 10-16→12-15, anchor=today). ON(dip_enabled=True) vs OFF
+avg capital-normalized ROI delta: older +0.0843pp (dips=27, win-fraction
+5/8), train -0.1461pp (dips=20, win-fraction 0/8), test +0.4301pp
+(dips=48, win-fraction 8/8). Both dip-counts that broke their multi-check
+plateaus at Run 148 (train 15→16, test 50→52) continued moving this run
+(train 16→20, test 52→48), and both deltas moved in the same direction as
+their own dip-count this time (test dip-count down, delta down from
++0.4481pp to +0.4301pp; train dip-count up, delta more negative from
+-0.1388pp to -0.1461pp) — unlike several recent
+same-dip-count-different-delta exceptions, this check's moves are directly
+explicable by the dip-count change alone. **Decision: noise (no
+reversal).** Sign unchanged on
+both windows (ON beats OFF on test — 30 consecutive checks since Run 32 —
+OFF beats ON on train, now a 20-check unbroken negative train-delta
+streak, Run 86-152), magnitude still economically trivial (sub-0.5pp on
+$100-$1000 positions). Shipped default (`dip_enabled=True,
+dip_threshold_pct=5.0, dip_multiplier=1.5`) kept unchanged; next
+actionable check 2026-12-17 or later.
+
+**Research (new family): Williams Fractal Breakout.** Per DISTILLED
+LEARNINGS after Run 151, every prior reference-level construction is
+either a ROLLING statistic recomputed every single bar (every moving
+average, dispersion band, or rolling-extremes band — Donchian/Keltner/BB/
+VWAP/Linear Regression Channel) or a CALENDAR-ANCHORED level updated once
+per fixed period (Pivot Points, Run 146; Opening Range Breakout, Run 147).
+Williams Fractal is mechanically distinct from both: it is a SPARSE,
+EVENT-CONFIRMED local-extremum detector with a fixed confirmation lag — a
+bar at index j is a confirmed swing high iff its high is the strict max of
+the centered `2n+1`-bar window `[j-n, j+n]`, but that fact is only
+knowable `n` bars later (once the n bars after j have printed), so the
+reference level updates only at sparse, irregularly-spaced confirmation
+events rather than every bar or every calendar boundary — no prior family
+has an update cadence driven by a local-extremum confirmation event.
+Mechanic (long-only, mirroring Donchian's breakout framing for direct
+comparability): BUY on close crossing above the last confirmed fractal
+swing high; exit (SELL) on close crossing below the last confirmed
+fractal swing low. Long-only, exchange-side 2%/4% SL/TP unchanged
+throughout. Standalone class in `research/experiments/williams_fractal.py`
+(`WilliamsFractalBreakoutStrategy`), not registered in
+`app/strategies/registry.py`, no production files touched. Swept 3 TFs
+(15m/1h/4h) × 3 fractal half-windows (`n_bars` ∈ {2, 3, 5}, i.e. the
+classic 5-bar fractal plus a tighter 5-bar and a wider 11-bar variant) = 9
+configs, same train (2026-07-17→2026-10-16) / test (2026-10-16→2026-12-15)
+split as the self-correction check, same 8-symbol universe, fees 7.5bps,
+slippage 4bps. A lock-disabled diagnostic (`RiskConfig(adaptive_enabled=
+False, auto_pause_enabled=False)`) was run for all 9 configs up front,
+anticipating the whipsaw-starvation pattern already seen for several fast
+or frequently-firing families.
+
+| TF | n_bars | PROD TRAIN pf | n | PROD TEST pf | n | DIAG TRAIN pf | n | DIAG TEST pf | n |
+|----|--------|--------------|-----|--------------|-----|--------------|------|--------------|------|
+| 15m | 2 | 0.0   | 2  | 0.0   | 0  | 0.675 | 1773 | 0.447 | 1092 |
+| 15m | 3 | n/a   | 1  | 0.322 | 11 | 0.777 | 1379 | 0.453 | 802  |
+| 15m | 5 | 0.394 | 28 | 0.402 | 52 | 0.783 | 988  | 0.430 | 558  |
+| 1h  | 2 | 0.0   | 0  | 0.291 | 7  | 0.965 | 525  | 0.415 | 306  |
+| 1h  | 3 | 0.388 | 17 | 0.282 | 15 | 0.951 | 410  | 0.523 | 229  |
+| 1h  | 5 | 0.731 | 43 | 0.250 | 28 | 1.018 | 302  | 0.421 | 167  |
+| 4h  | 2 | 0.851 | 68 | 0.130 | 14 | 0.936 | 172  | 0.202 | 95   |
+| 4h  | 3 | 0.995 | 68 | 0.119 | 26 | 0.916 | 128  | 0.227 | 71   |
+| 4h  | 5 | 1.027 | 76 | 0.298 | 29 | 0.960 | 87   | 0.218 | 46   |
+
+**Result: 0/9 cleared both OOS bars, and no config — production OR
+lock-disabled diagnostic — even cleared the TRAIN-side bar alone.** The
+best production train result (4h, `n_bars=5`, PF 1.027/n=76) is just over
+breakeven but still short of the 1.1 floor, and its own ample-sample
+diagnostic (PF 0.96/n=87, nearly double the production sample) sits
+*below* even that — confirming the production number was a lock-selected
+luckier subset of trades, not real edge, the same unmasking pattern
+already seen for EMV (Run 148). The diagnostic sweep's single highest train PF anywhere is
+1.018 (1h, `n_bars=5`, n=302) — short of the floor even on a very ample
+sample. 15m is a partial "signal barely fires" case under production risk
+(`n_bars=2`: TRAIN n=2; `n_bars=3`: TRAIN n=1) matching the pattern
+already documented for several fast-whipsaw families, but even the
+lock-disabled 15m diagnostics (n=988-1773) never exceed train PF 0.783.
+Every TF/`n_bars` combination's diagnostic train PF sits in a tight
+0.675-1.018 band — the narrowest, most consistently-sub-floor spread of
+any family tested so far, and the cleanest "no train-side support
+anywhere, confirmed on ample samples" reject since classic Pivot Points
+(Run 146). $100/$1000 P&L: every test-side config with trades is negative
+(worst 15m `n_bars=2` diagnostic at -1.07%/-$10.7 per $100/$1000;
+production-side worst is 4h `n_bars=2` at -10.4%/-$104 per $100/$1000 on
+a thin n=14 sample).
+
+**Decision: reject**, all 9 configs `reject` — see
+`research/decisions.jsonl` for the per-config entries with full rationale,
+including the lock-disabled diagnostic numbers. Generalizes the
+over-arbitraged-at-7.5bps finding to a reference level with a
+fundamentally different UPDATE CADENCE (sparse, event-confirmed,
+fixed-lag) than every rolling or calendar-anchored level tried before it
+— the cadence a level updates on doesn't matter any more than its shape,
+input, or anchoring already didn't.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged — no production code touched this run, only
+`research/` files). `research/rotate_archive.py` run: 236 entries (226 +
+9 Williams Fractal + 1 DCA self-correction), still under the 250-entry
+rotation trigger, no-op this run. Memory-hygiene: `RESEARCH_LOG.md`
+DISTILLED LEARNINGS block got one new one-line family entry (42nd) plus a
+generalization clause closing the update-cadence axis (rolling/
+calendar-anchored/event-confirmed); headline run/config counts bumped to
+152/~831/42; "Where this programme stands" family count corrected to 42
+(had drifted stale at 35 since an earlier pass). File-size housekeeping:
+Run 137-151 had grown to 15 full run-sections (at the "~15 runs kept in
+full" floor) and Run 152 would have pushed it to 16, so moved Run 137
+(Ultimate Oscillator Band Cross) into
+`research/archive/log-2026-12-07_run137.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 138-152 at the floor. No
+production code or default params changed; no revert needed.
+
+Honesty over optimism: a 42nd consecutive mechanically-distinct-family
+reject — the cleanest "no train-side support anywhere" result since Run
+146, with a production-side nominal train-clearer unmasked as lock
+artifact by its own diagnostic — plus a 30th consecutive non-reversing
+self-correction check. Zero surviving candidates anywhere in the
+programme beyond the already-shipped DCA dip-buy feature.
