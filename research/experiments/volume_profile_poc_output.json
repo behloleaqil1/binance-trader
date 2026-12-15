@@ -1,0 +1,292 @@
+{
+  "sweep": [
+    {
+      "label": "15m lookback=50 dev_pct=1.5",
+      "params": {
+        "timeframe": "15m",
+        "lookback": 50,
+        "dev_pct": 1.5
+      },
+      "train": {
+        "pf": 0.824,
+        "win_pct": 48.37,
+        "trades": 153,
+        "avg_ret_pct": -0.0265
+      },
+      "test": {
+        "pf": 0.906,
+        "win_pct": 46.97,
+        "trades": 66,
+        "avg_ret_pct": -0.006
+      },
+      "train_diag": {
+        "pf": 0.685,
+        "win_pct": 49.16,
+        "trades": 592,
+        "avg_ret_pct": -0.2867
+      },
+      "test_diag": {
+        "pf": 0.736,
+        "win_pct": 50.0,
+        "trades": 776,
+        "avg_ret_pct": -0.3698
+      }
+    },
+    {
+      "label": "15m lookback=100 dev_pct=1.5",
+      "params": {
+        "timeframe": "15m",
+        "lookback": 100,
+        "dev_pct": 1.5
+      },
+      "train": {
+        "pf": 0.93,
+        "win_pct": 48.98,
+        "trades": 245,
+        "avg_ret_pct": -0.0263
+      },
+      "test": {
+        "pf": 0.578,
+        "win_pct": 47.73,
+        "trades": 88,
+        "avg_ret_pct": -0.0695
+      },
+      "train_diag": {
+        "pf": 0.746,
+        "win_pct": 47.44,
+        "trades": 605,
+        "avg_ret_pct": -0.2777
+      },
+      "test_diag": {
+        "pf": 0.698,
+        "win_pct": 46.25,
+        "trades": 787,
+        "avg_ret_pct": -0.5388
+      }
+    },
+    {
+      "label": "15m lookback=50 dev_pct=2.5",
+      "params": {
+        "timeframe": "15m",
+        "lookback": 50,
+        "dev_pct": 2.5
+      },
+      "train": {
+        "pf": 0.745,
+        "win_pct": 51.9,
+        "trades": 158,
+        "avg_ret_pct": -0.0632
+      },
+      "test": {
+        "pf": 0.889,
+        "win_pct": 47.65,
+        "trades": 170,
+        "avg_ret_pct": -0.033
+      },
+      "train_diag": {
+        "pf": 0.749,
+        "win_pct": 51.58,
+        "trades": 221,
+        "avg_ret_pct": -0.0938
+      },
+      "test_diag": {
+        "pf": 0.94,
+        "win_pct": 49.87,
+        "trades": 373,
+        "avg_ret_pct": -0.0416
+      }
+    },
+    {
+      "label": "1h lookback=50 dev_pct=1.5",
+      "params": {
+        "timeframe": "1h",
+        "lookback": 50,
+        "dev_pct": 1.5
+      },
+      "train": {
+        "pf": 0.771,
+        "win_pct": 51.64,
+        "trades": 122,
+        "avg_ret_pct": -0.0619
+      },
+      "test": {
+        "pf": 0.923,
+        "win_pct": 51.28,
+        "trades": 39,
+        "avg_ret_pct": -0.005
+      },
+      "train_diag": {
+        "pf": 0.904,
+        "win_pct": 49.79,
+        "trades": 474,
+        "avg_ret_pct": -0.1101
+      },
+      "test_diag": {
+        "pf": 0.604,
+        "win_pct": 40.25,
+        "trades": 559,
+        "avg_ret_pct": -0.6469
+      }
+    },
+    {
+      "label": "1h lookback=100 dev_pct=1.5",
+      "params": {
+        "timeframe": "1h",
+        "lookback": 100,
+        "dev_pct": 1.5
+      },
+      "train": {
+        "pf": 1.005,
+        "win_pct": 50.57,
+        "trades": 261,
+        "avg_ret_pct": -0.0118
+      },
+      "test": {
+        "pf": 0.717,
+        "win_pct": 42.31,
+        "trades": 78,
+        "avg_ret_pct": -0.0549
+      },
+      "train_diag": {
+        "pf": 0.976,
+        "win_pct": 47.47,
+        "trades": 455,
+        "avg_ret_pct": -0.041
+      },
+      "test_diag": {
+        "pf": 0.629,
+        "win_pct": 35.54,
+        "trades": 574,
+        "avg_ret_pct": -0.6869
+      }
+    },
+    {
+      "label": "1h lookback=50 dev_pct=2.5",
+      "params": {
+        "timeframe": "1h",
+        "lookback": 50,
+        "dev_pct": 2.5
+      },
+      "train": {
+        "pf": 0.897,
+        "win_pct": 53.7,
+        "trades": 162,
+        "avg_ret_pct": -0.0393
+      },
+      "test": {
+        "pf": 0.625,
+        "win_pct": 42.98,
+        "trades": 121,
+        "avg_ret_pct": -0.1132
+      },
+      "train_diag": {
+        "pf": 1.072,
+        "win_pct": 51.71,
+        "trades": 292,
+        "avg_ret_pct": 0.0379
+      },
+      "test_diag": {
+        "pf": 0.605,
+        "win_pct": 38.37,
+        "trades": 404,
+        "avg_ret_pct": -0.5025
+      }
+    },
+    {
+      "label": "4h lookback=50 dev_pct=1.5",
+      "params": {
+        "timeframe": "4h",
+        "lookback": 50,
+        "dev_pct": 1.5
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "test": {
+        "pf": 0.548,
+        "win_pct": 31.67,
+        "trades": 60,
+        "avg_ret_pct": -0.0706
+      },
+      "train_diag": {
+        "pf": 1.118,
+        "win_pct": 46.11,
+        "trades": 334,
+        "avg_ret_pct": 0.1054
+      },
+      "test_diag": {
+        "pf": 0.581,
+        "win_pct": 30.1,
+        "trades": 382,
+        "avg_ret_pct": -0.5813
+      }
+    },
+    {
+      "label": "4h lookback=100 dev_pct=1.5",
+      "params": {
+        "timeframe": "4h",
+        "lookback": 100,
+        "dev_pct": 1.5
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "test": {
+        "pf": 0.346,
+        "win_pct": 25.0,
+        "trades": 32,
+        "avg_ret_pct": -0.0765
+      },
+      "train_diag": {
+        "pf": 1.006,
+        "win_pct": 41.9,
+        "trades": 284,
+        "avg_ret_pct": 0.01
+      },
+      "test_diag": {
+        "pf": 0.586,
+        "win_pct": 27.71,
+        "trades": 462,
+        "avg_ret_pct": -0.7371
+      }
+    },
+    {
+      "label": "4h lookback=50 dev_pct=2.5",
+      "params": {
+        "timeframe": "4h",
+        "lookback": 50,
+        "dev_pct": 2.5
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "test": {
+        "pf": 0.53,
+        "win_pct": 33.93,
+        "trades": 56,
+        "avg_ret_pct": -0.0773
+      },
+      "train_diag": {
+        "pf": 1.122,
+        "win_pct": 45.16,
+        "trades": 248,
+        "avg_ret_pct": 0.0817
+      },
+      "test_diag": {
+        "pf": 0.583,
+        "win_pct": 29.97,
+        "trades": 327,
+        "avg_ret_pct": -0.5051
+      }
+    }
+  ]
+}
