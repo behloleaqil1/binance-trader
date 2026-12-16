@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**153 runs, ~840 configs, one standing positive finding (DCA dip-buy,
+**154 runs, ~849 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-153 are below in full (Run 138
+archived" stub sections below); Run 124-154 are below in full (Run 139
 archived this run to hold the "~15 runs kept in full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
@@ -26,7 +26,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 153 runs / ~840
+**Headline: no robust, generalizing edge has been found in 154 runs / ~849
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -38,7 +38,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 43 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 44 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -307,7 +307,29 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   config (15m/1h, n=39-261) ever approached 1.1 either (best 1.005@1h/
   lookback=100).
 
-**Generalization (43/43 families):** the over-arbitraged-at-7.5bps
+- **Chaikin Oscillator zero-line crossover** (Run 154, first construction
+  to fill the one cell the Run 151 volume-construction-matrix closure
+  never covered — a close-location-value [CLV] weighted magnitude [same
+  magnitude as CMF/MFI] combined CUMULATIVELY and UNCONDITIONALLY every
+  bar [the Accumulation/Distribution Line] rather than CMF/MFI's
+  ratio-of-sums form of that same magnitude; and the first cumulative-
+  index family read via a MACD-style DUAL-EMA spread rather than a
+  single-line-vs-own-SMA crossover [OBV/NVI/VPT]): 0/9, the cleanest
+  reject of the volume category yet — no config, production or
+  lock-disabled diagnostic, even nominally cleared train PF>1.1 anywhere
+  in the sweep (best diagnostic train PF only 1.033@4h fast=5/slow=20,
+  n=119, paired diagnostic test PF 0.469; best production train PF
+  0.984, same config, n=55, paired production test PF 0.359/n=36); 15m
+  and two of three 1h/4h configs were starved to full TRAIN n=0 by the
+  probation lock (precedent: Run 134/136/143-153), confirmed not a lock
+  artifact by lock-disabled diagnostics on ample samples (n=119-7224)
+  which independently never exceeded the same PF ceiling. This fully
+  closes the Chaikin/ADL cell and, with it, every mechanically distinct
+  way of folding CLV-weighted volume into a signal tried so far
+  (ratio-of-sums form: CMF/MFI, both closed; cumulative form: Chaikin/
+  ADL, closed this run).
+
+**Generalization (44/44 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -460,7 +482,20 @@ train-clears/test-craters split of the volume category yet (lock-
 disabled diagnostic train PF nominally clears 1.1 at 4h in 2/3 configs,
 but the paired test PF still collapses to ~0.58 every time) — reading a
 distribution's mode instead of a running mean doesn't surface edge any
-better than any prior volume construction did.
+better than any prior volume construction did. Now also confirmed
+independent of whether a close-location-value [CLV] weighted volume
+magnitude is combined via a bounded ratio-of-sums over a fixed window
+(CMF/MFI, already closed) or a cumulative index with no window at all
+(the Accumulation/Distribution Line, Chaikin Oscillator, Run 154), and
+independent of whether a cumulative volume index is read via a
+single-line-vs-own-SMA crossover (OBV/NVI/VPT) or a MACD-style dual-EMA
+spread of two different smoothing periods applied to that same index
+(Chaikin Oscillator, Run 154, the first dual-EMA read of a cumulative
+volume index) — train PF never exceeded 1.033 across the full 9-config
+sweep, the lowest best-train-PF ceiling of any volume family tested, and
+this closes the CLV-cumulative cell left open by Run 151's matrix
+closure with zero surviving cells remaining anywhere in the volume
+category.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -703,7 +738,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-43 strategy families (full list with one-line results in the "Closed —
+44 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
 re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
@@ -901,82 +936,13 @@ reject, 2 thin-sample noise flags), best adequate-both-sides config train
 PF only 1.063@1h (just under the 1.1 floor) -> test 0.189/n=13. Conclusions
 folded into DISTILLED LEARNINGS above; full run-section prose preserved
 verbatim in the archive.
-## Run 139 — 2026-12-08, Coppock Curve Zero-Line Cross (new strategy family), decisive reject
+## Run 139 — archived (see `research/archive/log-2026-12-08_run139.md.gz`)
 
-**Setup.** Coppock Curve: WMA_m(ROC_p1(close) + ROC_p2(close)), a
-linearly-weighted moving average (weight ~ recency rank, decaying
-linearly rather than exponentially/uniformly/adaptively — never used in
-this programme) applied to the SUM of two independently-computed, raw
-(unbounded), different-period rate-of-change series — also never used:
-every prior momentum construction read a single bounded ratio (RSI/CCI/
-MFI/StochRSI/UO) or a single ROC blended via a formula (TRIX), not a raw
-sum of two separate ROCs. Entry framing matches the established
-zero-cross shape (Elder Force Index, Run 136) for direct comparability:
-BUY when Coppock re-crosses above 0 from below; SELL (exit) on the
-mirror cross below 0. Long-only. Swept 3 period triples (classic
-monthly-chart periods adapted here: p1=14/p2=11/wma=10; fast: 7/5/5;
-slow: 21/14/15) x 3 TFs (15m/1h/4h) = 9 configs, same sweep shape as
-every single-family run in this programme. Exchange SL/TP/daily-loss-
-halt/drawdown-kill-switch/position caps all untouched. Standalone
-research class in `research/experiments/coppock_curve.py`, not
-registered in `app/strategies/registry.py`. Train 2026-07-11→2026-10-09,
-test 2026-10-09→2026-12-08 (today), standard 8-symbol universe, 7.5bps
-fees, 4bps slippage.
-
-**Results (full sweep):**
-
-| TF  | variant (p1/p2/wma) | TRAIN pf | TRAIN n | TEST pf | TEST n |
-|-----|----------------------|----------|---------|---------|--------|
-| 15m | classic 14/11/10     | 0.0      | 0       | 0.0     | 1      |
-| 15m | fast 7/5/5           | 0.0      | 0       | 0.0     | 0      |
-| 15m | slow 21/14/15        | 0.799    | 38      | 0.572   | 15     |
-| 1h  | classic 14/11/10     | 0.629    | 37      | 0.022   | 18     |
-| 1h  | fast 7/5/5           | 0.0      | 0       | 0.0     | 0      |
-| 1h  | slow 21/14/15        | 0.722    | 44      | 0.151   | 42     |
-| 4h  | classic 14/11/10     | 0.728    | 70      | 0.206   | 31     |
-| 4h  | fast 7/5/5           | 0.468    | 35      | 0.385   | 39     |
-| 4h  | slow 21/14/15        | 0.513    | 61      | 0.042   | 34     |
-
-0/9 cleared both OOS bars, all 9 logged `reject` — unlike several recent
-families, none even got close to a train-side PF>1.1, so there was no
-near-miss or thin-sample `noise` case this run. The fast variant
-(p1=7/p2=5/wma=5) produced literally zero trades at 15m and 1h on both
-train and test — the two independent short-period ROCs summed and
-WMA-smoothed almost never cross zero at that combination, a
-"signal-barely-fires" shape matching Vortex (Run 132) rather than a
-whipsaw-and-lose shape. Where the signal did fire adequately, the
-familiar train-clears-partially/test-craters divergence held: best
-adequate-sample train PF was only 0.799 (15m slow, n=38) and 0.728 (4h
-classic, n=70) — never reaching the 1.1 floor at all, the weakest
-train-side showing of any family since Aroon (Run 129). $100/$1000 P&L:
-every test-side config with a non-trivial sample is negative (worst 4h
-slow at -$0.1107/-$1.107 per $100/$1000); none economically meaningful.
-
-**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
-per-config entries with full rationale. DCA self-correction standing
-check: last run 2026-12-07 (Run 136/137), due again 2026-12-09 or later
-per the ~2-day cadence; skipped this run (unchanged from Run 138).
-
-**Memory hygiene.** `research/decisions.jsonl` crossed the 250-entry
-rotation trigger this run (258 after appending Run 139's 9 entries);
-`research/rotate_archive.py` ran and archived the oldest 138 entries to
-`research/archive/decisions-2026-11-25_to_2026-12-03.jsonl.gz`, active
-file now at 120 entries — nothing lost. `RESEARCH_LOG.md` DISTILLED
-LEARNINGS block got one new one-line family entry (29th) plus a
-two-clause generalization update (new linearly-weighted-MA axis, new
-raw-sum-of-two-ROCs axis). Run 131-139 is now 9 run-sections in full,
-still under the "~15 runs kept in full" floor — per Run 136/138's own
-plan, archiving run-sections stays deferred to the next housekeeping-only
-run (a DCA self-correction check with no new family).
-
-Honesty over optimism: a 29th consecutive mechanically-distinct-family
-reject, and the weakest train-side showing in over 10 runs — not even a
-near-miss this time, plus a literal "almost never fires" degenerate case
-at the fast parameterization. The failure mode continues to read as a
-property of trying to trade 7.5bps-fee majors on OHLCV-only signals at
-these timeframes, not of any one indicator's smoothing type or momentum
-formula. Zero surviving candidates anywhere in the programme beyond
-DCA's already-shipped dip-buy feature.
+Coppock Curve Zero-Line Cross (29th strategy family, first linearly-weighted
+WMA AND first raw-sum-of-two-ROCs construction). 0/9, train PF never
+reached 1.1 at any TF, fast variant (p1=7/p2=5/wma=5) had literally zero
+trades at 15m/1h on both sides. Conclusions folded into DISTILLED
+LEARNINGS above; full run-section prose preserved verbatim in the archive.
 
 ## Run 140 — 2026-12-09, DMI +DI/-DI Crossover (30th strategy family) + DCA self-correction, decisive reject / no reversal
 
@@ -2427,3 +2393,96 @@ on a construction that for the first time cleared the train-side floor at
 all (2/9 diagnostic configs) only to see the test side collapse just as
 decisively as every prior family's near-misses. Zero surviving candidates
 anywhere in the programme beyond the already-shipped DCA dip-buy feature.
+
+## Run 154 — 2026-12-16, Chaikin Oscillator Zero-Line Crossover (44th strategy family), decisive reject
+
+**Setup.** Chaikin Oscillator = EMA_fast(AD) - EMA_slow(AD), where AD is
+the Accumulation/Distribution Line: `ad[i] = ad[i-1] + clv[i]*volume[i]`,
+`clv[i] = ((close[i]-low[i])-(high[i]-close[i]))/(high[i]-low[i])`. Fills
+the one cell Run 151's volume-construction-matrix closure never covered:
+a close-location-value (CLV) weighted magnitude — already used by CMF/MFI
+(Run 123/133), but only inside their bounded RATIO-OF-SUMS form — combined
+CUMULATIVELY and UNCONDITIONALLY every bar instead (like OBV/NVI/VPT's
+form, but with CLV magnitude instead of sign-only/raw-delta/percent-
+return). The oscillator read is also novel: every prior cumulative-index
+family (OBV/NVI/VPT) traded a single-line-vs-own-SMA crossover; Chaikin
+instead takes a MACD-style DUAL-EMA spread of two different periods
+applied to that cumulative index. Entry/exit: BUY when the spread crosses
+up through zero, exit (SELL) on crossing back down. Long-only. Swept 3
+period pairs (classic 3/10, slower 5/20, faster 2/5) x 3 TFs (15m/1h/4h) =
+9 configs, same sweep shape as every single-family run in this programme.
+Exchange SL/TP/daily-loss-halt/drawdown-kill-switch/position caps all
+untouched. Standalone research class in
+`research/experiments/chaikin_oscillator.py`, not registered in
+`app/strategies/registry.py`. Train 2026-07-18→2026-10-17, test
+2026-10-17→2026-12-16 (today), standard 8-symbol universe, 7.5bps fees,
+4bps slippage. Both production risk settings and a lock-disabled
+diagnostic (adaptive_enabled=False, auto_pause_enabled=False) run per
+config, per established precedent for fast-whipsaw-prone entries.
+
+**Results (full sweep):**
+
+| TF  | fast/slow | PROD TRAIN pf | n  | PROD TEST pf | n  | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
+|-----|-----------|---------------|----|--------------|----|---------------|------|--------------|------|
+| 15m | 3/10      | 0.0           | 0  | 0.0          | 0  | 0.477         | 4157 | 0.384        | 2720 |
+| 15m | 5/20      | 0.0           | 0  | 0.0          | 0  | 0.568         | 2284 | 0.377        | 1445 |
+| 15m | 2/5       | 0.0           | 0  | 0.0          | 0  | 0.379         | 7224 | 0.364        | 4777 |
+| 1h  | 3/10      | 0.0           | 0  | 0.0          | 0  | 0.645         | 1049 | 0.396        | 679  |
+| 1h  | 5/20      | 0.654         | 25 | 0.188        | 15 | 0.749         | 544  | 0.368        | 363  |
+| 1h  | 2/5       | 0.0           | 0  | 0.0          | 0  | 0.662         | 1812 | 0.439        | 1181 |
+| 4h  | 3/10      | 0.0           | 0  | 0.01         | 16 | 0.915         | 238  | 0.351        | 191  |
+| 4h  | 5/20      | 0.984         | 55 | 0.359        | 36 | 1.033         | 119  | 0.469        | 98   |
+| 4h  | 2/5       | 0.0           | 0  | 0.0          | 0  | 0.866         | 416  | 0.42         | 304  |
+
+0/9 cleared both OOS bars, all 9 logged `reject` — the cleanest reject of
+the volume category yet: unlike Volume Profile POC (Run 153) or EMV (Run
+148), no config here, production or lock-disabled diagnostic, even
+*nominally* clears train PF>1.1 anywhere in the sweep. 15m was starved to
+full TRAIN+TEST n=0 at every param pair by the adaptive-risk probation
+lock (precedent: Run 134/136/143-153's fast-whipsaw starvation pattern);
+1h and 4h also starved on fast=3/10 and fast=2/5 (and 4h fast=3/10's TEST
+still fired 16 trades at a near-total-loss PF of 0.01). Lock-disabled
+diagnostics on ample samples (n=119-7224) confirm this isn't a lock
+artifact: train PF never exceeded 1.033 (4h fast=5/slow=20, n=119 — the
+sweep's best diagnostic config, still 7pp short of the 1.1 floor) and that
+same config's diagnostic test PF collapsed to 0.469. The best production
+config (4h fast=5/slow=20, the only one with ample samples on both sides
+and no lock starvation: train n=55, test n=36) sat at train PF 0.984 →
+test PF 0.359. Win rates stayed in the 6-31% band throughout — the lowest
+range of any volume family tested, and every test-side $100/$1000 print
+was flat-to-negative (best 1h fast=5/slow=20 at -$0.0183/-$0.183; worst
+15m fast=2/5 diagnostic-only, not production-tradeable).
+
+**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
+the per-config entries with full rationale, including the lock-disabled
+diagnostic numbers. Closes the CLV-cumulative cell Run 151's matrix
+closure left open, and with it every mechanically distinct way of folding
+CLV-weighted volume into a signal tried so far (ratio-of-sums: CMF/MFI;
+cumulative: Chaikin/ADL). DCA self-correction standing check: last run
+2026-12-15 (Run 152), next actionable date 2026-12-17 or later per the
+~2-day cadence; skipped this run (unchanged from Run 153), still on
+schedule.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged — no production code touched this run, only
+`research/` files). `research/rotate_archive.py` run: 254 entries (245 +
+9 Chaikin Oscillator), crossed the 250-entry rotation trigger — archived
+the oldest 134 entries to
+`research/archive/decisions-2026-12-03_to_2026-12-09.jsonl.gz`, active
+file now at 120 entries, nothing lost. Memory-hygiene: `RESEARCH_LOG.md`
+DISTILLED LEARNINGS block got one new one-line family entry (44th) plus a
+generalization clause closing the CLV-cumulative axis; headline
+run/config counts bumped to 154/~849/44; "Where this programme stands"
+family count corrected to 44. File-size housekeeping: Run 139-153 had
+grown to 15 full run-sections (at the "~15 runs kept in full" floor) and
+Run 154 would have pushed it to 16, so moved Run 139 (Coppock Curve
+Zero-Line Cross) into `research/archive/log-2026-12-08_run139.md.gz`
+(byte-match verified before replacing it with a stub), keeping Run
+140-154 at the floor. No production code or default params changed; no
+revert needed.
+
+Honesty over optimism: a 44th consecutive mechanically-distinct-family
+reject, and the cleanest one in the volume category — no config even got
+close to the train-side floor this time, nominal or diagnostic. Zero
+surviving candidates anywhere in the programme beyond the already-shipped
+DCA dip-buy feature.
