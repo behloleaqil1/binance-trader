@@ -1,0 +1,137 @@
+{
+  "params": {
+    "timeframe": "15m",
+    "lookback": 5,
+    "entry_thresh": 1.5,
+    "exit_thresh": 0.0
+  },
+  "train": {
+    "pf": 1.173,
+    "win_pct": 48.41,
+    "trades": 126,
+    "avg_ret_pct": 0.0312,
+    "per_symbol": {
+      "ETH": {
+        "pf": 1.046,
+        "trades": 18,
+        "ret_pct": 0.0089
+      },
+      "SOL": {
+        "pf": 1.077,
+        "trades": 18,
+        "ret_pct": 0.0114
+      },
+      "BNB": {
+        "pf": 0.644,
+        "trades": 18,
+        "ret_pct": -0.0385
+      },
+      "XRP": {
+        "pf": 2.468,
+        "trades": 18,
+        "ret_pct": 0.2424
+      },
+      "LINK": {
+        "pf": 0.658,
+        "trades": 18,
+        "ret_pct": -0.0935
+      },
+      "DOGE": {
+        "pf": 0.707,
+        "trades": 18,
+        "ret_pct": -0.0622
+      },
+      "ADA": {
+        "pf": 1.922,
+        "trades": 18,
+        "ret_pct": 0.1495
+      }
+    }
+  },
+  "test": {
+    "pf": 1.273,
+    "win_pct": 44.27,
+    "trades": 253,
+    "avg_ret_pct": 0.0969,
+    "per_symbol": {
+      "ETH": {
+        "pf": 1.412,
+        "trades": 40,
+        "ret_pct": 0.1413
+      },
+      "SOL": {
+        "pf": 1.249,
+        "trades": 35,
+        "ret_pct": 0.0974
+      },
+      "BNB": {
+        "pf": 1.183,
+        "trades": 35,
+        "ret_pct": 0.0556
+      },
+      "XRP": {
+        "pf": 0.995,
+        "trades": 39,
+        "ret_pct": -0.0019
+      },
+      "LINK": {
+        "pf": 1.229,
+        "trades": 34,
+        "ret_pct": 0.0755
+      },
+      "DOGE": {
+        "pf": 1.482,
+        "trades": 35,
+        "ret_pct": 0.165
+      },
+      "ADA": {
+        "pf": 1.406,
+        "trades": 35,
+        "ret_pct": 0.1455
+      }
+    }
+  },
+  "older_3rd_window": {
+    "pf": 0.214,
+    "win_pct": 25.71,
+    "trades": 70,
+    "avg_ret_pct": -0.0975,
+    "per_symbol": {
+      "ETH": {
+        "pf": 0.236,
+        "trades": 15,
+        "ret_pct": -0.1464
+      },
+      "SOL": {
+        "pf": 0.158,
+        "trades": 8,
+        "ret_pct": -0.0456
+      },
+      "BNB": {
+        "pf": 0.315,
+        "trades": 15,
+        "ret_pct": -0.1184
+      },
+      "XRP": {
+        "pf": 0.122,
+        "trades": 15,
+        "ret_pct": -0.1832
+      },
+      "LINK": {
+        "pf": 0.225,
+        "trades": 15,
+        "ret_pct": -0.1798
+      },
+      "DOGE": {
+        "pf": 0.0,
+        "trades": 1,
+        "ret_pct": -0.0061
+      },
+      "ADA": {
+        "pf": 0.0,
+        "trades": 1,
+        "ret_pct": -0.0031
+      }
+    }
+  }
+}

@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**154 runs, ~849 configs, one standing positive finding (DCA dip-buy,
+**155 runs, ~859 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-154 are below in full (Run 139
+archived" stub sections below); Run 124-155 are below in full (Run 140
 archived this run to hold the "~15 runs kept in full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
@@ -26,7 +26,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 154 runs / ~849
+**Headline: no robust, generalizing edge has been found in 155 runs / ~859
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -519,12 +519,21 @@ edge that isn't already there on the train side.**
 ### Closed — cross-symbol constructions
 **Momentum rotation** (rank 8 symbols by return, buy the leader — one
 survivor concentrated 44/87 test trades in a single symbol, ADA, vs
-different train-window leaders — not repeatable) and **pairs mean
+different train-window leaders — not repeatable), **pairs mean
 reversion** (BTC/alt log-ratio z-score, buy the laggard — 11/42 near-misses
 all had train PF<1, the cleanest "no train support" rejection in the
-programme). Both closed. A true market-neutral pairs trade needs
-short-selling, which this engine doesn't have (architecture change, out of
-scope).
+programme; a true market-neutral pairs trade needs short-selling, which
+this engine doesn't have for live trading — closed anyway via a
+research-only `allow_short` capability, Run 66), and **BTC lead-lag
+momentum spillover** (Run 155, first construction with ZERO reference to
+the traded symbol's own price/volume — trades each of 7 alts purely off
+BTC's own lagged lookback-return crossing a threshold): 0/9 production
+configs, but ONE (15m, lookback=5, entry=1.5%) produced this programme's
+most convincing double-clear ever on its very first sweep (train PF
+1.173/n=126, test PF 1.273/n=253, broad-based 6/7 alts) — caught and
+closed by the standing 3rd-window protocol (240d-150d-ago window:
+decisive fail, PF 0.214/n=70, 7/7 symbols losing/flat). All 3 cross-symbol
+constructions now closed.
 
 ### Closed — non-signal levers (sizing, exit, cost cannot manufacture edge)
 **Volatility-regime position sizing** (Run 21): train/test PF moved in
@@ -740,8 +749,10 @@ per-run narrative; Run 104-114 are below in full.
 Every concretely-scoped axis is closed with zero surviving candidates:
 44 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
-confirmation gates (+ 1 stacked combo), 2 cross-symbol constructions (both
-re-tested with real shorting too, per Run 65/66), sizing, exit mechanism
+confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
+(rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
+lead-lag spillover, Run 155, closed via the 3rd-window protocol after
+producing the programme's strongest-ever double-clear), sizing, exit mechanism
 (including a volume-weighted trailing-stop variant, Run 115), cost level,
 symbol universe, TF range, historical era, and DCA's dip-buy
 trend-conditioning. Short-selling is no longer structurally out of reach
@@ -944,124 +955,16 @@ reached 1.1 at any TF, fast variant (p1=7/p2=5/wma=5) had literally zero
 trades at 15m/1h on both sides. Conclusions folded into DISTILLED
 LEARNINGS above; full run-section prose preserved verbatim in the archive.
 
-## Run 140 — 2026-12-09, DMI +DI/-DI Crossover (30th strategy family) + DCA self-correction, decisive reject / no reversal
+## Run 140 — archived (see `research/archive/log-2026-12-09_run140.md.gz`)
 
-**Setup.** Scheduled firing, fresh container. Built backend venv fresh
-(`python3 -m venv .venv && pip install -q -r requirements.txt`), full test
-suite baseline confirmed passing before any change. Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 139, 29 closed
-families) and `research/decisions.jsonl` (120 active entries post Run
-139's rotation) per the standing memory protocol; did not read
-`research/archive/*.gz`.
-
-**Part 1 — DMI +DI/-DI Crossover (new strategy family).** Wilder's classic
-Directional Movement Index, promoted from its already-closed role as a
-GATE (ADX(14) floor/ceiling, see "Closed — gates") to a PRIMARY two-line
-crossover signal: BUY when +DI crosses above -DI, exit (SELL) when -DI
-crosses back above +DI. +DM/-DM are same-side consecutive high-high /
-low-low differences (Wilder 1978) — mechanically distinct from Vortex's
-cross-bar +VM/-VM (Run 132) despite both being SMMA/rolling-sum ratios
-against summed true range. Smoothing uses Wilder's own SMMA (alpha=1/period),
-same formula as Williams Alligator (Run 138) but applied to directional-
-movement sums rather than raw price. Long-only, exchange SL/TP/daily-loss-
-halt/drawdown-kill-switch/position caps all untouched. Swept period ∈
-{14, 21, 28} (classic Wilder periods) x TF ∈ {15m, 1h, 4h} = 9 configs.
-Standalone research strategy class in `research/experiments/dmi_crossover.py`,
-not registered in `app/strategies/registry.py`. Train 2026-07-12→2026-10-10,
-test 2026-10-10→2026-12-09 (today), standard 8-symbol universe, 7.5bps
-fees, 4bps slippage.
-
-**Results (full sweep):**
-
-| TF  | period | TRAIN pf | TRAIN n | TEST pf | TEST n |
-|-----|--------|----------|---------|---------|--------|
-| 15m | 14     | 0.0      | 0       | 0.0     | 0      |
-| 15m | 21     | 0.0      | 0       | 0.0     | 0      |
-| 15m | 28     | 0.0      | 0       | 0.0     | 0      |
-| 1h  | 14     | 0.0      | 0       | 0.0     | 0      |
-| 1h  | 21     | 0.0      | 3       | 0.0     | 0      |
-| 1h  | 28     | 0.0      | 1       | 0.0     | 2      |
-| 4h  | 14     | 0.692    | 20      | 0.109   | 18     |
-| 4h  | 21     | 0.680    | 68      | 0.012   | 14     |
-| 4h  | 28     | 0.865    | 59      | 0.213   | 29     |
-
-0/9 cleared both OOS bars, all 9 logged `reject` (no near-miss, no noise
-case — train side never even approached the 1.1 floor at any config, so
-unlike Alligator/Coppock there was nothing ambiguous to flag as `noise`).
-15m and 1h were severe "signal barely fires" cases, matching Vortex (Run
-132) and the Coppock fast variant (Run 139) — the +DI/-DI cross essentially
-never happens at these TFs for this period range. Only 4h fired adequately
-(n=20-68); best train PF there was still only 0.865 (period=28, n=59) →
-test collapsed to 0.213 (n=29). $100/$1000 P&L: every test-side config with
-a non-trivial sample is negative (worst 4h period=21 at -3.69%/-36.9 per
-$100/$1000); none economically meaningful.
-
-**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
-per-config entries with full rationale. This specifically closes the
-"DMI/ADX used only as a gate, never as a primary signal" open thread
-flagged in Run 132's own writeup.
-
-**Part 2 — DCA self-correction standing check (due today, 2 days after
-Run 136).** Rolled all 3 windows forward 2 days (older 2026-04-13→07-12,
-train 07-12→10-10, test 10-10→12-09, anchor=today), same methodology as
-every prior check (`research/experiments/dca_self_correction_run140.py`,
-copied from Run 136's script). ON(dip_enabled=True) vs OFF avg
-capital-normalized ROI delta: older +0.1050pp (dips=27, win-fraction 6/8),
-train -0.1492pp (dips=15, win-fraction 0/8), test +0.4914pp (dips=50,
-win-fraction 8/8).
-
-Notable this run: the test-window dip-count (50) is **exactly unchanged**
-from Run 136 (also 50), yet the delta **dropped** from +0.5654pp to
-+0.4914pp — the first time an *identical* (not merely similar) dip-count
-produced a *different* delta on the test side, ending the two-check
-record-setting streak (Run 110→136) rather than extending it; the
-all-time test-side record stays with Run 136 at +0.5654pp/dips=50. The
-same pattern showed up on the train side in the same run: dip-count
-unchanged at 15 vs Run 136, yet delta moved from -0.1649pp to -0.1492pp
-(now a 17-check negative streak, Run 86-140). This is the strongest
-single-run evidence yet (both sides moving on an identical dip-count in
-the same check) that dip-count is a strong but genuinely inexact proxy,
-not a near-exact determinant, of delta magnitude — consistent with, and
-reinforcing, the exceptions already logged at Run 114/118/125/128. Sign
-unchanged on both sides across all 27 checks to date (ON beats OFF on
-test/decline, OFF beats ON on train/rally), 8/8 test-side symbol
-win-fraction every check since Run 32. **No reversal.** Shipped default
-(`dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5`) kept
-unchanged. Next actionable date: 2026-12-11 or later.
-
-**Self-correction (top-of-file mandate).** Re-checked git log: local
-`main` matched `origin/main` at start of this run, no un-pushed or
-reverted work pending. No committed conclusion was found to have quietly
-stopped holding — the DCA re-check above is exactly this mandate's
-recurring instance and confirms the standing default still clears the bar.
-
-**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed, exit 0** (matches Run 132/136/138's count — no regressions; no
-production code was touched this run, only `research/` files, so no new
-tests were needed).
-
-**Memory hygiene.** `research/decisions.jsonl`: appended 9 DMI configs +
-1 DCA self-correction entry (10 total), now at 130 active entries, still
-well under `rotate_archive.py`'s 250-entry trigger (checked this run, no
-rotation). `RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new
-one-line family entry (30th) plus a gate-vs-primary-signal generalization
-clause, and the DCA self-correction narrative was extended with Run
-136/140's results and the new actionable date. Run 131-140 is now 10
-run-sections in full, still under the "~15 runs kept in full" floor — the
-file is at ~93KB, well over the ~40KB soft guideline (as already flagged
-at Run 139), but since this run adds new content (a new family) rather
-than being housekeeping-only, archiving the oldest full run-sections
-stays deferred to the next pure-housekeeping run (a DCA-only check with
-no new family), per the plan set at Run 136/138/139.
-
-Honesty over optimism: a 30th consecutive mechanically-distinct-family
-reject, this time specifically closing the "gate vs. primary signal"
-question for directional-movement constructions that Run 132 had left
-explicitly open. The DCA self-correction check continues to show the one
-standing positive finding behaving exactly as documented for 27 checks
-running — a small, noisy, non-reversing, economically trivial edge from
-the already-shipped dip-buy feature, nothing more. Zero surviving
-candidates anywhere in the programme beyond that.
+DMI +DI/-DI Crossover (30th strategy family, promoted DMI from an
+already-closed gate role to a primary two-line crossover signal): 0/9,
+15m/1h severe "signal barely fires", 4h best train PF only 0.865/n=59 →
+test 0.213/n=29. Plus on-schedule DCA self-correction re-check (no
+reversal, 27th check). Moved to archive this run purely for file size
+(byte-match verified before replacing with this stub), to hold the "~15
+runs kept in full" floor. Every conclusion already folded into the
+DISTILLED LEARNINGS block above.
 
 ## Run 141 — 2026-12-09, Stochastic Oscillator Zone Crossover (31st strategy family), decisive reject
 
@@ -2486,3 +2389,115 @@ reject, and the cleanest one in the volume category — no config even got
 close to the train-side floor this time, nominal or diagnostic. Zero
 surviving candidates anywhere in the programme beyond the already-shipped
 DCA dip-buy feature.
+
+## Run 155 — 2026-12-16, BTC Lead-Lag Momentum Spillover (3rd cross-symbol construction), double-clear found then closed by 3rd-window check
+
+**Setup.** Scheduled firing, fresh container. Built backend venv fresh,
+full test suite baseline confirmed passing (107 passed) before any change.
+Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 154, 44
+closed strategy families, 2 closed cross-symbol constructions) and
+`research/decisions.jsonl` (120 active entries) per the standing memory
+protocol; did not read `research/archive/*.gz`.
+
+**New construction.** The only 2 cross-symbol constructions tried so far
+(relative-strength rotation, Run 18-20; pairs mean reversion, Run 20/66)
+each still depend partly on the TRADED symbol's own price (rotation needs
+its own return to rank it; pairs needs its own leg of the ratio). This run
+tests a 3rd, mechanically distinct construction with **zero** reference to
+the traded symbol's own price/volume: BTC's own lookback-period return is
+computed once and merged by timestamp onto each of the 7 altcoins'
+dataframe (same cross-symbol-merge technique as `relative_strength_rotation.py`);
+each alt is then traded purely off BTC's momentum crossing a threshold —
+BUY when BTC's return over `lookback` bars crosses up through
+`entry_thresh`, SELL when it crosses back down through `exit_thresh`
+(exit_thresh < entry_thresh gives hysteresis, same shape as rs_rotation's
+top_k/exit_k). BTC itself is never traded in this sweep. Operationalizes
+the common "BTC leads alts" market-structure belief directly. Standalone
+research class in `research/experiments/btc_leadlag_spillover.py`, not
+registered in `app/strategies/registry.py`. Swept (lookback, entry_thresh%,
+exit_thresh%) ∈ {(10,2.0,0.0), (20,3.0,0.0), (5,1.5,0.0)} x TF ∈
+{15m,1h,4h} = 9 configs, same sweep shape as every single-symbol family.
+Train 2026-07-18→2026-10-17, test 2026-10-17→2026-12-16 (today), standard
+7-alt universe (BTC excluded, signal-only), 7.5bps fees, 4bps slippage.
+Both production risk settings and a lock-disabled diagnostic run per
+config, per established precedent.
+
+**Results (full sweep):**
+
+| TF  | lookback/entry/exit | PROD TRAIN pf | n   | PROD TEST pf | n   |
+|-----|----------------------|---------------|-----|--------------|-----|
+| 15m | 10 / 2.0% / 0.0%     | 0.854         | 94  | 0.159        | 64  |
+| 15m | 20 / 3.0% / 0.0%     | 14.616        | 45  | 0.533        | 99  |
+| 15m | 5 / 1.5% / 0.0%      | **1.173**     | 126 | **1.273**    | 253 |
+| 1h  | 10 / 2.0% / 0.0%     | 1.195         | 90  | 0.584        | 27  |
+| 1h  | 20 / 3.0% / 0.0%     | 1.276         | 58  | 0.965        | 77  |
+| 1h  | 5 / 1.5% / 0.0%      | 0.0           | 3   | 0.077        | 66  |
+| 4h  | 10 / 2.0% / 0.0%     | 0.811         | 41  | 0.0          | 18  |
+| 4h  | 20 / 3.0% / 0.0%     | 0.881         | 55  | 0.06         | 26  |
+| 4h  | 5 / 1.5% / 0.0%      | 0.0           | 0   | 0.0          | 4   |
+
+8/9 are clean rejects (train fails outright, or train nominally clears but
+test collapses/fails the trade floor, or the 15m/20/3.0% config's train PF
+of 14.616 is an extreme outlier on n=45 almost certainly driven by a
+handful of negligible losers rather than real edge — its test PF of 0.533
+confirms this). **One config (15m, lookback=5, entry=1.5%, exit=0.0%) is
+a genuine double-clear**: train PF 1.173/n=126, test PF 1.273/n=253, both
+with ample samples, and broad-based across the universe (6/7 alts
+individually PF>1 on test, only XRP flat at 0.995) — the most robust-
+looking train+test pair this programme has produced for a brand-new
+construction's first sweep.
+
+**3rd-window validation (per the programme's standing double-clear
+protocol — same check applied to the MTF trend gate, session-hour/
+day-of-week gates, and BB-width squeeze breakout before any of them was
+treated as a real finding).** Re-ran that one config on a disjoint 3rd
+window, 240d-150d ago (2026-04-20→2026-07-19), via
+`research/experiments/btc_leadlag_validate.py`: **decisive fail**, PF
+0.214/n=70/win%=25.71, 7/7 symbols losing or flat (5/7 clearly losing, PF
+0.0-0.32; DOGE/ADA had only 1 trade each, too thin to even register as
+noise). This closes the double-clear as regime luck specific to the
+train/test window pair sampled — exactly the same failure shape as every
+prior double-clear in this programme's history. Per-symbol breakdowns on
+train/test (also captured in the same validation run) confirm the
+double-clear itself was not a single-symbol concentration artifact (it
+failed for a different reason: it simply didn't generalize past 2 windows).
+
+**Decision: reject**, all 9 sweep configs plus the 3rd-window validation
+(10 entries total) — see `research/decisions.jsonl` for full per-config
+rationale, including the separate `btc_leadlag_spillover_3rdwindow` entry.
+Closes "BTC lead-lag momentum spillover into alts" as the 3rd
+cross-symbol construction tried, and the 3rd to fail — unlike rotation
+and pairs, this one briefly looked like the programme's strongest
+candidate ever, which makes the 3rd-window protocol's catch of it the
+most consequential application of that check to date.
+
+**Self-correction (top-of-file mandate).** Re-checked git log: local
+`main` matched `origin/main` at start of this run, no un-pushed or
+reverted work pending. DCA self-correction standing check: last run
+2026-12-15 (Run 152), next actionable date 2026-12-17 or later per the
+~2-day cadence; skipped this run (one day early), still on schedule.
+
+**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed, exit 0** — no regressions; no production code was touched this
+run, only `research/` files, so no new tests were needed.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 sweep configs +
+1 validation entry (10 total), now at 130 active entries, still under
+`rotate_archive.py`'s 250-entry trigger (checked this run via the script,
+no rotation fired). `RESEARCH_LOG.md` DISTILLED LEARNINGS block updated:
+new cross-symbol-construction entry (3rd, closed), headline run/config/
+family counts bumped, "Where this programme stands" cross-symbol count
+corrected to 3. File-size housekeeping: Run 140-154 had reached 15 full
+run-sections (the "~15 runs kept in full" floor) and this run would have
+pushed it to 16, so moved Run 140 (DMI +DI/-DI Crossover) into
+`research/archive/log-2026-12-09_run140.md.gz` (byte-match verified before
+replacing it with a stub), keeping Run 141-155 at the floor. No production
+code or default params changed; no revert needed.
+
+Honesty over optimism: this run produced the closest-looking "real
+finding" shape the programme has seen — a brand-new construction's very
+first sweep double-clearing train and test with ample, broad-based
+samples — and the standing 3rd-window protocol caught it anyway. That is
+exactly what the protocol is for, and exactly why it is never skipped even
+when a result looks unusually strong. Zero surviving candidates anywhere
+in the programme beyond the already-shipped DCA dip-buy feature.
