@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**155 runs, ~859 configs, one standing positive finding (DCA dip-buy,
+**156 runs, ~869 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-155 are below in full (Run 140
+archived" stub sections below); Run 124-156 are below in full (Run 141
 archived this run to hold the "~15 runs kept in full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
@@ -26,7 +26,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 155 runs / ~859
+**Headline: no robust, generalizing edge has been found in 156 runs / ~869
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -38,7 +38,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 44 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 45 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -329,7 +329,30 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   (ratio-of-sums form: CMF/MFI, both closed; cumulative form: Chaikin/
   ADL, closed this run).
 
-**Generalization (44/44 families):** the over-arbitraged-at-7.5bps
+- **Volume-Weighted Moving Average (VWMA) Crossover** (Run 156, first
+  construction to weight a moving average's lookback window by TRADED
+  VOLUME rather than by recency/age at all — distinct from every prior
+  weighting scheme [SMA=uniform, EMA=exponential-decay, Wilder
+  SMMA=slower exponential-decay, WMA=linear-decay, KAMA=data-adaptive-
+  decay] and from VWAP Band Reversion's [Run 113] volume-weighted
+  session-reset mean-reversion framing): BUY when fast VWMA crosses up
+  through slow VWMA, exit on crossing back down, same two-line-cross
+  framing as trend_momentum/Vortex/KAMA/DMI. 0/9, the one nominal
+  train-side clear (4h, fast=10/slow=30, train PF 1.111/n=57) collapsed
+  decisively on an equally-ample held-out test (PF 0.377/n=51) — the
+  clearest train-clears/test-craters pair of the sweep; every other
+  config's train PF never reached 1.1 (best adequate-sample alternative
+  0.866@1h fast=10/slow=30, n=103); fast/slow pairs set too close
+  together (5/15) were starved to full TRAIN+TEST n=0 by the probation
+  lock at every TF, confirmed not a lock artifact by lock-disabled
+  diagnostics (train PF never exceeded 0.716, test PF never exceeded
+  0.552 on ample samples n=750-3134). Win rates stayed in the 0-35% band
+  throughout. Closes the VWMA-weighting cell: every mechanically
+  distinct moving-average weighting scheme tried so far (uniform/
+  exponential/Wilder-exponential/linear/adaptive/volume) now fails
+  identically at 7.5bps fees.
+
+**Generalization (45/45 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -495,7 +518,16 @@ volume index) — train PF never exceeded 1.033 across the full 9-config
 sweep, the lowest best-train-PF ceiling of any volume family tested, and
 this closes the CLV-cumulative cell left open by Run 151's matrix
 closure with zero surviving cells remaining anywhere in the volume
-category.
+category. Now also confirmed independent of whether a moving average's
+lookback window weights each bar by its RECENCY (uniform/exponential/
+Wilder-exponential/linear/data-adaptive-decay — every prior crossover
+family: trend_momentum/Vortex/KAMA/DMI/Williams Alligator) or by its
+TRADED VOLUME instead, with no recency weighting at all (VWMA Crossover,
+Run 156, the first non-recency-weighted moving-average construction) —
+the one nominal train-side clear (4h, n=57) collapsed on an equally-ample
+test (PF 0.377, n=51), the same shape as every recency-weighted cross
+before it; this closes the moving-average-weighting axis with zero
+surviving weighting schemes.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -747,7 +779,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-44 strategy families (full list with one-line results in the "Closed —
+45 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -966,98 +998,15 @@ reversal, 27th check). Moved to archive this run purely for file size
 runs kept in full" floor. Every conclusion already folded into the
 DISTILLED LEARNINGS block above.
 
-## Run 141 — 2026-12-09, Stochastic Oscillator Zone Crossover (31st strategy family), decisive reject
+## Run 141 — archived (see `research/archive/log-2026-12-09_run141.md.gz`)
 
-**Setup.** Scheduled firing, fresh container. Built backend venv fresh
-(`python3 -m venv .venv && pip install -q -r requirements.txt`). Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 140, 30 closed
-families) and `research/decisions.jsonl` (139 active entries) per the
-standing memory protocol; did not read `research/archive/*.gz`. Self-
-correction mandate checked: Run 140's DCA re-check set next actionable
-date 2026-12-11 or later, not yet due — this run picks a new strategy
-family per the rotation instead.
-
-**Stochastic Oscillator Zone Crossover (new strategy family).** Classic
-Lane Stochastic %K/%D applied directly to raw price (not RSI's output,
-which is what Stochastic RSI, Run 117, already tested and closed): %K =
-100 * (close - low_n) / (high_n - low_n) over a rolling k_period window,
-%D = 3-bar SMA of %K. Entry rule is Lane's intended zone-gated form (not
-a naive unconditional cross, which every other crossover family already
-generalizes away): BUY when %K crosses above %D while %K<=20 (oversold);
-exit when %K crosses below %D while %K>=80 (overbought). Implemented as
-a standalone research strategy
-(`research/experiments/stochastic_oscillator.py`, not registered in
-`app/strategies/registry.py`, no production code touched). Swept 15m/1h/4h
-x k_period in {9, 14, 21} = 9 configs, same symbol universe/fees/
-train-test windows as every prior run (train 2026-07-12→10-10, test
-2026-10-10→12-09).
-
-| TF  | k_period | train PF | train n | test PF | test n |
-|-----|----------|----------|---------|---------|--------|
-| 15m | 9        | 0.695    | 128     | 0.445   | 44     |
-| 15m | 14       | 0.619    | 135     | 0.432   | 51     |
-| 15m | 21       | 0.559    | 116     | 0.315   | 74     |
-| 1h  | 9        | 0.880    | 156     | 0.539   | 94     |
-| 1h  | 14       | 0.886    | 162     | 0.572   | 116    |
-| 1h  | 21       | 0.932    | 146     | 0.524   | 132    |
-| 4h  | 9        | 1.122    | 39      | 0.076   | 37     |
-| 4h  | 14       | 1.166    | 30      | 0.134   | 30     |
-| 4h  | 21       | 1.929    | 19      | 0.364   | 59     |
-
-0/9 cleared both OOS bars. 15m/1h never even approach the 1.1 train floor
-(0.56-0.93), consistent with every other oscillator family's 15m/1h shape.
-4h is the interesting part: k=9 and k=14 **both** nominally clear train
-PF>1.1 with an adequate sample (1.122/n=39, 1.166/n=30) — among the
-cleanest train-side passes in the whole programme — yet both collapse
-decisively on the held-out test window (0.076/n=37, 0.134/n=30), the
-sharpest two-config train-clears/test-craters pair recorded to date. k=21
-set the sweep's single best train PF (1.929) but at only n=19 trades,
-below the 30-trade floor — logged `noise` per the anti-noise rule (small-
-sample high PF), and its test PF (0.364/n=59) failed decisively anyway,
-so there is no ambiguity to flag beyond the label itself. $100/$1000 P&L:
-every test-side config is negative (worst 1h k=21 at -20.97%/-$209.7 per
-$100/$1000; the 4h near-misses are -11.86%/-$118.6 and -9.36%/-$93.6).
-
-**Decision: reject**, 8 configs `reject` + 1 (4h k=21) `noise` — see
-`research/decisions.jsonl` for per-config entries with full rationale.
-This is the cleanest train-clears/test-craters evidence the programme has
-produced for a range-position (rather than deviation-from-average or
-flow-ratio) oscillator construction, and specifically closes the question
-left implicit since Run 117 of whether the plain (non-RSI-wrapped)
-Stochastic Oscillator behaves any differently from its RSI-wrapped
-cousin — it does not.
-
-**Self-correction (top-of-file mandate).** Re-checked git log: local
-`main` matched `origin/main` at start of this run, no un-pushed or
-reverted work pending. No committed conclusion was found to have quietly
-stopped holding; the standing DCA self-correction check is not due until
-2026-12-11 per Run 140, so it was not re-run this cycle (avoiding a
-sub-2-day re-check per the protocol's own cadence).
-
-**Tests.** No production code was touched this run (only `research/`
-files), so the full suite was not re-run — consistent with Run 140's
-"no production code touched" runs. `cd backend && .venv/bin/python -m
-pytest` last confirmed green at Run 140 (107 passed).
-
-**Memory hygiene.** `research/decisions.jsonl`: appended 9 Stochastic
-Oscillator configs, now at 148 active entries, still under
-`rotate_archive.py`'s 250-entry trigger (ran it this run — "139 entries,
-no rotation needed" — then appended, confirmed no action needed yet, will
-rotate automatically once a future run crosses 250). `RESEARCH_LOG.md`
-DISTILLED LEARNINGS block got one new one-line family entry (31st) plus a
-generalization clause for the first dispersion-free, extremes-anchored
-("range position") oscillator construction. Run 131-141 is now 11
-run-sections in full, still under the "~15 runs kept in full" floor. The
-file is at ~100KB, still over the ~40KB soft guideline (flagged again, as
-at Run 139/140) — deferring the archive-oldest-sections housekeeping pass
-to the next run that adds no new family, per the standing plan.
-
-Honesty over optimism: a 31st consecutive mechanically-distinct-family
-reject. The two 4h near-misses (k=9, k=14) are worth remembering as the
-programme's clearest illustration yet of why the train+test double bar
-exists — a naive researcher stopping at the train-side PF>1.1 check alone
-would have shipped this. Zero surviving candidates anywhere in the
-programme beyond the already-shipped DCA dip-buy feature.
+Stochastic Oscillator Zone Crossover (31st strategy family), decisive
+reject: 0/9, two 4h configs (k=9, k=14) nominally cleared train PF>1.1
+with ample samples (1.122/n=39, 1.166/n=30) but both collapsed on test
+(0.076/n=37, 0.134/n=30) — the sharpest two-config train-clears/
+test-craters pair recorded to date; k=21 set the sweep's best train PF
+(1.929) but at n=19, below the trade-count floor, logged `noise`, and its
+test PF (0.364) failed anyway. Full prose/table in the archive.
 
 ---
 
@@ -2501,3 +2450,126 @@ samples — and the standing 3rd-window protocol caught it anyway. That is
 exactly what the protocol is for, and exactly why it is never skipped even
 when a result looks unusually strong. Zero surviving candidates anywhere
 in the programme beyond the already-shipped DCA dip-buy feature.
+
+---
+
+## Run 156 — 2026-12-17, Volume-Weighted Moving Average Crossover (45th strategy family) + DCA self-correction, decisive reject / no reversal
+
+**Setup.** Scheduled firing, fresh container. Built backend venv fresh
+(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
+suite baseline confirmed passing (107 passed) before any change. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 155, 44 closed
+strategy families, 3 closed cross-symbol constructions) and
+`research/decisions.jsonl` (130 active entries) per the standing memory
+protocol; did not read `research/archive/*.gz`. DCA self-correction
+standing check: last run 2026-12-15 (Run 152), next actionable date
+2026-12-17 or later — exactly due today, so this run performs both the
+genuine re-check and a new strategy family per the rotation.
+
+**New construction (VWMA Crossover).** Every moving-average weighting
+scheme tried so far (SMA uniform, EMA exponential-decay, Wilder SMMA
+slower exponential-decay, WMA linear-decay, KAMA data-adaptive-decay)
+weights each bar by its *recency* alone. VWMA weights each bar by its
+*traded volume* instead, with no recency term at all:
+`vwma[i] = sum(close*volume over last p bars) / sum(volume over last p bars)`.
+Distinct from VWAP Band Reversion (Run 113), which also volume-weights
+price but as a session-reset mean-reversion deviation signal, not a
+two-line fast/slow trend-following cross (the same framing as
+trend_momentum's EMA cross / Vortex / KAMA / DMI). BUY when fast VWMA
+crosses up through slow VWMA, exit (SELL) when it crosses back down.
+Standalone research class in `research/experiments/vwma_cross.py`, not
+registered in `app/strategies/registry.py`. Swept (fast, slow) ∈
+{(10,30), (20,50), (5,15)} x TF ∈ {15m,1h,4h} = 9 configs, same sweep
+shape as every prior cross family. Train 2026-07-19→2026-10-18, test
+2026-10-18→2026-12-17 (today), standard 8-symbol universe, 7.5bps fees,
+4bps slippage. Both production risk settings and a lock-disabled
+diagnostic run per config, per established precedent.
+
+**Results (full sweep):**
+
+| TF  | fast/slow | PROD TRAIN pf | n   | PROD TEST pf | n  | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
+|-----|-----------|---------------|-----|--------------|----|---------------|------|--------------|------|
+| 15m | 10/30     | 0.524         | 20  | 0.019        | 4  | 0.670         | 1588 | 0.442        | 1027 |
+| 15m | 20/50     | 0.757         | 101 | 0.384        | 25 | 0.685         | 945  | 0.408        | 618  |
+| 15m | 5/15      | 0.0           | 0   | 0.0          | 0  | 0.552         | 3134 | 0.483        | 2007 |
+| 1h  | 10/30     | 0.866         | 103 | 0.0          | 11 | 0.872         | 385  | 0.453        | 259  |
+| 1h  | 20/50     | 0.854         | 132 | 0.482        | 53 | 0.876         | 241  | 0.429        | 163  |
+| 1h  | 5/15      | 0.0           | 0   | 0.0          | 0  | 0.716         | 750  | 0.480        | 504  |
+| 4h  | 10/30     | **1.111**     | 57  | 0.377        | 51 | 0.951         | 96   | 0.476        | 64   |
+| 4h  | 20/50     | 0.772         | 51  | 0.014        | 27 | 0.806         | 55   | 0.017        | 40   |
+| 4h  | 5/15      | 0.638         | 53  | 0.0          | 4  | 0.796         | 206  | 0.406        | 132  |
+
+0/9 cleared both OOS bars. The fast/slow=5/15 pair was starved to full
+TRAIN+TEST n=0 at both 15m and 1h by the adaptive-risk probation lock
+(precedent: Run 134/136/143-155); lock-disabled diagnostics confirm a
+decisive reject regardless (train PF never exceeds 0.716, test PF never
+exceeds 0.552 on ample samples n=750-3134). The one production config
+that nominally clears train PF>1.1 (4h, fast=10/slow=30, train PF
+1.111/n=57) collapses decisively on an equally-ample held-out test (PF
+0.377/n=51) — this sweep's clearest train-clears/test-craters pair, same
+shape as every other closed family. Every other config's train PF never
+approached 1.1 (best alternative 0.866@1h fast=10/slow=30, n=103). Win
+rates stayed in the 0-35% band throughout — the low end of the whole
+programme's range, alongside Aroon (Run 129) and Engulfing (Run 150).
+$100/$1000 P&L: every test-side config with real trades is flat-to-
+negative (best 15m fast=10/slow=30 at -$0.006/-$0.06; worst 4h
+fast=10/slow=30 at -$0.111/-$1.11).
+
+**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
+per-config entries with full rationale, including the lock-disabled
+diagnostic numbers. Closes the moving-average-weighting axis: every
+mechanically distinct weighting scheme tried (uniform/exponential/
+Wilder-exponential/linear/adaptive/volume) now fails identically at
+7.5bps fees — the extra degree of freedom of weighting by traded volume
+instead of recency does not surface edge any better than any prior
+crossover family did.
+
+**DCA self-correction standing check (32nd, due today).** Rolled all 3
+windows forward 2 days vs Run 152 (older 2026-04-21→2026-07-20, train
+2026-07-20→2026-10-18, test 2026-10-18→2026-12-17, anchor=today) via
+`research/experiments/dca_self_correction_run156.py`. ON(dip_enabled=True)
+vs OFF avg capital-normalized ROI delta: older +0.0779pp (dips=27,
+win-fraction 5/8), train -0.1312pp (dips=20, win-fraction 0/8 — now a
+21-check unbroken negative train-delta streak since Run 86), test
+**+0.5439pp** (dips=55, win-fraction 8/8 — ON beats OFF on test for a
+31st consecutive check since Run 32, and the largest positive test-delta
+magnitude recorded in this series so far, on a sharply negative
+test-window backdrop: -26.71% ON vs -27.25% OFF avg ROI, where risk-off
+dip-buying pays off most). Test dip-count (55) up from Run 152's 48,
+delta also up (from +0.4301pp) — consistent directional move again,
+reinforcing dip-count as a correlated-but-inexact proxy rather than a
+determinant. No reversal on either side; magnitude still economically
+trivial relative to the window's overall drawdown. Shipped default
+(dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5) kept
+unchanged — no revert needed. Next actionable check 2026-12-19 or later.
+
+**Self-correction (top-of-file mandate).** Re-checked git log: local
+branch matched `origin/main` at start of this run (HEAD detached at the
+latest pushed commit), no un-pushed or reverted work pending.
+
+**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed, exit 0** — no regressions; no production code was touched this
+run, only `research/` files, so no new tests were needed.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 VWMA sweep
+configs + 1 DCA self-correction entry (10 total), now at 140 active
+entries, still under `rotate_archive.py`'s 250-entry trigger (ran it this
+run — "140 entries, no rotation needed"). `RESEARCH_LOG.md` DISTILLED
+LEARNINGS block updated: new one-line family entry (45th) plus a
+generalization clause closing the moving-average-weighting axis; headline
+run/config counts bumped to 156/~869/45; "Where this programme stands"
+family count corrected to 45. File-size housekeeping: Run 141-155 had
+reached 15 full run-sections (the "~15 runs kept in full" floor) and this
+run would have pushed it to 16, so moved Run 141 (Stochastic Oscillator
+Zone Crossover) into `research/archive/log-2026-12-09_run141.md.gz`
+(byte-match verified before replacing it with a stub), keeping Run
+142-156 at the floor. No production code or default params changed; no
+revert needed.
+
+Honesty over optimism: a 45th consecutive mechanically-distinct-family
+reject, closing the moving-average-weighting axis cleanly (one near-miss
+train clear, decisively falsified by an equally-ample test), plus a 32nd
+non-reversing self-correction check — the largest positive test-delta
+this series has recorded, but still economically trivial and consistent
+with every prior check's shape. Zero surviving candidates anywhere in the
+programme beyond the already-shipped DCA dip-buy feature.
