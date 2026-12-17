@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**156 runs, ~869 configs, one standing positive finding (DCA dip-buy,
+**157 runs, ~878 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-156 are below in full (Run 141
+archived" stub sections below); Run 124-157 are below in full (Run 142
 archived this run to hold the "~15 runs kept in full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
@@ -26,7 +26,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 156 runs / ~869
+**Headline: no robust, generalizing edge has been found in 157 runs / ~878
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -351,8 +351,27 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   distinct moving-average weighting scheme tried so far (uniform/
   exponential/Wilder-exponential/linear/adaptive/volume) now fails
   identically at 7.5bps fees.
+- **Klinger Volume Oscillator (KVO) signal-line cross** (Run 157, first
+  volume construction whose cumulative accumulator carries its own
+  trend-conditioned RESET state machine — `cm[i]` sums bar range `dm`
+  while the hlc3 trend direction persists and resets to `dm[i-1]+dm[i]`
+  on a trend flip, distinct from every prior cumulative volume index's
+  unconditional [OBV/VPT/ADL] or simple-binary-gated [NVI] update with
+  no reset mechanic, and from VWMA's use of volume purely as an MA
+  weight): VF=volume*abs(2*dm/cm-1)*trend*100, KVO=EMA(VF,fast)-
+  EMA(VF,slow), signal=EMA(KVO,sig). 0/9, the cleanest reject shape yet —
+  no train-clears/test-craters ambiguity, no noise flag needed anywhere;
+  15m and 1h were starved to full production TRAIN/TEST n=0 by the
+  probation lock at every param triple (precedent: Run 134/136/143-154),
+  confirmed not a lock artifact by lock-disabled diagnostics on ample
+  samples (train PF never exceeded 1.0/n=367, test PF never exceeded
+  0.634, win rates 22-34% throughout); 4h fired adequately but best
+  production train PF was only 0.812-0.13 (n=19-46) → test 0.108-0.702.
+  Closes the trend-reset-accumulator cell: every mechanically distinct
+  way of folding volume into a signal tried so far now fails identically
+  at 7.5bps fees.
 
-**Generalization (45/45 families):** the over-arbitraged-at-7.5bps
+**Generalization (46/46 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -527,7 +546,16 @@ Run 156, the first non-recency-weighted moving-average construction) —
 the one nominal train-side clear (4h, n=57) collapsed on an equally-ample
 test (PF 0.377, n=51), the same shape as every recency-weighted cross
 before it; this closes the moving-average-weighting axis with zero
-surviving weighting schemes.
+surviving weighting schemes. Now also confirmed independent of whether a
+cumulative volume accumulator updates unconditionally every bar with no
+reset mechanic at all (OBV/VPT/ADL/Chaikin Osc) or carries its own
+trend-conditioned RESET state machine, summing while trend direction
+persists and resetting on a flip (Klinger Volume Oscillator, Run 157,
+the first stateful-reset volume construction) — 0/9, the cleanest reject
+of any volume family (no train-clears/test-craters pair, win rates
+22-34% throughout, train PF never exceeded 1.0 even under the
+lock-disabled diagnostic on ample samples), closing the volume category
+with zero surviving accumulator designs of any kind.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -779,7 +807,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-45 strategy families (full list with one-line results in the "Closed —
+46 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -1010,85 +1038,19 @@ test PF (0.364) failed anyway. Full prose/table in the archive.
 
 ---
 
-## Run 142 — 2026-12-10, Chande Momentum Oscillator (CMO) Zone Cross (32nd strategy family), decisive reject
+## Run 142 — archived (see `research/archive/log-2026-12-10_run142.md.gz`)
 
-**Memory check (per top-of-file mandate):** read DISTILLED LEARNINGS and
-the tail of `decisions.jsonl` before starting. Self-correction protocol
-(DCA ON-vs-OFF re-check) last ran Run 140 (2026-12-09) — only 1 day of new
-data since, below the "roughly every 2+ days" cadence, so skipped this run
-in favor of a new strategy family. Noticed Run 141's rationale text had
-named-checked "CMO" in a parenthetical list of already-closed flow-ratio
-families alongside RSI/MFI — grepped `decisions.jsonl`/`RESEARCH_LOG.md`/
-`research/experiments/*.py` and confirmed CMO was never actually built or
-backtested; that parenthetical was imprecise (RSI and MFI were closed,
-CMO was not). This run closes the gap for real.
+Chande Momentum Oscillator (CMO) Zone Cross (32nd strategy family, first
+RAW UNSMOOTHED up/down-sum ratio construction, bounded symmetrically
+-100..+100): 0/9, best adequate-sample train config (4h, period=9, train
+PF 1.787/n=48) collapsed to test PF 0.204/n=62 — a clean train-clears/
+test-craters pair; also corrected an imprecise Run 141 parenthetical that
+had mis-named CMO as already closed when it hadn't been tested yet. Moved
+to archive this run purely for file size (byte-match verified before
+replacing with this stub), to hold the "~15 runs kept in full" floor.
+Every conclusion already folded into the DISTILLED LEARNINGS block above.
 
-**Construction** (`research/experiments/cmo_oscillator.py`, standalone,
-not registered in production): Chande Momentum Oscillator — `CMO = 100 *
-(Su - Sd) / (Su + Sd)` where `Su`/`Sd` are the RAW, UNSMOOTHED rolling
-sums of up/down bar-to-bar price changes over the trailing `period` bars
-(a plain sliding-window sum, not Wilder's exponential-decay running
-average used by RSI/MFI). Bounded symmetrically -100..+100 around zero,
-unlike RSI/MFI's 0-100 centered at 50 — the first flow-ratio statistic in
-the programme with that symmetry. Entry mechanic deliberately reused the
-already-validated band-cross shape from MFI/CCI (BUY on CMO crossing up
-through the oversold band at -50; exit on CMO crossing down through the
-overbought band at +50, Chande's own suggested zones) so this run isolates
-exactly one new variable — the underlying statistic — against a
-methodology already known not to introduce its own artifacts. Long-only,
-exchange-side 2%/4% SL/TP unchanged. Causal/no-lookahead by construction
-(rolling sum only ever looks backward from bar `i`).
-
-**Sweep:** 3 TFs (15m/1h/4h) x 3 periods (9/14/20) = 9 configs, full
-train/test split (train 2026-07-13→2026-10-11, test 2026-10-11→2026-12-10,
-today=2026-12-10), same 8-symbol universe, fees 7.5bps, slippage 4bps.
-
-| TF | period | TRAIN pf | TRAIN n | TRAIN win% | TEST pf | TEST n | TEST win% |
-|----|--------|---------|---------|-----------|--------|-------|----------|
-| 15m | 9  | 0.474 | 42  | 45.24 | 0.517 | 19  | 26.32 |
-| 15m | 14 | 0.619 | 118 | 45.76 | 0.585 | 92  | 42.39 |
-| 15m | 20 | 0.964 | 207 | 54.59 | 0.532 | 111 | 37.84 |
-| 1h  | 9  | 0.362 | 54  | 42.59 | 0.449 | 43  | 44.19 |
-| 1h  | 14 | 0.896 | 128 | 50.00 | 0.349 | 100 | 29.00 |
-| 1h  | 20 | 0.791 | 105 | 40.95 | 0.093 | 60  | 6.67  |
-| 4h  | 9  | **1.787** | 48  | 58.33 | 0.204 | 62  | 17.74 |
-| 4h  | 14 | 1.077 | 34  | 38.24 | 0.610 | 53  | 28.30 |
-| 4h  | 20 | 0.252 | 14  | 28.57 | 0.773 | 39  | 28.21 |
-
-**Result: 0/9.** Only one config (4h, period=9) clears the train-side bar
-(PF 1.787 > 1.1, n=48 >= 30) — a genuinely adequate-sample train result,
-below MFI's all-time record (2.053/n=31, Run 133) and Linear Regression
-Channel's (1.889/n=79, Run 130) but still the best train PF this run — and
-it collapses to TEST pf=0.204/n=62 on the held-out window, the same
-train-clears/test-craters shape as 31/31 prior families. No config is a
-thin-sample near-miss worth flagging as `noise`: every other config either
-never cleared train PF>1.1 at all (7/9) or cleared it on too small a
-sample while also failing test cleanly (4h period=14, n=34, test
-pf=0.610). All 9 configs logged `reject` in `decisions.jsonl`.
-
-**Generalization:** extends the "smoothing method doesn't matter"
-conclusion one more notch — RSI/MFI's Wilder exponential-decay running
-average and CMO's raw unsmoothed rolling sum produce the identical
-train-clears/test-craters failure shape when ratioing the same two
-up/down-move inputs. Updated DISTILLED LEARNINGS (32nd family entry +
-generalization clause) accordingly.
-
-**Decision:** reject (all 9 configs). No code/config change — no bar
-cleared. `decisions.jsonl` appended (9 entries, still under the 250-entry
-rotation threshold, confirmed via `rotate_archive.py` — no rotation
-performed). `RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new
-one-line family entry (32nd) plus a generalization clause for the
-raw-sum-vs-exponential-smoothing axis. Run 131-142 is now 12 run-sections
-in full, still under the "~15 runs kept in full" floor, so the file-size
-housekeeping pass (currently ~108KB, over the ~40KB soft guideline) is
-deferred again per the standing plan noted in Run 139/140/141 — moving any
-of Run 131-142 to archive now would drop below the 15-run floor.
-
-Honesty over optimism: a 32nd consecutive mechanically-distinct-family
-reject, and a useful correction to a prior run's own rationale text (CMO
-was asserted as "already closed" before it had actually been tested — now
-it genuinely is). Zero surviving candidates anywhere in the programme
-beyond the already-shipped DCA dip-buy feature.
+---
 
 ## Run 143 — 2026-12-10, Relative Vigor Index (RVI) Signal-Line Cross (33rd strategy family), decisive reject
 
@@ -2573,3 +2535,109 @@ non-reversing self-correction check — the largest positive test-delta
 this series has recorded, but still economically trivial and consistent
 with every prior check's shape. Zero surviving candidates anywhere in the
 programme beyond the already-shipped DCA dip-buy feature.
+
+---
+
+## Run 157 — 2026-12-17, Klinger Volume Oscillator signal-line cross (46th strategy family), decisive reject
+
+**Setup.** Scheduled firing, fresh container. Built backend venv fresh
+(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
+suite baseline confirmed passing (107 passed) before any change. Read
+`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 156, 45 closed
+strategy families, 3 closed cross-symbol constructions) and
+`research/decisions.jsonl` (140 active entries) per the standing memory
+protocol; did not read `research/archive/*.gz`. Re-checked git log: local
+`main` matched `origin/main` at start of this run (both at Run 156's
+commit `42a6410`), no un-pushed or reverted work pending.
+
+**New construction.** Run 156 closed the moving-average-weighting axis
+(uniform/exponential/Wilder-exponential/linear/adaptive/volume all
+fail). This run opens a new axis inside the volume category: every prior
+cumulative volume index (OBV, NVI, VPT, the Accumulation/Distribution
+Line under Chaikin Oscillator) updates its running accumulator either
+unconditionally every bar or via a simple binary volume-direction gate
+(NVI), with no internal reset mechanic at all. The Klinger Volume
+Oscillator (KVO) is mechanically distinct: its secondary accumulator
+`cm[i]` (cumulative measurement of bar range `dm=high-low`) keeps summing
+while the bar-to-bar trend direction (sign of (H+L+C)/3 change) persists,
+and RESETS to `dm[i-1]+dm[i]` the instant the trend flips — a stateful,
+trend-conditioned reset closer in spirit to Parabolic SAR's (Run 120)
+acceleration memory than to any prior volume index. `dm/cm` scales raw
+volume multiplicatively (not a ratio-of-sums like CMF/MFI, not a
+divisive density term like EMV):
+`VF[i]=volume[i]*abs(2*dm[i]/cm[i]-1)*trend[i]*100`,
+`KVO=EMA(VF,fast)-EMA(VF,slow)`, `signal=EMA(KVO,signal_period)`. BUY on
+KVO crossing up through signal, exit (SELL) on crossing back down.
+Standalone research strategy class in
+`research/experiments/klinger_volume_oscillator.py`, not registered in
+`app/strategies/registry.py`. Swept (fast, slow, signal_period) ∈
+{(34,55,13) classic, (21,34,8) faster, (45,70,20) slower} x TF ∈
+{15m,1h,4h} = 9 configs, same sweep shape as every prior single-symbol
+family. Train 2026-07-19→2026-10-18, test 2026-10-18→2026-12-17 (today),
+standard 8-symbol universe, 7.5bps fees, 4bps slippage. Both production
+risk settings and a lock-disabled diagnostic run per config, per
+established precedent.
+
+**Results (full sweep):**
+
+| TF  | fast/slow/sig  | PROD TRAIN pf | n    | PROD TEST pf | n    | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
+|-----|----------------|---------------|------|--------------|------|---------------|------|---------------|------|
+| 15m | 34/55/13       | 0.0           | 0    | 0.0          | 0    | 0.472         | 4433 | 0.517         | 2834 |
+| 15m | 21/34/8        | 0.0           | 0    | 0.0          | 0    | 0.439         | 5799 | 0.454         | 3767 |
+| 15m | 45/70/20       | 0.0           | 0    | 0.0          | 0    | 0.503         | 3602 | 0.525         | 2315 |
+| 1h  | 34/55/13       | 0.0           | 0    | 0.0          | 0    | 0.746         | 1141 | 0.408         | 741  |
+| 1h  | 21/34/8        | 0.0           | 0    | 0.0          | 0    | 0.685         | 1516 | 0.503         | 969  |
+| 1h  | 45/70/20       | 0.0           | 0    | 0.0          | 0    | 0.716         | 968  | 0.453         | 569  |
+| 4h  | 34/55/13       | 0.13          | 19   | 0.108        | 11   | 0.851         | 268  | 0.54          | 203  |
+| 4h  | 21/34/8        | 0.0           | 0    | 0.0 (n=1)    | 1    | 1.0           | 367  | 0.459         | 242  |
+| 4h  | 45/70/20       | 0.812         | 46   | 0.702        | 31   | 0.82          | 233  | 0.634         | 163  |
+
+All 9 configs reject cleanly, no ambiguity. 15m and 1h are fully starved
+to production TRAIN/TEST n=0 by the adaptive-sizing probation lock at
+every param triple (precedent: Fisher Transform/Force Index/RVI/
+Consecutive Close-Streak/Volume Profile POC, Run 134/136/143/145/153).
+Lock-disabled diagnostics on ample samples (n=968-5799) confirm this is
+not a lock artifact: 15m/1h train PF never exceeds 0.851, test PF never
+exceeds 0.634, win rates stayed in the 22-29% band throughout. 4h fired
+adequately under production risk but no config approached the 1.1 train
+floor (best 0.812/n=46 → test 0.702/n=31; the other two 4h configs were
+materially worse). No train-clears/test-craters pair anywhere in the
+sweep — every train PF, production or diagnostic, stayed below 1.1, so
+unlike VWMA (Run 156) or most of the recent closes there is no near-miss
+to falsify on the test side; this is the cleanest, least ambiguous reject
+shape of the 46-family programme.
+
+**Decision: reject**, all 9 sweep configs — see `research/decisions.jsonl`
+for full per-config rationale. Closes "trend-conditioned reset-accumulator"
+as a new volume-construction axis, the 46th mechanically distinct strategy
+family overall.
+
+**Self-correction (top-of-file mandate).** Git log confirmed clean as
+above. DCA self-correction standing check: last run 2026-12-17 (Run 156),
+next actionable date 2026-12-19 or later per the ~2-day cadence — not
+due this run, skipped on schedule.
+
+**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed, exit 0** — no regressions; no production code was touched this
+run, only `research/` files, so no new tests were needed.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 KVO sweep
+configs, now at 149 active entries, still under `rotate_archive.py`'s
+250-entry trigger (ran it this run — "149 entries, no rotation needed").
+`RESEARCH_LOG.md` DISTILLED LEARNINGS block updated: new one-line family
+entry (46th) plus a generalization clause closing the stateful-reset-
+accumulator axis; headline run/config counts bumped to 157/~878/46;
+"Where this programme stands" family count corrected to 46. File-size
+housekeeping: Run 142-156 had reached 15 full run-sections (the "~15 runs
+kept in full" floor) and this run would have pushed it to 16, so moved
+Run 142 (Chande Momentum Oscillator Zone Cross) into
+`research/archive/log-2026-12-10_run142.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 143-157 at the floor. No
+production code or default params changed; no revert needed.
+
+Honesty over optimism: a 46th consecutive mechanically-distinct-family
+reject, and the cleanest-shaped one in a while — no near-miss train
+clear anywhere in the sweep to even falsify on test, just a flat ceiling
+under both production risk and the lock-disabled diagnostic. Zero
+surviving candidates anywhere in the programme beyond the already-shipped
+DCA dip-buy feature.
