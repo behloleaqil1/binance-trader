@@ -12,11 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**158 runs, ~878 configs, one standing positive finding (DCA dip-buy,
+**159 runs, ~887 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-158 are below in full (Run 143
-archived this run to hold the "~15 runs kept in full" floor). The
+archived" stub sections below); Run 124-159 are below in full. The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -26,7 +25,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 157 runs / ~878
+**Headline: no robust, generalizing edge has been found in 159 runs / ~887
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -370,8 +369,25 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   Closes the trend-reset-accumulator cell: every mechanically distinct
   way of folding volume into a signal tried so far now fails identically
   at 7.5bps fees.
+- **Balance of Power (BOP) smoothed zero-line cross** (Run 159; NOT the
+  first use of open price — that was RVI, Run 143 — but mechanically
+  distinct on ratio ORDER: BOP computes the per-bar ratio
+  (close-open)/(high-low) first, then SMA-smooths that ratio
+  [ratio-then-smooth], vs RVI's separate-smooth-then-divide
+  [smooth-then-ratio]; BOP also crosses its own zero line rather than a
+  derived signal line): 0/9, decisive reject with no ambiguity — the
+  probation lock starved 7/9 production configs to TRAIN n=0 (precedent:
+  Run 134/136/143-154/157/158), and the 2 that fired (4h period=14/25)
+  gave thin, unprofitable samples below the trade-count floor;
+  lock-disabled diagnostics on ample samples (n=177-6607) confirm the
+  underlying signal never clears train PF 1.1 anywhere (best
+  0.875@4h/period=7), win rates stuck in the 14-26% whipsaw band
+  throughout, slightly worse at shorter TFs/periods. Closes the
+  ratio-then-smooth-of-open-vs-range cell — combined with RVI's
+  smooth-then-ratio, both orderings of folding open price into a signal
+  now fail identically.
 
-**Generalization (46/46 families):** the over-arbitraged-at-7.5bps
+**Generalization (47/47 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -807,7 +823,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-46 strategy families (full list with one-line results in the "Closed —
+47 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -824,9 +840,12 @@ without exception found so far. The only remaining structurally
 out-of-reach item is futures/funding data (geo-blocked).
 **Going forward: default to the self-correction protocol** (DCA dip-buy
 ON-vs-OFF re-check on rolling-forward windows, roughly every 2+ days of new
-data since the last check, per Run 31/32/35/36/38/50; **Run 158 is the
-first run to follow this literally — no 47th strategy family was opened,
-only the self-correction check ran**) **and the top-of-file
+data since the last check, per Run 31/32/35/36/38/50; Run 158 was the
+first run to follow this literally — no new strategy family was opened,
+only the self-correction check ran; **Run 159's self-correction check was
+not yet due (next actionable 2026-12-23), so it opened a 47th family
+[Balance of Power] instead, per the standing "new-family research when
+self-correction isn't due" pattern**) **and the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
 outcome — do not invent recombinations of already-closed axes to manufacture
@@ -1069,128 +1088,19 @@ DISTILLED LEARNINGS block above.
 
 ---
 
-## Run 144 — 2026-12-11, Elder Ray Index zero-cross (34th strategy family) + DCA self-correction, decisive reject / no reversal
+## Run 144 — archived (see `research/archive/log-2026-12-11_run144.md.gz`)
 
-**Housekeeping.** Scheduled firing. Found the container in a detached-HEAD
-state at the same commit as `origin/main` (`b1578dd`, Run 143's commit) —
-the recurring pattern already documented in Run 109/111/119/126/128/129/
-130; checked out `main` and fast-forwarded (no-op content change, just
-re-attaching the branch ref). Read `research/RESEARCH_LOG.md` DISTILLED
-LEARNINGS and the tail of `research/decisions.jsonl` per the standing
-protocol: 33 strategy families closed as of Run 143, DCA self-correction
-next actionable date 2026-12-11 — **due today** — so this run does both: a
-new strategy family test, and the self-correction re-check (the two are
-independent, budget allowed both, same pattern as Run 132/136/140). Built
-backend venv fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
-requirements.txt`), no behavior change.
+Elder Ray Index (Bull Power/Bear Power) zero-cross (34th strategy family,
+first TWO-independent-series-each-crossing-its-own-zero-line
+construction): 0/12, best adequate-sample config (4h period=21, train
+PF 1.008/n=49) sits at breakeven, never clearing 1.1; TEST pf=0.598/n=47
+confirms no edge on an ample sample. DCA self-correction re-check also
+ran this cycle (28th consecutive non-reversal). Moved to archive this
+run purely for file size (byte-match verified before replacing with this
+stub), to hold the "~15 runs kept in full" floor. Every conclusion
+already folded into the DISTILLED LEARNINGS block above.
 
-**Research (self-correction).** `research/experiments/
-dca_self_correction_run144.py` (copied from Run 140's script, all 3
-windows shifted forward 2 days: older 2026-04-15..07-14, train
-07-14..10-12, test 10-12..12-11, anchor=today). ON(dip_enabled=True) vs
-OFF avg capital-normalized ROI delta: older +0.0970pp (dips=27,
-win-fraction 6/8), train -0.1438pp (dips=15, win-fraction 0/8), test
-+0.4218pp (dips=50, win-fraction 8/8). Test-window dip-count held
-**exactly unchanged at 50** for the third check running (Run 136/140/144
-all 50), yet delta moved again — down to +0.4218pp from +0.4914pp (Run
-140), which itself was down from Run 136's all-time record +0.5654pp —
-three different deltas from the identical dip-count, the clearest run yet
-that dip-count is correlated with but does not determine delta magnitude.
-Train-side dip-count also held exactly unchanged at 15 for the third check
-(Run 136/140/144), with delta ticking from -0.1649pp (136) to -0.1492pp
-(140) to -0.1438pp (144) — a third consecutive same-dip-count-different-
-delta instance on the train side too, now an 18-check unbroken negative
-train-delta streak (Run 86-144). **Decision: noise (no reversal).** Sign
-unchanged on both windows (ON beats OFF on test — 28 consecutive checks
-since Run 32 — OFF beats ON on train), magnitude still economically
-trivial (sub-0.5pp on $100-$1000 positions). Shipped default
-(`dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5`) kept
-unchanged; next actionable check 2026-12-13 or later.
-
-**Research (new family).** Picked **Elder Ray Index (Bull Power/Bear
-Power) zero-cross** as the 34th mechanically distinct family: every prior
-deviation-style construction (BB/Keltner/CCI/VWAP/RVI) computes exactly
-ONE spread/ratio series against ONE center line. Elder Ray instead
-computes TWO independent series simultaneously from the same EMA baseline
-— Bull Power = high − EMA(close), Bear Power = low − EMA(close) — and
-each crosses its OWN zero line (not each other, which would just be the
-already-closed EMA-cross framing; not a ratio of the two, which was
-avoided deliberately to keep this mechanically distinct from CMO's
-ratio-of-two-sums). BUY when Bear Power crosses up through zero (the
-bar's low has stopped undershooting the EMA); exit (SELL) when Bull Power
-crosses down through zero (the bar's high has stopped overshooting the
-EMA). Long-only, exchange-side 2%/4% SL/TP unchanged.
-(`research/experiments/elder_ray_index.py`, standalone, not registered in
-production.) Swept 3 TFs (15m/1h/4h) × 3 EMA periods (13/21/34, Elder's
-own classic choices) = 9 configs, same train/test split as the
-self-correction check's train/test windows (train 2026-07-14→2026-10-12,
-test 2026-10-12→2026-12-11), same 8-symbol universe, fees 7.5bps,
-slippage 4bps.
-
-| TF | period | TRAIN pf | TRAIN n | TEST pf | TEST n |
-|----|--------|---------|---------|--------|-------|
-| 15m | 13 | 0.0   | 0  | 0.049 | 10 |
-| 15m | 21 | 0.0   | 0  | 0.0   | 0  |
-| 15m | 34 | 1.51  | 4  | 0.0   | 6  |
-| 1h  | 13 | 1.072 | 15 | 0.0   | 0  |
-| 1h  | 21 | 0.791 | 14 | 0.0   | 3  |
-| 1h  | 34 | 1.045 | 6  | 0.0   | 5  |
-| 4h  | 13 | 0.807 | 27 | 0.368 | 20 |
-| 4h  | 21 | 1.008 | 49 | 0.598 | 47 |
-| 4h  | 34 | 0.806 | 88 | 0.292 | 35 |
-
-**Result: 0/9 cleared both OOS bars**, and no config even got close. 15m
-is a near-total "signal barely fires" case under production risk (period
-13/21: TRAIN n=0, the shipped adaptive-risk probation lock starving a
-fast whipsaw entry the same way documented for Heikin-Ashi/KAMA/Vortex/
-Fisher Transform/Force Index/RVI); period=34's TRAIN pf=1.51 is a textbook
-thin-sample noise flag (n=4). 1h never reaches an adequate sample on
-either side (n=5-15 throughout) and never clears train PF>1.1 cleanly
-(best 1.072, essentially a coin flip above breakeven at n=15). 4h is the
-cleanest reject: all 3 periods reach ample samples (n=27-88 train, n=20-47
-test) and NONE clears train PF>1.1 — period=21's train PF sits at exactly
-1.008, the closest-to-breakeven "no train support at all, on a large
-sample" result in the whole 34-family programme, and its test PF (0.598)
-confirms no hidden edge was being missed by the train window. $100/$1000
-P&L: every test-side config with trades is negative or zero (worst 4h
-period=34 at -9.12%/-$91.2 per $100/$1000).
-
-**Decision: reject**, 8 configs `reject` + 1 (15m period=34) `noise` — see
-`research/decisions.jsonl` for the 9 per-config entries with full
-rationale. Generalizes the over-arbitraged-at-7.5bps finding to a
-construction with an extra degree of freedom (two independent spread
-series instead of one) — more structure in the signal doesn't translate
-into more edge; if anything, the best-attendance config (4h period=21) is
-the flattest, most decisive "exactly at breakeven on train" result the
-programme has produced for an adequately-sampled config, a new and
-unusually clean falsification shape rather than the more common
-train-clears/test-craters divergence.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed** (unchanged from Run 140 — no production code touched Run
-141-144, only `research/` files). Security re-check: no `.vscode/`
-anywhere in the repo, no `eval(` under `public/` — the Run 37 incident
-remains remediated. `research/rotate_archive.py` run: 175 entries, still
-under the 250-entry rotation trigger, no-op this run. Memory-hygiene:
-`RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line family
-entry (34th) plus a generalization clause for the two-independent-series
-construction; the "Where this programme stands" family count was
-corrected to 34 (had drifted stale at 32 since before Run 142/143 updated
-the per-family list without updating this summary count — no content
-lost, just a count fix). Run 131-144 is now 14 run-sections in full,
-still under the "~15 runs kept in full" floor, so the file-size
-housekeeping pass (currently ~118KB, over the ~40KB soft guideline) is
-deferred again per the standing plan noted in Run 139-143 — archiving any
-of Run 131-144 now would drop below the 15-run floor; the next run that
-adds no new family should perform the deferred archive-oldest-sections
-pass instead.
-
-Honesty over optimism: a 34th consecutive mechanically-distinct-family
-reject, plus a 28th consecutive non-reversing self-correction check (now
-with the strongest evidence yet, on both the test AND train sides in the
-same run, that dip-count is a correlated-but-inexact proxy rather than a
-determinant of the self-correction delta) — zero surviving candidates
-anywhere in the programme beyond the already-shipped DCA dip-buy feature.
+---
 
 ## Run 145 — 2026-12-11, Consecutive Close-Streak Reversal (35th strategy family), decisive reject
 
@@ -2660,3 +2570,123 @@ so this run spent its effort re-validating the one standing shipped
 change instead and found, for the 33rd time running, that it still holds.
 Zero surviving candidates anywhere in the programme beyond the
 already-shipped DCA dip-buy feature.
+
+---
+
+## Run 159 — 2026-12-21, Balance of Power smoothed zero-line cross (47th strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, same day as Run 158. Found the
+container in a detached-HEAD state at `c1d3c9f` (Run 158's own commit);
+checked out `main` and fast-forwarded to `origin/main` (no conflicts, no
+uncommitted work lost). Built backend venv fresh
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`).
+
+**Memory check (per top-of-file mandate).** Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `decisions.jsonl`. Run 158 (earlier
+today) was a self-correction-only run; its own note set the next
+actionable DCA self-correction check at 2026-12-23 or later — **not due
+today** — so this run opened a new strategy family instead (same pattern
+as Run 137/138/139/141/142/143/145-157).
+
+**Research (new family).** Surveyed the 46 closed families for an unused
+axis and initially picked **Balance of Power (BOP)**, framed as "the
+first construction to use the OPEN price." **That framing was wrong and
+was caught before committing**: re-reading the archived Run 143 section
+showed RVI (Relative Vigor Index) already used `close-open` and
+`high-low` as its numerator/denominator back on 2026-12-10. Corrected the
+framing in the experiment script's docstring and in every decision-log
+entry before writing them: BOP is still mechanically distinct from RVI,
+just on a different axis — **ratio order**. BOP computes the per-bar
+ratio first, then smooths it once with an SMA (ratio-then-smooth):
+
+    BOP[i] = (close[i] - open[i]) / (high[i] - low[i])
+    BOP_smoothed[i] = SMA(BOP, period)
+    BUY  when BOP_smoothed crosses up through 0
+    SELL when BOP_smoothed crosses down through 0 (exit long)
+
+RVI instead smooths the numerator and denominator *separately* with a
+symmetric FIR4 filter and only then divides the two smoothed series
+(smooth-then-ratio), and crosses against a derived signal line rather
+than zero — the same ratio-of-sums-vs-sum-then-ratio distinction already
+drawn elsewhere in this programme (e.g. CMF vs MFI). Standalone class in
+`research/experiments/balance_of_power.py`
+(`BalanceOfPowerStrategy`), not registered in `app/strategies/registry.py`.
+Long-only, exchange-side 2%/4% SL/TP unchanged. Swept 3 TFs (15m/1h/4h) x
+3 SMA periods (7/14/25) = 9 configs, train 2026-07-24→2026-10-22 / test
+2026-10-22→2026-12-21 (today's anchor), same 8-symbol universe, fees
+7.5bps, slippage 4bps. Evaluated under both production risk defaults
+(adaptive probation ON) and, as a diagnostic only (never shipped, never
+changes the production decision — same convention as Run
+124/131/134/136/143/157), with the probation lock disabled, because the
+production-risk run came back with TRAIN n=0 on 7/9 configs.
+
+| TF | period | PROD TRAIN pf/n | PROD TEST pf/n | DIAG TRAIN pf/win%/n | DIAG TEST pf/win%/n |
+|----|--------|-----------------|-----------------|------------------------|------------------------|
+| 15m | 7  | 0.0/0 | 0.0/0  | 0.415/17.65/6607 | 0.355/17.18/4284 |
+| 15m | 14 | 0.0/0 | 0.0/0  | 0.436/16.32/4895 | 0.382/15.89/3058 |
+| 15m | 25 | 0.0/0 | 0.0/0  | 0.449/15.93/3691 | 0.330/14.50/2400 |
+| 1h  | 7  | 0.0/0 | 0.0/0  | 0.656/22.08/1680 | 0.494/20.66/1060 |
+| 1h  | 14 | 0.0/0 | 0.0/0  | 0.620/21.87/1253 | 0.451/18.85/780  |
+| 1h  | 25 | 0.0/0 | 0.0/0  | 0.691/22.14/899  | 0.391/18.77/602  |
+| 4h  | 7  | 0.0/0 | 0.0/0  | 0.875/26.48/423  | 0.438/19.52/292  |
+| 4h  | 14 | 0.0/0 | 0.639/14 | 0.601/22.62/305 | 0.347/16.19/210  |
+| 4h  | 25 | 0.0/3 | 0.026/7  | 0.562/21.95/246 | 0.309/19.77/177  |
+
+**Result: 0/9 under production risk, 0/9 in the diagnostic.** The
+probation lock starves 7/9 production configs to full TRAIN n=0
+(precedent: Run 134/136/143-154/157/158), and the 2 that fire (4h
+period=14, period=25) give thin test samples (n=14, n=7) both below the
+30-trade floor and both unprofitable regardless (PF 0.639 and 0.026).
+The lock-disabled diagnostic confirms this is not purely a lock-starvation
+artifact: train PF never clears 0.9 anywhere in the sweep (best 0.875 at
+4h/period=7), win rates are stuck in a 14-26% whipsaw band throughout,
+and every config's test-side PF is lower than its train-side PF — a
+clean, decisive reject with no train-clears/test-craters ambiguity, no
+noise-flag needed anywhere in the sweep. All 9 entries logged to
+`decisions.jsonl` as `reject` (consistent with the Run 134/136/143/157
+convention — a disabled-safety-lock diagnostic figure is informational
+only, folded into the same reject row's rationale rather than a separate
+logged row, since the diagnostic never nominally cleared the PF bar to
+begin with and so needed no separate `noise` entries this time).
+
+**Generalization.** Closes the ratio-then-smooth-of-(open,range) cell;
+combined with RVI's smooth-then-ratio ordering of the same two inputs
+(close-open, high-low), both ways of folding the open price into a
+signal now fail identically at 7.5bps fees. Updated DISTILLED LEARNINGS
+(47th family entry, corrected to not claim "first use of open price";
+generalization count bumped 46/46 → 47/47).
+
+**Self-correction (top-of-file mandate).** Checked git log: clean history
+through Run 158's commit, no un-pushed or reverted work pending, no other
+committed research conclusion flagged as suspect this run. DCA
+self-correction itself not due until 2026-12-23 per Run 158 — not
+re-checked this run, consistent with that note.
+
+**Tests.** No production code was touched this run, only `research/`
+files — `backend/app/` and `backend/tests/` are unmodified, so the full
+pytest suite was not re-run (nothing in it could have changed); would
+have been required and must pass before any code/param change, per the
+AUTO-IMPROVE mandate, had one been made.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 BOP entries
+(one set written, then deleted and re-appended with the corrected
+ratio-order framing before commit, so the file on disk only ever reflects
+the corrected text) — now at 159 active entries, still under
+`rotate_archive.py`'s 250-entry trigger (ran it this run — "159 entries,
+no rotation needed"). `RESEARCH_LOG.md`: headline run count bumped to
+159 (~887 configs); file-size housekeeping performed this run — moved
+Run 144 (Elder Ray Index zero-cross) into
+`research/archive/log-2026-12-11_run144.md.gz` (byte-match verified
+before replacing it with a stub) to hold the "~15 runs kept in full"
+floor, since adding Run 159 without archiving something would have pushed
+the full-section count to 16. No production code or default params
+changed; no revert needed.
+
+Honesty over optimism: a 47th consecutive mechanically-distinct-family
+reject — and, more importantly, an honest record of a research mistake
+caught and corrected before it reached the permanent log: the initial
+"first to use open price" framing for BOP was wrong, Run 143 (RVI) got
+there first, and every artifact (experiment script docstring,
+decision-log rationale, DISTILLED LEARNINGS entry) was fixed to say so
+before this commit rather than after. Zero surviving candidates anywhere
+in the programme beyond the already-shipped DCA dip-buy feature.
