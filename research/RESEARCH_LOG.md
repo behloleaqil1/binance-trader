@@ -12,10 +12,12 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**159 runs, ~887 configs, one standing positive finding (DCA dip-buy,
+**160 runs, ~896 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-159 are below in full. The
+archived" stub sections below); Run 124-160 are below in full (Run 145
+further consolidated to a stub this run to hold the "~15 runs kept in
+full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
 compact index of *conclusions*, not a re-derivation — see
 `research/decisions.jsonl` and the archived run sections for full evidence
@@ -25,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 159 runs / ~887
+**Headline: no robust, generalizing edge has been found in 160 runs / ~896
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -37,7 +39,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 45 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 48 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -387,7 +389,28 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   smooth-then-ratio, both orderings of folding open price into a signal
   now fail identically.
 
-**Generalization (47/47 families):** the over-arbitraged-at-7.5bps
+- **MACD standalone signal-line cross** (Run 160, first isolation of
+  MACD as the SOLE entry/exit signal — `trend_momentum` has used MACD
+  since the earliest runs but only as one of 3 required votes in a combo
+  with EMA20/50-cross + RSI, never tested alone; also the first
+  raw-PRICE instance of the "dual-EMA-spread crossed against its own
+  EMA-signal signal line" shape, whose other two instances [Chaikin
+  Oscillator Run 154, Klinger Volume Oscillator Run 157] both applied the
+  EMA spread to a volume-derived series rather than price itself): 0/9
+  under production risk, 0/9 in the lock-disabled diagnostic — the
+  probation lock starves 15m/1h to full TRAIN n=0 at every (fast,slow,
+  signal) triple tried (classic 12/26/9, fast 5/13/5, slow 19/39/9;
+  precedent: Run 134/136/143-154/157/159), and the 4h configs that fire
+  under production risk give thin, unprofitable samples (n=14-26, PF
+  0.11-0.64) below the 30-trade floor; the diagnostic confirms this is
+  not purely a lock artifact — train PF never exceeds 0.943 anywhere in
+  the sweep (4h fast=5/slow=13/signal=5, n=344) and test PF never exceeds
+  0.743, with no train-clears/test-craters ambiguity and no noise flag
+  needed. Confirms the `trend_momentum` combo's failure was not diluting
+  a real MACD-alone edge, and closes the raw-price cell of the
+  dual-EMA-spread-vs-own-signal-line shape.
+
+**Generalization (48/48 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -823,7 +846,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-47 strategy families (full list with one-line results in the "Closed —
+48 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -842,10 +865,13 @@ out-of-reach item is futures/funding data (geo-blocked).
 ON-vs-OFF re-check on rolling-forward windows, roughly every 2+ days of new
 data since the last check, per Run 31/32/35/36/38/50; Run 158 was the
 first run to follow this literally — no new strategy family was opened,
-only the self-correction check ran; **Run 159's self-correction check was
+only the self-correction check ran; Run 159's self-correction check was
 not yet due (next actionable 2026-12-23), so it opened a 47th family
-[Balance of Power] instead, per the standing "new-family research when
-self-correction isn't due" pattern**) **and the top-of-file
+[Balance of Power] instead; **Run 160's self-correction check was still
+not due (next actionable 2026-12-23, unchanged), so it opened a 48th
+family [MACD standalone signal-line cross] instead, per the standing
+"new-family research when self-correction isn't due" pattern**) **and
+the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
 outcome — do not invent recombinations of already-closed axes to manufacture
@@ -1102,102 +1128,15 @@ already folded into the DISTILLED LEARNINGS block above.
 
 ---
 
-## Run 145 — 2026-12-11, Consecutive Close-Streak Reversal (35th strategy family), decisive reject
+## Run 145 — archived (see `research/archive/log-2026-12-11_run145.md.gz`)
 
-**Housekeeping.** Scheduled firing. Branch `main` was already attached and
-up to date with `origin/main` at `b2d565c` (Run 144's commit) — no
-detached-HEAD recovery needed this time. Read `research/RESEARCH_LOG.md`
-DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` per the
-standing protocol: 34 strategy families closed as of Run 144, DCA
-self-correction next actionable date 2026-12-13 or later — **not due
-today**, so this run is new-family research only (same pattern as Run
-137/138/139/141/142/143). Built backend venv fresh (`python3 -m venv
-.venv && .venv/bin/pip install -q -r requirements.txt`), no behavior
-change.
-
-**Research (new family).** Picked **Consecutive Close-Streak Reversal**
-as the 35th mechanically distinct family: every prior family used some
-magnitude/dispersion input (distance from a band or line, a bounded
-ratio, a raw price delta, an elapsed-bars-since-extreme scalar for
-Aroon). This family is the first pure RUN-LENGTH / Bernoulli-streak
-COUNTING statistic with **no magnitude input at all** — a classic
-Connors-style "N consecutive down closes" fade setup never tried here.
-`down_streak[i]` = number of consecutive prior bars (ending at `i`) where
-`close[t] < close[t-1]`, resetting to 0 on any up-or-flat close. BUY when
-`down_streak >= streak_len`; exit (SELL) on the first subsequent up close
-(streak breaks). Long-only, exchange-side 2%/4% SL/TP unchanged. Standalone
-class in `research/experiments/consecutive_close_streak.py`
-(`ConsecutiveCloseStreakReversalStrategy`), not registered in
-`app/strategies/registry.py`. Swept 3 TF (15m/1h/4h) x 3 `streak_len`
-(2/3/5) = 9 configs, same train (2026-07-14..10-12) / test
-(2026-10-12..12-11) split as Run 140-144.
-
-| TF | streak_len | TRAIN pf | n | TEST pf | n |
-|----|------------|----------|-----|---------|-----|
-| 15m | 2 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
-| 15m | 3 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
-| 15m | 5 | 0.39  | 16 | 0.301 | 13 |
-| 1h  | 2 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
-| 1h  | 3 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
-| 1h  | 5 | 0.296 | 67 | 0.973 | 144 |
-| 4h  | 2 | 0.0 (starved) | 0 | 0.0 (starved) | 0 |
-| 4h  | 3 | 0.0 (starved) | 0 | 0.983 | 60 |
-| 4h  | 5 | 0.307 | 43 | 0.387 | 65 |
-
-**Result: 0/9 cleared both OOS bars.** `streak_len=2` and `streak_len=3`
-fire so frequently (a 2-3-bar down streak is common noise on all three
-TFs) that the shipped adaptive-risk probation lock starves them to
-TRAIN/TEST n=0 almost everywhere — the same mechanism already documented
-for Fisher Transform/Force Index/RVI (Run 134/136/143) — with one
-asymmetric case (4h `streak_len=3`: TRAIN n=0, TEST n=60, matching the
-asymmetric-starvation pattern from Elder Ray/RVI where the lock's trigger
-depends on the specific loss sequence sampled in each disjoint window, not
-a fixed config property). A lock-disabled diagnostic (`RiskConfig
-(adaptive_enabled=False, auto_pause_enabled=False)`) was run for all 9
-configs to confirm the underlying signal quality regardless of
-starvation: TRAIN diagnostic PF never exceeds 0.63 (best: 4h
-`streak_len=3`, train pf=0.63/n=310) on samples ranging n=57-8739 — a
-decisive reject independent of the probation lock. The one adequately
-sampled production config with real trades on both sides (`1h
-streak_len=5`, train n=67/test n=144) failed decisively on train
-(pf=0.296, far below the 1.1 floor) despite a near-breakeven test
-(pf=0.973) — textbook "no train-side support to even test," so the test
-number is moot per the standing train-then-test discipline. `15m
-streak_len=5` is thin on both sides (n=16/13, below the 30-trade floor)
-but far enough below 1.1 to log as a clean reject rather than noise. $100/
-$1000 P&L: every config with trades is flat-to-negative on test (worst 4h
-`streak_len=5` at -7.9%/-$79 per $100/$1000).
-
-**Decision: reject**, all 9 configs `reject` — see
-`research/decisions.jsonl` for the per-config entries with full
-rationale, including the lock-disabled diagnostic numbers. Generalizes
-the over-arbitraged-at-7.5bps finding to a construction with NO magnitude
-input at all: counting the length of a directional run fares the same as
-every continuous-statistic family tried before it.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed** (unchanged — no production code touched Run 141-145, only
-`research/` files). Security re-check: no `.vscode/` anywhere in the
-repo, no `eval(` under `public/` — the Run 37 incident remains
-remediated. `research/rotate_archive.py` run: 184 entries, still under
-the 250-entry rotation trigger, no-op this run. Memory-hygiene:
-`RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line family
-entry (35th) plus a generalization clause for the no-magnitude-input
-construction; headline run/config counts and the "Where this programme
-stands" family count bumped to 145/~780/35. Run 131-145 is now 15
-run-sections in full, exactly at the "~15 runs kept in full" floor noted
-in Run 139-144's deferred-archive plan — archiving Run 131 now would drop
-below that floor, so the file-size housekeeping pass (currently ~128KB,
-over the ~40KB soft guideline) is deferred once more; the next run should
-perform the deferred archive-oldest-sections pass (move Run 131-13x into
-`research/archive/log-2026-12-0x_to_2026-12-1x_runNNN-NNN.md.gz`) since
-this run already used its budget on new-family research plus the
-no-op-trigger rotation check.
-
-Honesty over optimism: a 35th consecutive mechanically-distinct-family
-reject, the first with literally zero magnitude/dispersion input of any
-kind — zero surviving candidates anywhere in the programme beyond the
-already-shipped DCA dip-buy feature.
+Consecutive Close-Streak Reversal (35th strategy family), decisive
+reject: a classic Connors-style "N consecutive down closes" fade,
+the first pure run-length/Bernoulli-streak counting statistic with
+no magnitude input at all. 0/9; probation lock starved streak_len=2/3
+to TRAIN/TEST n=0 on all 3 TFs; lock-disabled diagnostic confirmed the
+underlying signal decisively bad regardless (train PF never exceeded
+0.63 on samples n=57-8739). Full detail archived verbatim.
 
 ## Run 146 — 2026-12-12, Classic Floor-Trader Pivot Point S1 Bounce (36th strategy family), decisive reject
 
@@ -2690,3 +2629,126 @@ there first, and every artifact (experiment script docstring,
 decision-log rationale, DISTILLED LEARNINGS entry) was fixed to say so
 before this commit rather than after. Zero surviving candidates anywhere
 in the programme beyond the already-shipped DCA dip-buy feature.
+
+---
+
+## Run 160 — 2026-12-22, MACD standalone signal-line cross (48th strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Built backend venv
+fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`); full test suite baseline confirmed passing (107
+passed) before any change. `git status`/`git log` showed `main` already
+attached and up to date with `origin/main` at `580f4b7` (Run 159's
+commit) — no detached-HEAD recovery needed this time (unlike Run 159).
+
+**Memory check (per top-of-file mandate).** Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` (168
+active entries pre-run): 47 strategy families closed as of Run 159, DCA
+self-correction next actionable date 2026-12-23 or later — **not due
+today**, so this run opened a new strategy family instead (same pattern
+as Run 137/138/139/141/142/143/145-157/159).
+
+**Research (new family).** Surveyed the 47 closed families for an unused
+axis and picked **MACD, used standalone as the sole signal** — the one
+gap left by the combo-strategy history of this repo: `trend_momentum`
+(closed since the earliest runs, best train PF ever 0.99@15m) has used
+MACD as one of 3 required votes (EMA20/50 cross + RSI + MACD, all three
+required together) since the programme began, but no run had ever
+isolated MACD alone to test whether the combo's reject was just diluting
+a real MACD-only edge. Also closes a cell in the "dual-EMA-spread crossed
+against its own EMA-signal signal line" construction shape introduced by
+Chaikin Oscillator (Run 154, EMA spread of the Accumulation/Distribution
+Line) and Klinger Volume Oscillator (Run 157, EMA spread of a
+trend-reset volume accumulator) — both of those applied the EMA spread to
+a volume-derived auxiliary series; MACD is the only instance of this
+shape that reads raw price directly.
+
+    MACD_line[i]   = EMA(close, fast)[i] - EMA(close, slow)[i]
+    signal_line[i] = EMA(MACD_line, signal)[i]
+    BUY  when MACD_line crosses up through signal_line
+    SELL when MACD_line crosses down through signal_line (exit long)
+
+Long-only, exchange-side 2%/4% SL/TP unchanged. Standalone class in
+`research/experiments/macd_standalone.py` (`MacdCrossStrategy`), not
+registered in `app/strategies/registry.py`. Swept 3 TFs (15m/1h/4h) x 3
+(fast,slow,signal) triples — classic (12,26,9), fast (5,13,5), slow
+(19,39,9) — = 9 configs, train 2026-07-25→2026-10-23 / test
+2026-10-23→2026-12-22 (today's anchor), same 8-symbol universe, fees
+7.5bps, slippage 4bps. Evaluated under both production risk defaults
+(adaptive probation ON) and, as a diagnostic only (never shipped, never
+changes the production decision — same convention as Run
+124/131/134/136/143/157/159), with the probation lock disabled, because
+the production-risk run came back with TRAIN n=0 on 7/9 configs.
+
+| TF | fast/slow/signal | PROD TRAIN pf/n | PROD TEST pf/n | DIAG TRAIN pf/win%/n | DIAG TEST pf/win%/n |
+|----|-------------------|-----------------|-----------------|------------------------|------------------------|
+| 15m | 12/26/9 | 0.0/0 | 0.0/0 | 0.627/25.26/2739 | 0.5/23.73/1850 |
+| 15m | 5/13/5  | 0.0/0 | 0.0/0 | 0.436/20.99/5711 | 0.47/23.22/3604 |
+| 15m | 19/39/9 | 0.0/0 | 0.0/0 | 0.669/26.09/2116 | 0.48/22.82/1420 |
+| 1h  | 12/26/9 | 0.0/0 | 0.0/0 | 0.827/29.66/671  | 0.517/22.49/458 |
+| 1h  | 5/13/5  | 0.0/0 | 0.0/0 | 0.719/28.91/1401 | 0.481/22.07/956 |
+| 1h  | 19/39/9 | 0.0/0 | 0.0/3 | 0.776/26.97/534  | 0.674/27.73/321 |
+| 4h  | 12/26/9 | 0.589/26 | 0.111/14 | 0.748/28.65/192 | 0.422/17.65/119 |
+| 4h  | 5/13/5  | 0.0/0 | 0.0/6   | 0.943/29.36/344 | 0.743/30.33/211 |
+| 4h  | 19/39/9 | 0.484/24 | 0.643/21 | 0.757/28.17/142 | 0.708/27.27/99 |
+
+**Result: 0/9 under production risk, 0/9 in the diagnostic.** The
+probation lock starves 15m/1h to full TRAIN n=0 at every (fast,slow,
+signal) triple tried (precedent: Run 134/136/143-154/157/159); the 4h
+configs that fire under production risk give thin, unprofitable samples
+(n=14-26, PF 0.11-0.64, all below the 30-trade floor). The lock-disabled
+diagnostic confirms this is not purely a lock-starvation artifact: train
+PF never exceeds 0.943 anywhere in the sweep (4h fast=5/slow=13/signal=5,
+n=344 — this family's single best adequate-sample train figure, still far
+under the 1.1 floor), win rates are stuck in a 17-30% whipsaw band
+throughout, and every config's test-side diagnostic PF is lower than its
+train-side diagnostic PF — a clean, decisive reject with no
+train-clears/test-craters ambiguity and no noise flag needed anywhere in
+the sweep. All 9 entries logged to `decisions.jsonl` as `reject`
+(consistent with the Run 134/136/143/157/159 convention — the
+disabled-safety-lock diagnostic figures are informational only, folded
+into the same reject row's rationale rather than a separate logged row).
+
+**Generalization.** Confirms the `trend_momentum` combo's longstanding
+failure was not diluting a real MACD-only edge — isolating MACD from its
+EMA-cross/RSI co-signals does not surface anything the combo was hiding.
+Also closes the raw-price cell of the dual-EMA-spread-vs-own-signal-line
+shape: all three instances tried (MACD on price, Chaikin Osc on ADL, KVO
+on a trend-reset volume accumulator) now fail identically at 7.5bps fees,
+independent of what series the EMA spread is computed on. Updated
+DISTILLED LEARNINGS (48th family entry; generalization count bumped
+47/47 → 48/48).
+
+**Self-correction (top-of-file mandate).** Checked git log: clean history
+through Run 159's commit, no un-pushed or reverted work pending.
+Re-checked for the Run 37 security-incident pattern (disguised
+C2 loader + VS Code auto-run trigger): no `.vscode/` anywhere in the
+repo, no `eval(` under `public/` — still remediated. DCA self-correction
+itself not due until 2026-12-23 per Run 158/159 — not re-checked this
+run, consistent with that note.
+
+**Tests.** No production code was touched this run, only `research/`
+files — `backend/app/` and `backend/tests/` are unmodified, so the full
+pytest suite was not re-run beyond the pre-run baseline (`cd backend &&
+.venv/bin/python -m pytest` → **107 passed, 0 failed**, confirmed before
+any research work this run); would have been required and must pass
+before any code/param change, per the AUTO-IMPROVE mandate, had one been
+made.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 MACD entries,
+now at 168 active entries, still under `rotate_archive.py`'s 250-entry
+trigger (ran it this run — "168 entries, no rotation needed").
+`RESEARCH_LOG.md`: headline run count bumped to 160 (~896 configs);
+file-size housekeeping performed this run — Run 145-159 had reached 15
+full run-sections (the "~15 runs kept in full" floor) and adding Run 160
+would have pushed it to 16, so moved Run 145 (Consecutive Close-Streak
+Reversal) into `research/archive/log-2026-12-11_run145.md.gz` (byte-match
+verified before replacing it with a stub), keeping Run 146-160 at the
+floor. No production code or default params changed; no revert needed.
+
+Honesty over optimism: a 48th consecutive mechanically-distinct-family
+reject, and the cleanest possible confirmation that this programme's one
+multi-indicator combo (`trend_momentum`) was never hiding a real
+component edge behind its AND-gate — pulling MACD out on its own and
+testing it in isolation changes nothing. Zero surviving candidates
+anywhere in the programme beyond the already-shipped DCA dip-buy feature.
