@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**161 runs, ~905 configs, one standing positive finding (DCA dip-buy,
+**162 runs, ~914 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-161 are below in full (Run 146
+archived" stub sections below); Run 124-162 are below in full (Run 147
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 161 runs / ~905
+**Headline: no robust, generalizing edge has been found in 162 runs / ~914
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -39,7 +39,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 48 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 50 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -425,7 +425,21 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   all diagnostics — no config anywhere in the sweep held up out-of-
   sample.
 
-**Generalization (49/49 families):** the over-arbitraged-at-7.5bps
+- **Know Sure Thing (KST) signal-line cross** (Run 162, first
+  "blend-of-blends" construction — a weighted sum of 4 INDEPENDENTLY
+  SMA-smoothed rate-of-change series at 4 different lookback/smoothing
+  pairs, crossed against its own SMA signal line — distinct from
+  Coppock's [Run 139] sum-then-smooth-once of 2 raw ROCs, Ultimate
+  Oscillator's [Run 137] 3-period same-formula blend, and every
+  single-series signal-line cross [TRIX/MACD, Run 135/160]): 0/9, the
+  cleanest "no train support at any granularity" reject since Pivot
+  Points/Williams Fractal — production train PF never cleared 1.1
+  anywhere in the sweep (best 0.698@4h/slower, n=17, too thin to even
+  count), and the lock-disabled diagnostic's best train PF (1.086@4h/
+  slower, n=89) stayed just under the floor too, with its paired
+  diagnostic test (0.85/n=60) confirming no edge regardless.
+
+**Generalization (50/50 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -615,7 +629,15 @@ differencing-then-resmoothing construction rather than any recency-
 weighting scheme at all (Hull Moving Average crossover, Run 161) — the
 one train-clears config (4h fast=10/slow=30) collapsed on test exactly
 like every other crossover family before it, closing the lag-reduction
-axis alongside the recency- and volume-weighting axes.
+axis alongside the recency- and volume-weighting axes. Now also
+confirmed independent of whether an oscillator's underlying series is a
+single primitive at one or several periods, or itself a WEIGHTED BLEND of
+several independently-parameterized sub-indicators combined before any
+crossover logic runs (KST, Run 162, the first "blend-of-blends"
+construction) — stacking independent smoothing stages does not
+manufacture an edge that wasn't in any one of the stages alone; this
+family didn't even nominally clear the train-side floor anywhere in its
+sweep.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -1163,97 +1185,9 @@ underlying signal decisively bad regardless (train PF never exceeded
 
 Classic Floor-Trader Pivot Point S1 Bounce (36th strategy family), decisive reject -- 0/3, best train PF only 0.584@4h/weekly (n=26); no config approached the 1.1 floor at any granularity. Full detail archived verbatim.
 
-## Run 147 — 2026-12-12, Opening Range Breakout (37th strategy family), decisive reject
+## Run 147 — archived (see `research/archive/log-2026-12-12_run147.md.gz`)
 
-**Motivation.** Per DISTILLED LEARNINGS after Run 146, 36 strategy
-families are closed, including classic floor-trader Pivot Points (Run
-146 — a level anchored to the PRIOR period's fixed H/L/C, static for the
-whole next period) and the UTC session-hour BUY gate (closed, a gate on
-top of another signal, not a standalone entry). Opening Range Breakout
-(ORB) is mechanically distinct from both: the reference range is built
-fresh each period from the CURRENT period's own first k bars, the trade
-is a breakout of that fresh range rather than a bounce off a derived
-pivot level, and it carries its own session-bound flatten-at-period-end
-exit layered on top of the exchange-side 2%/4% SL/TP — no prior family
-flattens on a fixed intraperiod clock.
-
-**Construction.** For each UTC day (15m/1h) or ISO week (4h), the
-opening range = max(high)/min(low) of the first `k_bars` bars of that
-period (causal — computed once bar k is seen, then held fixed for the
-rest of the period). BUY on a close crossing above the opening-range
-high (once the range is established; no new entries on a period's last
-bar). Exit (SELL) on a close crossing back below the opening-range low
-(failed breakout) OR on the period's last bar (flatten, no carry across
-periods), whichever comes first. Long-only, exchange-side 2%/4% SL/TP
-unchanged throughout. Standalone class in
-`research/experiments/opening_range_breakout.py`
-(`OpeningRangeBreakoutStrategy`), not registered in
-`app/strategies/registry.py`, no production files touched. Swept 6
-configs — daily anchor at 15m (k_bars 4 and 8, i.e. first 1h/2h of the
-UTC day) and 1h (k_bars 2 and 4, first 2h/4h), weekly anchor at 4h
-(k_bars 2 and 6, first 8h/24h of the ISO week — weekly rather than daily
-since a UTC day is only 6 bars at 4h) — same train
-(2026-07-14..2026-10-12) / test (2026-10-12..2026-12-12) split as Run
-140-146.
-
-| TF | k_bars | TRAIN pf | n | win% | TEST pf | n | win% |
-|----|--------|----------|-----|------|---------|-----|------|
-| 15m | 4 | 0.59 | 64 | 23.44 | 0.267 | 44 | 15.91 |
-| 15m | 8 | 0.635 | 64 | 31.25 | 0.128 | 67 | 19.40 |
-| 1h | 2 | 0.288 | 13 | 30.77 | 0.008 | 9 | 11.11 |
-| 1h | 4 | 0.693 | 15 | 20.00 | 0.0 | 10 | 0.00 |
-| 4h | 2 | 0.424 | 38 | 26.32 | 0.165 | 35 | 11.43 |
-| 4h | 6 | 0.746 | 83 | 36.14 | 0.086 | 44 | 6.82 |
-
-**Result: 0/6 cleared both OOS bars.** No config reached the 1.1 train
-floor (best 0.746@4h/k=6, this family's largest sample at n=83); win
-rates were low across the entire sweep (0-36%), the worst of the
-programme at the thinnest configs (1h k=4: 0% win rate on test, albeit
-only n=10). A lock-disabled diagnostic (`RiskConfig(adaptive_enabled=
-False, auto_pause_enabled=False)`) was run for all 6 configs to rule out
-probation-lock starvation: samples grew to n=296-893 across the sweep
-(far above the 30-trade floor) and train PF still topped out at 0.888
-(1h/k=2 diagnostic) — confirms every reject is a genuine signal-quality
-finding, not a lock artifact, even on ample data. $100/$1000 P&L: every
-config is negative on test, worst at 4h/k=6 (-15.3%/-$153.00 per
-$100/$1000).
-
-**Decision: reject**, all 6 configs `reject` — see
-`research/decisions.jsonl` for the per-config entries with full
-rationale, including the lock-disabled diagnostic numbers. Generalizes
-the over-arbitraged-at-7.5bps finding to a construction whose reference
-range is rebuilt fresh from the CURRENT period rather than inherited
-from the prior one, and which carries its own time-boxed exit rather
-than a purely signal-driven one — neither extra degree of freedom
-surfaces edge.
-
-**Self-correction check.** Last DCA dip-buy self-correction re-check was
-Run 144 (2026-12-11), one day before this run — per the "roughly every
-2+ days of new data" cadence, not due again yet; skipped this run,
-scheduled for the next run that falls >=2 days after Run 144.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed** (unchanged — no production code touched this run, only
-`research/` files). `research/rotate_archive.py` run: 193 entries, still
-under the 250-entry rotation trigger, no-op this run. Memory-hygiene:
-`RESEARCH_LOG.md` DISTILLED LEARNINGS block got one new one-line family
-entry (37th) plus a generalization clause for the current-period
-opening-range + session-bound-exit construction; headline run/config
-counts bumped to 147/~789/37. File-size housekeeping: moved Run 132
-(Vortex Indicator Crossover) into
-`research/archive/log-2026-12-05_run132.md.gz` (byte-match verified
-before replacing it with a stub), keeping Run 133-147 — 15 run-sections
-— at the "~15 runs kept in full" floor (log still well over the ~40KB
-guidance at ~132KB post-archive, driven mainly by the now-long DISTILLED
-LEARNINGS block itself — noted as a standing, not-yet-addressed gap
-rather than papered over). No production code or default params
-changed; no revert needed.
-
-Honesty over optimism: a 37th consecutive mechanically-distinct-family
-reject, the first to anchor its reference range to the CURRENT period
-and the first to carry a session-bound flatten exit — zero surviving
-candidates anywhere in the programme beyond the already-shipped DCA
-dip-buy feature.
+Opening Range Breakout (37th strategy family), decisive reject -- 0/6, best train PF only 0.746@4h/weekly k=6 (n=83) -> test craters to 0.086/n=44 (win% 6.82, worst win rate in the sweep). Full detail archived verbatim.
 
 ## Run 148 — 2026-12-13, Ease of Movement zero-cross (38th strategy family) + DCA self-correction, decisive reject / no reversal
 
@@ -2817,3 +2751,144 @@ kind of lock-selected train-side luck this programme has learned to
 distrust, and the held-out test (PF 0.519, n=36) confirms it. Zero
 surviving candidates anywhere in the programme beyond the already-shipped
 DCA dip-buy feature.
+
+## Run 162 — 2026-12-23, Know Sure Thing signal-line cross (50th strategy family) + DCA self-correction, decisive reject / no reversal
+
+**Housekeeping.** Scheduled firing, fresh container. `git status`/`git
+log` showed `HEAD` detached one commit ahead of the local `main` ref
+(`fc57b45`, Run 161's commit) — `git fetch origin main` confirmed
+`fc57b45` was already on `origin/main`, the same stale-local-branch-
+pointer pattern noted in Run 161 (and several runs before it), not
+un-pushed work; fast-forwarded local `main` to `fc57b45` (`git checkout
+main && git merge --ff-only fc57b45`), no data lost. Built backend venv
+fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`); full test suite baseline confirmed passing (107
+passed) before any change.
+
+**Memory check (per top-of-file mandate).** Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` (177 active
+entries pre-run): 49 strategy families closed as of Run 161, DCA
+self-correction last genuine check Run 158 (2026-12-21), next actionable
+date 2026-12-23 — **due today**, so this run did both: the standing DCA
+self-correction check AND a new strategy family (same dual-task pattern as
+Run 148/152/156).
+
+**Self-correction (DCA dip-buy ON-vs-OFF, 34th check).** Due today per the
+~2-day cadence. Rolled all 3 windows forward 2 days vs Run 158 (older
+2026-04-27→2026-07-26, train 2026-07-26→2026-10-24, test
+2026-10-24→2026-12-23, anchor=today); script
+`research/experiments/dca_self_correction_run162.py`. ON(dip_enabled=True)
+vs OFF avg capital-normalized ROI delta: older +0.0555pp (dips=27,
+win-fraction 5/8), train -0.1036pp (dips=20, win-fraction 0/8, now a
+23-check unbroken negative train-delta streak Run 86-162), test
++0.3892pp (dips=56, win-fraction 8/8 — ON beats OFF on test for a 34th
+consecutive check since Run 32). Test dip-count (56) up slightly from Run
+158's 55, delta down somewhat (+0.3892pp vs +0.4429pp) but same order of
+magnitude and same direction — no reversal. Magnitude still economically
+trivial (sub-0.5pp on $100-$1000 positions). Shipped default
+(dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5) kept
+unchanged — no revert needed. Next actionable check 2026-12-25 or later.
+
+**Research (new family).** Surveyed the 49 closed families for an unused
+construction axis and picked the **Know Sure Thing (KST)**, Martin
+Pring's weighted blend of four independently-smoothed rate-of-change
+series, used as a signal-line crossover:
+
+    RCMA_k = SMA(ROC(close, r_k), s_k)   for k = 1..4
+    KST    = 1*RCMA_1 + 2*RCMA_2 + 3*RCMA_3 + 4*RCMA_4
+    Signal = SMA(KST, sig)
+    BUY  when KST crosses up through Signal
+    SELL when KST crosses down through Signal (exit long)
+
+This is the first "blend-of-blends" construction: every prior
+ROC-adjacent family folded either one ROC series (TRIX's triple-cascaded-
+EMA rate-of-change) or two-to-three *raw* series combined with a single
+final smoothing step (Coppock's sum-then-WMA-once of 2 raw ROCs; Ultimate
+Oscillator's 3-period BP/TR blend using the identical formula at each
+period) — KST instead smooths each of its 4 sub-series *independently*,
+at 4 different lookback/smoothing-length pairs, *before* weighting and
+summing them, and only then derives a signal line from the composite.
+Long-only, exchange-side 2%/4% SL/TP unchanged. Standalone class in
+`research/experiments/kst_signal_cross.py` (`KstSignalCrossStrategy`), not
+registered in `app/strategies/registry.py`. Swept 3 TFs (15m/1h/4h) x 3
+period-sets (classic Pring 10/15/20/30, faster 5/8/10/15, slower
+15/20/30/45) = 9 configs, train 2026-07-26→2026-10-24 / test
+2026-10-24→2026-12-23 (today's anchor), same 8-symbol universe, fees
+7.5bps, slippage 4bps. Evaluated under both production risk defaults
+(adaptive probation ON) and, as a diagnostic only (never shipped, never
+changes the production decision — same convention as Run
+124/131/134/136/143/157/159/160/161), with the probation lock disabled,
+because several configs came back with PROD TRAIN n=0.
+
+| TF | period_set | PROD TRAIN pf/n | PROD TEST pf/n | DIAG TRAIN pf/win%/n | DIAG TEST pf/win%/n |
+|----|-----------|------------------|------------------|------------------------|------------------------|
+| 15m | classic | 0.0/0   | 0.0/0   | 0.705/30.39/1922 | 0.534/26.07/1281 |
+| 15m | faster  | 0.0/0   | 0.0/0   | 0.545/26.14/3726 | 0.557/28.97/2409 |
+| 15m | slower  | 0.0/0   | 0.576/30| 0.745/30.74/1386 | 0.459/24.23/945  |
+| 1h  | classic | 0.038/14| 0.0/0   | 0.751/29.59/463  | 0.636/27.85/316  |
+| 1h  | faster  | 0.0/0   | 0.0/0   | 0.789/32.98/940  | 0.526/24.69/644  |
+| 1h  | slower  | 0.112/41| 0.0/4   | 0.863/30.11/352  | 0.432/23.47/213  |
+| 4h  | classic | 0.297/17| 0.35/17 | 0.648/25.76/132  | 0.637/25.0/88    |
+| 4h  | faster  | 0.0/0   | 0.382/8 | 0.946/34.05/232  | 0.477/20.13/149  |
+| 4h  | slower  | 0.698/17| 0.878/44| 1.086/40.45/89   | 0.85/31.67/60    |
+
+**Result: 0/9 under production risk, 0/9 in the diagnostic.** This is the
+cleanest flavor of reject in the programme — unlike many prior families
+(HMA, VWMA, MFI) there is no train-clears/test-craters pair to resolve:
+production train PF never nominally cleared the 1.1 floor anywhere in the
+sweep (best 0.698@4h/slower, n=17, also too thin on trade count), and the
+lock-disabled diagnostic's single best train-side figure (1.086@4h/slower,
+n=89) stayed just under the floor on an ample sample, with its paired
+diagnostic test (0.85/n=60) confirming no edge regardless. 15m classic/
+faster and 1h faster and 4h faster were starved to full PROD TRAIN n=0 by
+the probation lock (precedent: Run 134/136/143-154/157/159-161), confirmed
+not a lock artifact by the matching diagnostics. Win rates stayed low
+throughout (11.76-40.45%). All 9 entries logged to `decisions.jsonl` as
+`reject`.
+
+**Generalization.** Closes the "blend-of-blends" cell of the oscillator-
+construction space: independently smoothing several rate-of-change series
+at different periods *before* weighting and summing them fares identically
+to summing raw series once (Coppock) or blending one primitive at several
+periods with a shared formula (Ultimate Oscillator) — stacking extra
+independent smoothing stages does not create an edge that wasn't present
+in any one stage alone. Updated DISTILLED LEARNINGS (50th family entry;
+generalization count bumped 49/49 → 50/50).
+
+**Self-correction (top-of-file mandate, general).** Checked git log/status
+after the detached-HEAD resync above: clean history through Run 161's
+commit once re-synced, no further un-pushed or reverted work pending.
+Re-checked for the Run 37 security-incident pattern (disguised C2 loader +
+VS Code auto-run trigger): no `.vscode/` anywhere in the repo, no `eval(`
+under `public/` — still remediated.
+
+**Tests.** No production code was touched this run, only `research/`
+files — `backend/app/` and `backend/tests/` are unmodified, so the full
+pytest suite was not re-run beyond the pre-run baseline (`cd backend &&
+.venv/bin/python -m pytest` → **107 passed, 0 failed**, confirmed before
+any research work this run); would have been required and must pass
+before any code/param change, per the AUTO-IMPROVE mandate, had one been
+made.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 KST entries + 1
+DCA self-correction entry (10 total), now at 187 active entries, still
+under `rotate_archive.py`'s 250-entry trigger (ran it this run — "187
+entries, no rotation needed"). `RESEARCH_LOG.md`: headline run count
+bumped to 162 (~914 configs); file-size housekeeping performed this run —
+Run 147-161 had reached 15 full run-sections (the "~15 runs kept in full"
+floor) and adding Run 162 would have pushed it to 16, so moved Run 147
+(Opening Range Breakout) into `research/archive/log-2026-12-12_run147.md.gz`
+(byte-match verified before replacing it with a stub), keeping Run
+148-162 at the floor. No production code or default params changed; no
+revert needed.
+
+Honesty over optimism: a 50th consecutive mechanically-distinct-family
+reject, and the cleanest demonstration yet that stacking independent
+smoothing stages into a weighted composite oscillator does not manufacture
+an edge at 7.5bps fees — no config anywhere in the 9-config sweep even
+nominally cleared the train-side floor on an adequate sample. The DCA
+dip-buy self-correction check (34th consecutive, due today) again found no
+reversal: the shipped default still shows a small, consistent, but
+economically trivial positive edge on the most recent data. Zero surviving
+candidates anywhere in the programme beyond the already-shipped DCA
+dip-buy feature.
