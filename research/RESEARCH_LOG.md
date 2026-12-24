@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**163 runs, ~923 configs, one standing positive finding (DCA dip-buy,
+**164 runs, ~932 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 124-163 are below in full (Run 148
+archived" stub sections below); Run 124-164 are below in full (Run 149
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 163 runs / ~923
+**Headline: no robust, generalizing edge has been found in 164 runs / ~932
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -451,8 +451,24 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   documented for all 50 prior families; every other config either never
   reached train PF 1.1 (15m/1h at tighter brick sizes) or was noise-thin
   (n=8-22 at the widest brick sizes, where few bricks print at all).
+- **Zigzag Percentage Swing Breakout** (Run 164, first level-breakout
+  construction confirmed by a PRICE-PERCENTAGE retracement filter from the
+  running extreme since the last confirmed pivot, applied on the ORIGINAL
+  time-indexed series — distinct from Donchian's no-confirmation rolling
+  window, Pivot Points/ORB's calendar-anchored static levels, Williams
+  Fractal's bar-count-only confirmation, and Renko's same percentage
+  threshold but time-axis-discarding brick reconstruction): 0/9, five of
+  nine configs nominally cleared train PF>1.1 at an adequate sample (best:
+  1h zigzag_pct=0.01, train PF 1.825/n=42, this sweep's highest train PF
+  and win% 50.0) and every one collapsed on an equally-ample held-out test
+  (that same config: test PF 0.203/n=31) — the headline train-clears/
+  test-craters pair, with 4 more (15m 0.02, 1h 0.04, 4h 0.02, 4h 0.04)
+  showing the identical shape at lesser magnitude; the tightest thresholds
+  never cleared train PF 1.1 at all, and the widest (4h 0.08) nominally
+  cleared train (PF 1.356/n=30) but its test was too thin (n=13) to
+  confirm or refute, logged `noise`.
 
-**Generalization (51/51 families):** the over-arbitraged-at-7.5bps
+**Generalization (52/52 families):** the over-arbitraged-at-7.5bps
 train-clears/test-craters failure mode is independent of dispersion
 statistic (none/stddev/ATR/MAD/OLS-residual), price input (close/median/
 typical/4-way-OHLC/volume-weighted), entry framing (fade/breakout/
@@ -658,7 +674,18 @@ construction where sub-threshold noise is structurally invisible to the
 series itself, not merely smoothed) — re-gridding the x-axis by price
 instead of time reproduces the identical train-clears/test-craters shape
 on its one adequately-sampled train-clearing config (4h, train PF
-1.224/n=35 → test PF 0.663/n=46).
+1.224/n=35 → test PF 0.663/n=46). Now also confirmed independent of
+whether a reference level's confirmation rule is a fixed bar-count window
+(Donchian), a calendar-period anchor (Pivot Points/ORB), a symmetric
+bar-count local extremum (Williams Fractal), a price-displacement grid
+reconstruction (Renko), or a PRICE-PERCENTAGE retracement filter from the
+running extreme applied directly to the original time-indexed series with
+no reconstruction at all (Zigzag Swing Breakout, Run 164) — the sweep's
+strongest-looking train-side config anywhere in this whole swing/level
+category (train PF 1.825/n=42) still collapsed to test PF 0.203/n=31,
+closing the percentage-retracement-confirmed-level cell and, with it,
+every mechanically distinct way of defining and trading a swing/reference
+price level tried so far.
 1m/5m are catastrophic at any strategy (fee drag dominates, PF 0.01-0.09@1m).
 1d starves trend_momentum/mean_reversion on trade count; grid@1d has no
 economically meaningful return.
@@ -910,7 +937,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-51 strategy families (full list with one-line results in the "Closed —
+52 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -1214,117 +1241,9 @@ Opening Range Breakout (37th strategy family), decisive reject -- 0/6, best trai
 
 Ease of Movement zero-cross (38th strategy family) + DCA self-correction, decisive reject / no reversal -- 0/9, headline train-clears/test-craters pair at 4h period=34 (train PF 1.182/n=88 -> test PF 0.682/n=43), unmasked as a lock artifact by its own lock-disabled diagnostic (train PF 0.934/n=166, below the floor). Self-correction: 29th check, no reversal, both multi-run dip-count plateaus broke without a sign/magnitude change. Full detail archived verbatim.
 
-## Run 149 — 2026-12-13, Negative Volume Index cross (39th strategy family), decisive reject
+## Run 149 — archived (see `research/archive/log-2026-12-13_run149.md.gz`)
 
-**Housekeeping.** Scheduled firing, fresh container. Found HEAD detached
-4 commits ahead of local `main` (Run 145-148 had been committed and
-already pushed to `origin/main`, but the local `main` branch pointer was
-stale) — another instance of the recurring detached-HEAD pattern
-(Run 109/111/119/126/128/129/130/134/144/148): `git checkout main &&
-git merge --ff-only` fast-forwarded to `c0fbfc9`, no content change,
-push was already up to date. Built backend venv fresh (`python3 -m venv
-.venv && .venv/bin/pip install -q -r requirements.txt`), no behavior
-change. Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail
-of `research/decisions.jsonl` per the standing protocol: 38 strategy
-families closed as of Run 148, DCA self-correction next actionable date
-2026-12-15 or later — **not due yet** (Run 148 ran the check today), so
-this run is a new-family test only.
-
-**Research (new family).** Picked **Negative Volume Index (NVI)
-cross-over-its-own-SMA** as the 39th mechanically distinct family: per
-DISTILLED LEARNINGS after Run 148, every volume construction tried so far
-updates UNCONDITIONALLY every single bar — OBV adds/subtracts the full
-bar's volume signed by price direction, CMF/MFI compute a bounded ratio
-of volume-weighted sums over a rolling window, Force Index multiplies raw
-price delta by volume, EMV divides a displacement term by a volume-density
-term — every bar always contributes something. NVI (Paul Dysart, 1930s)
-is the first CONDITIONAL-UPDATE construction: it only changes on bars
-where volume FELL versus the prior bar (compounding by that bar's percent
-price return, `nvi *= 1 + pct_change`) and holds EXACTLY FLAT — not
-decayed, not zeroed, literally unchanged — on every bar where volume rose
-or was flat. Volume here GATES whether the index updates at all; it never
-scales the magnitude or picks the sign of what's added, which is the
-mechanism in every prior volume family. Classic technical-analysis
-folklore holds low-volume days are "smart money" accumulation/
-distribution days worth isolating this way — tested here on its own
-merits, never assumed. Entry framing: BUY when NVI crosses up through its
-own `SMA(period)`; exit (SELL) on crossing back down. Long-only,
-exchange-side 2%/4% SL/TP unchanged throughout.
-(`research/experiments/negative_volume_index.py`, standalone, not
-registered in production.) Swept 3 TFs × 2 periods each = 6 configs —
-15m∈{50,255} (255 is the classic unrescaled Fosback period, included for
-completeness alongside a crypto-appropriate shorter period), 1h∈{20,50},
-4h∈{14,30} — same train/test split as every recent family test (train
-2026-07-15→2026-10-13, test 2026-10-13→2026-12-13), same 8-symbol
-universe, fees 7.5bps, slippage 4bps. A lock-disabled diagnostic
-(`RiskConfig(adaptive_enabled=False, auto_pause_enabled=False)`) was run
-for all 6 configs up front, anticipating the whipsaw-starvation pattern
-already seen for Fisher Transform/Force Index/RVI/Consecutive
-Close-Streak/EMV.
-
-| TF | period | PROD TRAIN pf | n | PROD TEST pf | n | DIAG TRAIN pf | n | DIAG TEST pf | n |
-|----|--------|--------------|-----|--------------|-----|--------------|------|--------------|------|
-| 15m | 50  | 0.0   | 0  | 0.0   | 0  | 0.548 | 2201 | 0.457 | 1531 |
-| 15m | 255 | 0.139 | 21 | 0.0   | 4  | 0.622 | 1013 | 0.468 | 637  |
-| 1h  | 20  | 0.0   | 0  | 0.0   | 0  | 0.759 | 915  | 0.412 | 633  |
-| 1h  | 50  | 0.546 | 16 | 0.15  | 22 | 1.052 | 555  | 0.32  | 398  |
-| 4h  | 14  | 0.0   | 0  | 0.0   | 0  | 1.006 | 283  | 0.495 | 178  |
-| 4h  | 30  | 0.0   | 0  | 0.572 | 35 | 0.92  | 201  | 0.579 | 139  |
-
-**Result: 0/6 cleared both OOS bars.** Half the sweep (15m/period=50,
-1h/period=20, 4h/period=14) is total "signal barely fires" under
-production risk — the shipped adaptive-risk probation lock starving the
-fast whipsaw entry to n=0 on both sides, matching the pattern already
-documented for every other high-frequency-crossing family. The remaining
-three configs all fail decisively on thin samples under production risk
-(15m/255: train pf=0.139/n=21 → test pf=0.0/n=4; 1h/50: train
-pf=0.546/n=16 → test pf=0.15/n=22; 4h/30: train n=0 → test pf=0.572/n=35,
-no train-side support to validate the test number against even though it
-reaches the trade-count floor). The lock-disabled diagnostic reaches an
-ample sample on every config (n=139-2201) and tells the same story
-either way: the diagnostic's one nominal train-clearer is 1h/period=50
-(train PF 1.052/n=555, barely over the 1.1 floor on a well-powered
-sample) and it collapses to test PF 0.32/n=398 — this sweep's headline
-train-clears/test-craters pair. 4h/period=14 sits at an almost exact
-diagnostic train breakeven (PF 1.006/n=283) before falling to test PF
-0.495/n=178. Across the full diagnostic sweep, train PF never exceeds
-1.052 and test PF never exceeds 0.579 — decisive on ample samples
-regardless of TF, period, or whether the production probation lock
-starved that particular config. $100/$1000 P&L: every test-side config
-is flat-to-negative (0 to -3.62%/-$36.2 per $100/$1000); nothing
-approaches a meaningful positive return anywhere in the sweep.
-
-**Decision: reject**, all 6 configs `reject` — see
-`research/decisions.jsonl` for the per-config entries with full
-rationale, including the lock-disabled diagnostic numbers. Generalizes
-the over-arbitraged-at-7.5bps finding to the conditional-update axis of
-cumulative volume constructions: gating WHETHER a percent-return
-compounds (rather than scaling a magnitude or choosing a sign, as every
-prior volume family does) is no more able to surface edge than any other
-way of folding volume into a price signal tried in this programme.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest -q` → **107
-passed, 0 failed** (unchanged — no production code touched this run,
-only `research/` files). `research/rotate_archive.py` run: 208 entries
-(202 + 6 new), still under the 250-entry rotation trigger, no-op this
-run. Memory-hygiene: `RESEARCH_LOG.md` DISTILLED LEARNINGS block got one
-new one-line family entry (39th) plus a generalization clause closing the
-conditional-update-vs-unconditional-update axis of volume constructions;
-headline run/config counts bumped to 149/~804/39. File-size housekeeping:
-Run 134-148 had grown back to 15 full run-sections (at the "~15 runs
-kept in full" floor) and Run 149 would have pushed it to 16, so moved Run
-134 (Fisher Transform Signal Cross) into
-`research/archive/log-2026-12-06_run134.md.gz` (byte-match verified
-before replacing it with a stub), keeping Run 135-149 at the floor. File
-is still well over the ~40KB soft guideline (driven mainly by the
-now-39-family-long DISTILLED LEARNINGS block itself, which cannot shrink
-without losing durable conclusions) — noted again as a standing,
-not-yet-addressed gap, same observation as Run 139-148.
-
-Honesty over optimism: a 39th consecutive mechanically-distinct-family
-reject, with the DCA self-correction check not yet due. Zero surviving
-candidates anywhere in the programme beyond the already-shipped DCA
-dip-buy feature.
+Negative Volume Index cross-over-its-own-SMA (39th strategy family), decisive reject -- 0/6, first CONDITIONAL-UPDATE volume construction (updates only on volume-down bars, holds exactly flat otherwise). Half the sweep starved to production TRAIN/TEST n=0 by the probation lock; lock-disabled diagnostic's one nominal train-clearer (1h/period=50, train PF 1.052/n=555) collapsed to test PF 0.32/n=398. Full detail archived verbatim.
 
 ## Run 150 — 2026-12-14, Bullish/Bearish Engulfing Pattern Reversal (40th strategy family), decisive reject
 
@@ -2879,3 +2798,118 @@ entirely — reproducing the exact same train-clears/test-craters failure
 shape documented for every family before it. No self-correction check this
 run (not due until 2026-12-25). Zero surviving candidates anywhere in the
 programme beyond the already-shipped DCA dip-buy feature.
+
+## Run 164 — 2026-12-24, Zigzag Percentage Swing Breakout (52nd strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found HEAD detached 4
+commits ahead of local `main` (Run 160-163 had been committed and already
+pushed to `origin/main`, but the local `main` branch pointer was stale) —
+another instance of the recurring detached-HEAD pattern (Run
+109/111/119/126/128/129/130/134/144/148/149): `git checkout main && git
+fetch origin && git merge --ff-only origin/main` fast-forwarded to
+`0a99c44`, no content change, push was already up to date. Built backend
+venv fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
+requirements.txt`), no behavior change. Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` per the
+standing protocol: 51 strategy families closed as of Run 163, DCA
+self-correction next actionable date "2026-12-25 or later" (set by Run
+162) — **not due yet** (today is 2026-12-24), so this run opens only a new
+strategy family, no self-correction re-check.
+
+**Research (new family).** Picked **Zigzag Percentage Swing Breakout** as
+the 52nd mechanically distinct family. Per DISTILLED LEARNINGS after Run
+163, every reference-price-level construction tried so far is either a
+no-confirmation rolling window (Donchian), a calendar-period anchor
+(Pivot Points/ORB), a bar-count-only local-extremum confirmation (Williams
+Fractal), or — discarding the time axis entirely — a fixed-percentage
+price-displacement brick reconstruction (Renko, Run 163). Zigzag fills
+the one remaining cell: confirm a swing pivot using a PRICE-PERCENTAGE
+retracement filter from the running extreme since the last confirmed
+pivot, while keeping the ORIGINAL time-indexed series fully intact (no
+reconstruction) — a pivot is only flagged once price has actually
+retraced by >= `zigzag_pct` from the extreme reached since the prior
+pivot, and the resulting swing-high/swing-low price LEVELS are then
+traded as breakout references, the same high-level framing as
+Donchian/Pivot-Points/ORB/Fractal but with a fundamentally different
+confirmation rule. Entry/exit: BUY on close breaking above the last
+CONFIRMED swing high, exit (SELL) on close breaking below the last
+CONFIRMED swing low — long-only, exchange-side 2%/4% SL/TP unchanged.
+Standalone class in `research/experiments/zigzag_swing_breakout.py`
+(`ZigzagSwingBreakoutStrategy`), not registered in
+`app/strategies/registry.py`. Swept 3 TFs (15m/1h/4h) × 3 retracement
+thresholds each, scaled per TF the same way Renko's brick_pct sweep was
+(15m: 0.5/1/2%, 1h: 1/2/4%, 4h: 2/4/8%) = 9 configs, train
+2026-07-27→2026-10-25 / test 2026-10-25→2026-12-24, same 8-symbol
+universe, fees 7.5bps, slippage 4bps. A lock-disabled diagnostic
+(`RiskConfig(adaptive_enabled=False, auto_pause_enabled=False)`) was run
+for all 9 configs up front.
+
+| TF | zigzag_pct | PROD TRAIN pf | n | PROD TEST pf | n | DIAG TRAIN pf | n | DIAG TEST pf | n |
+|----|-----------|--------------|-----|--------------|-----|--------------|-----|--------------|-----|
+| 15m | 0.5% | 0.752 | 95  | 0.015 | 24 | 0.843 | 1035 | 0.642 | 802 |
+| 15m | 1%   | 0.922 | 105 | 0.24  | 58 | 0.944 | 499  | 0.634 | 411 |
+| 15m | 2%   | 1.224 | 117 | 0.193 | 51 | 0.914 | 238  | 0.674 | 195 |
+| 1h  | 1%   | 1.825 | 42  | 0.203 | 31 | 1.013 | 338  | 0.643 | 257 |
+| 1h  | 2%   | 0.977 | 135 | 0.292 | 25 | 0.954 | 187  | 0.624 | 150 |
+| 1h  | 4%   | 1.166 | 79  | 0.651 | 44 | 1.218 | 79   | 0.659 | 52  |
+| 4h  | 2%   | 1.239 | 83  | 0.381 | 46 | 1.193 | 121  | 0.652 | 83  |
+| 4h  | 4%   | 1.3   | 56  | 0.646 | 30 | 1.343 | 56   | 0.733 | 31  |
+| 4h  | 8%   | 1.356 | 30  | 0.244 | 13 | 1.369 | 30   | 0.325 | 13  |
+
+**Result: 0/9 cleared both OOS bars.** Five of nine configs nominally
+cleared train PF>1.1 at an adequate sample: 15m 2% (train 1.224/n=117),
+1h 1% (train 1.825/n=42, this sweep's highest train PF and win% 50.0%),
+1h 4% (train 1.166/n=79), 4h 2% (train 1.239/n=83), and 4h 4% (train
+1.3/n=56). Every one collapsed on an equally-ample held-out test — 1h 1%
+is the headline train-clears/test-craters pair (test PF 0.203/n=31, win%
+dropping from 50.0% to 12.9%), and the other four show the identical
+shape at lesser magnitude (test PF 0.193-0.651). The two tightest
+thresholds (15m 0.5%/1%, 1h 2%) never cleared train PF 1.1 at all — too
+small a retracement still lets noise through. The widest threshold (4h
+8%) nominally cleared train (PF 1.356/n=30, exactly at the trade-count
+floor — wider thresholds mean fewer confirmed pivots) but its paired test
+was too thin (n=13) to confirm or refute either way. Win rates stayed in
+the 4-50% band, generally rising with threshold width on the train side
+(as expected — fewer, more decisive breakouts) but with no corresponding
+rise on the test side. $100/$1000 P&L: every test-side config is
+negative (worst 15m 1%, test ret -13.15%/-$131.5 per $100/$1000; best 4h
+4%, -3.42%/-$34.2, still a loss).
+
+**Decision: reject**, 8 configs `reject` and 1 config `noise` (4h 8%,
+thin train-side clear with an even thinner, inconclusive test) — see
+`research/decisions.jsonl` for the per-config entries with full
+rationale. Generalizes the over-arbitraged-at-7.5bps finding to the first
+construction whose level-confirmation rule is a price-percentage
+retracement filter applied directly on the original time-indexed series
+(as opposed to a fixed bar-count window, a calendar anchor, a bar-count
+local-extremum, or Renko's percentage threshold combined with discarding
+the time axis) — confirming pivots by actual price retracement rather
+than any clock or bar count still cannot manufacture edge out of pure
+OHLCV at these fees, and this closes the swing/reference-price-level
+category with zero surviving confirmation mechanisms of any kind.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest -q` → **107
+passed, 0 failed** (unchanged — no production code touched this run, only
+`research/` files). `research/rotate_archive.py` run: 205 entries before
+this run's 9 new ones (214 after), still under the 250-entry rotation
+trigger, no-op this run. Memory-hygiene: `RESEARCH_LOG.md` DISTILLED
+LEARNINGS block got one new one-line family entry (52nd) plus a
+generalization clause closing the swing/reference-price-level-
+confirmation axis; headline run/config/family counts bumped to
+164/~932/52. File-size housekeeping: Run 149-163 had grown to 15
+run-sections (at the "~15 runs kept in full" floor) and Run 164 would
+have pushed it to 16, so moved Run 149 (Negative Volume Index cross) into
+`research/archive/log-2026-12-13_run149.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 150-164 at the floor. File
+remains well over the ~40KB soft guideline (driven mainly by the
+now-52-family-long DISTILLED LEARNINGS block itself) — noted again as a
+standing, not-yet-addressed gap, same observation as Run 139-163.
+
+Honesty over optimism: a 52nd consecutive mechanically-distinct-family
+reject, closing the swing/reference-price-level-confirmation axis with
+zero surviving mechanisms — reproducing the exact same train-clears/
+test-craters failure shape documented for every family before it, in some
+configs (1h zigzag_pct=0.01) more dramatically than almost any prior
+family. No self-correction check this run (not due until 2026-12-25).
+Zero surviving candidates anywhere in the programme beyond the
+already-shipped DCA dip-buy feature.
