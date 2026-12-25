@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**166 runs, ~950 configs, one standing positive finding (DCA dip-buy,
+**167 runs, ~960 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 152-166 are below in full (Run 151
+archived" stub sections below); Run 153-167 are below in full (Run 152
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 166 runs / ~950
+**Headline: no robust, generalizing edge has been found in 167 runs / ~960
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -492,6 +492,37 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   per the no-curve-fitting mandate (params are chosen on train data only;
   promoting on a good-looking test number alone is exactly the look-ahead
   bias the split exists to prevent).
+- **NR (Narrow-Range) Inside-Bar Volatility-Contraction Breakout** (Run
+  167, first construction to select a reference bar by RANKING bars' OWN
+  RANGE [high-low] within a trailing window — the bar with the SMALLEST
+  range among the last `lookback` bars including itself — rather than
+  aggregating highs/lows across the whole window [Donchian] or requiring
+  future bars to confirm a centered local extremum with a fixed lag
+  [Williams Fractal, Run 152]; also the first reference level with ZERO
+  confirmation lag at all — a bar's own range is knowable the instant it
+  closes, so it self-confirms the same bar it forms): BUY on close
+  breaking above the most recent NR bar's high, exit on close breaking
+  below its low. 0/9 under production risk, 0/9 in the lock-disabled
+  diagnostic — the cleanest total-starvation reject since Fisher
+  Transform/Force Index/RVI: 15m and 1h were starved to full production
+  TRAIN+TEST n=0 at every lookback (4/7/10), confirmed not a lock
+  artifact by diagnostics on ample samples (n=655-4837, train PF never
+  exceeded 0.788, test PF never exceeded 0.569); 4h fired only thinly in
+  production (n=0-25), with the one non-trivial sample (lookback=10,
+  train PF 1.346/n=5) unmasked as lock-selected luck by its own
+  ample-sample diagnostic (train PF 0.774/n=264, still under 1.1) —
+  logged `noise`, not a win.
+
+**Generalization (55/55 families):** also now independent of whether a
+reference level is selected by aggregating extremes across a whole
+rolling window (Donchian), confirmed at a fixed future lag after a
+centered local extremum (Williams Fractal), or picked with ZERO lag by
+ranking individual bars' own range within a trailing window (NR
+Inside-Bar, Run 167, the first zero-latency reference-level construction
+in the programme) — the self-confirming bar's H/L fares no better than
+any lagged or aggregated alternative; best diagnostic train PF anywhere
+in the sweep (0.842@4h/lookback=4, ample sample) stayed well under the
+1.1 floor.
 
 **Generalization (54/54 families):** also now independent of derivative
 order — differencing a rate-of-change series against its own lag (a 2nd
@@ -966,7 +997,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-54 strategy families (full list with one-line results in the "Closed —
+55 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -994,10 +1025,14 @@ family [MACD standalone signal-line cross] instead, per the standing
 (2026-12-23) ran the 35th self-correction check (due that day) AND opened
 a 50th family [KST] in the same run, the dual-task pattern this programme
 now defaults to whenever the check happens to land on a new-family run;
-Run 163-165 opened families 51-53 with self-correction not yet due; **Run
+Run 163-165 opened families 51-53 with self-correction not yet due; Run
 166 (2026-12-25) ran the 35th self-correction check (due that day, per
 Run 162's 2026-12-25-or-later note) AND opened a 54th family
 [Fibonacci Retracement Bounce] in the same run, continuing the dual-task
+pattern; **Run 167 (2026-12-25, a second same-day firing) found the
+self-correction check not yet due (next actionable 2026-12-27, per Run
+166's note) and opened a 55th family [NR Inside-Bar Breakout] instead,
+per the standing "new-family research when self-correction isn't due"
 pattern**) **and the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
@@ -1296,141 +1331,15 @@ adequate-sample config (4h, period=50) train PF 0.94/n=71 -> test PF
 0.305/n=45. Closes the volume-construction matrix with zero surviving
 cells. Full detail archived verbatim.
 
-## Run 152 — 2026-12-15, Williams Fractal Breakout (42nd strategy family) + DCA self-correction, decisive reject / no reversal
+## Run 152 — archived (see `research/archive/log-2026-12-15_run152.md.gz`)
 
-**Housekeeping.** Scheduled firing, fresh container. Found HEAD detached
-at `a3feb63` (Run 151's commit, already matching `origin/main`) — another
-instance of the recurring stale-local-ref pattern (Run 109/111/119/126/
-128/129/130/134/144/148/151): `git checkout main && git merge --ff-only
-a3feb63` reattached the branch with no content change. Built backend venv
-fresh (`python3 -m venv .venv && .venv/bin/pip install -q -r
-requirements.txt`), full test suite confirmed green before any change
-(107 passed). Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the
-tail of `research/decisions.jsonl` (226 active entries) per the standing
-protocol: 41 strategy families closed as of Run 151, DCA self-correction
-next actionable date "2026-12-15 or later" — **due today** (Run 148 ran
-the check 2026-12-13, exactly 2 days ago) — so this run does both: a new
-strategy family test, and the self-correction re-check (same pattern as
-Run 132/136/140/144/148).
-
-**Research (self-correction).** `research/experiments/
-dca_self_correction_run152.py` (copied from Run 148's script, all 3
-windows shifted forward 2 days: older 2026-04-19→07-18, train
-07-18→10-16, test 10-16→12-15, anchor=today). ON(dip_enabled=True) vs OFF
-avg capital-normalized ROI delta: older +0.0843pp (dips=27, win-fraction
-5/8), train -0.1461pp (dips=20, win-fraction 0/8), test +0.4301pp
-(dips=48, win-fraction 8/8). Both dip-counts that broke their multi-check
-plateaus at Run 148 (train 15→16, test 50→52) continued moving this run
-(train 16→20, test 52→48), and both deltas moved in the same direction as
-their own dip-count this time (test dip-count down, delta down from
-+0.4481pp to +0.4301pp; train dip-count up, delta more negative from
--0.1388pp to -0.1461pp) — unlike several recent
-same-dip-count-different-delta exceptions, this check's moves are directly
-explicable by the dip-count change alone. **Decision: noise (no
-reversal).** Sign unchanged on
-both windows (ON beats OFF on test — 30 consecutive checks since Run 32 —
-OFF beats ON on train, now a 20-check unbroken negative train-delta
-streak, Run 86-152), magnitude still economically trivial (sub-0.5pp on
-$100-$1000 positions). Shipped default (`dip_enabled=True,
-dip_threshold_pct=5.0, dip_multiplier=1.5`) kept unchanged; next
-actionable check 2026-12-17 or later.
-
-**Research (new family): Williams Fractal Breakout.** Per DISTILLED
-LEARNINGS after Run 151, every prior reference-level construction is
-either a ROLLING statistic recomputed every single bar (every moving
-average, dispersion band, or rolling-extremes band — Donchian/Keltner/BB/
-VWAP/Linear Regression Channel) or a CALENDAR-ANCHORED level updated once
-per fixed period (Pivot Points, Run 146; Opening Range Breakout, Run 147).
-Williams Fractal is mechanically distinct from both: it is a SPARSE,
-EVENT-CONFIRMED local-extremum detector with a fixed confirmation lag — a
-bar at index j is a confirmed swing high iff its high is the strict max of
-the centered `2n+1`-bar window `[j-n, j+n]`, but that fact is only
-knowable `n` bars later (once the n bars after j have printed), so the
-reference level updates only at sparse, irregularly-spaced confirmation
-events rather than every bar or every calendar boundary — no prior family
-has an update cadence driven by a local-extremum confirmation event.
-Mechanic (long-only, mirroring Donchian's breakout framing for direct
-comparability): BUY on close crossing above the last confirmed fractal
-swing high; exit (SELL) on close crossing below the last confirmed
-fractal swing low. Long-only, exchange-side 2%/4% SL/TP unchanged
-throughout. Standalone class in `research/experiments/williams_fractal.py`
-(`WilliamsFractalBreakoutStrategy`), not registered in
-`app/strategies/registry.py`, no production files touched. Swept 3 TFs
-(15m/1h/4h) × 3 fractal half-windows (`n_bars` ∈ {2, 3, 5}, i.e. the
-classic 5-bar fractal plus a tighter 5-bar and a wider 11-bar variant) = 9
-configs, same train (2026-07-17→2026-10-16) / test (2026-10-16→2026-12-15)
-split as the self-correction check, same 8-symbol universe, fees 7.5bps,
-slippage 4bps. A lock-disabled diagnostic (`RiskConfig(adaptive_enabled=
-False, auto_pause_enabled=False)`) was run for all 9 configs up front,
-anticipating the whipsaw-starvation pattern already seen for several fast
-or frequently-firing families.
-
-| TF | n_bars | PROD TRAIN pf | n | PROD TEST pf | n | DIAG TRAIN pf | n | DIAG TEST pf | n |
-|----|--------|--------------|-----|--------------|-----|--------------|------|--------------|------|
-| 15m | 2 | 0.0   | 2  | 0.0   | 0  | 0.675 | 1773 | 0.447 | 1092 |
-| 15m | 3 | n/a   | 1  | 0.322 | 11 | 0.777 | 1379 | 0.453 | 802  |
-| 15m | 5 | 0.394 | 28 | 0.402 | 52 | 0.783 | 988  | 0.430 | 558  |
-| 1h  | 2 | 0.0   | 0  | 0.291 | 7  | 0.965 | 525  | 0.415 | 306  |
-| 1h  | 3 | 0.388 | 17 | 0.282 | 15 | 0.951 | 410  | 0.523 | 229  |
-| 1h  | 5 | 0.731 | 43 | 0.250 | 28 | 1.018 | 302  | 0.421 | 167  |
-| 4h  | 2 | 0.851 | 68 | 0.130 | 14 | 0.936 | 172  | 0.202 | 95   |
-| 4h  | 3 | 0.995 | 68 | 0.119 | 26 | 0.916 | 128  | 0.227 | 71   |
-| 4h  | 5 | 1.027 | 76 | 0.298 | 29 | 0.960 | 87   | 0.218 | 46   |
-
-**Result: 0/9 cleared both OOS bars, and no config — production OR
-lock-disabled diagnostic — even cleared the TRAIN-side bar alone.** The
-best production train result (4h, `n_bars=5`, PF 1.027/n=76) is just over
-breakeven but still short of the 1.1 floor, and its own ample-sample
-diagnostic (PF 0.96/n=87, nearly double the production sample) sits
-*below* even that — confirming the production number was a lock-selected
-luckier subset of trades, not real edge, the same unmasking pattern
-already seen for EMV (Run 148). The diagnostic sweep's single highest train PF anywhere is
-1.018 (1h, `n_bars=5`, n=302) — short of the floor even on a very ample
-sample. 15m is a partial "signal barely fires" case under production risk
-(`n_bars=2`: TRAIN n=2; `n_bars=3`: TRAIN n=1) matching the pattern
-already documented for several fast-whipsaw families, but even the
-lock-disabled 15m diagnostics (n=988-1773) never exceed train PF 0.783.
-Every TF/`n_bars` combination's diagnostic train PF sits in a tight
-0.675-1.018 band — the narrowest, most consistently-sub-floor spread of
-any family tested so far, and the cleanest "no train-side support
-anywhere, confirmed on ample samples" reject since classic Pivot Points
-(Run 146). $100/$1000 P&L: every test-side config with trades is negative
-(worst 15m `n_bars=2` diagnostic at -1.07%/-$10.7 per $100/$1000;
-production-side worst is 4h `n_bars=2` at -10.4%/-$104 per $100/$1000 on
-a thin n=14 sample).
-
-**Decision: reject**, all 9 configs `reject` — see
-`research/decisions.jsonl` for the per-config entries with full rationale,
-including the lock-disabled diagnostic numbers. Generalizes the
-over-arbitraged-at-7.5bps finding to a reference level with a
-fundamentally different UPDATE CADENCE (sparse, event-confirmed,
-fixed-lag) than every rolling or calendar-anchored level tried before it
-— the cadence a level updates on doesn't matter any more than its shape,
-input, or anchoring already didn't.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed** (unchanged — no production code touched this run, only
-`research/` files). `research/rotate_archive.py` run: 236 entries (226 +
-9 Williams Fractal + 1 DCA self-correction), still under the 250-entry
-rotation trigger, no-op this run. Memory-hygiene: `RESEARCH_LOG.md`
-DISTILLED LEARNINGS block got one new one-line family entry (42nd) plus a
-generalization clause closing the update-cadence axis (rolling/
-calendar-anchored/event-confirmed); headline run/config counts bumped to
-152/~831/42; "Where this programme stands" family count corrected to 42
-(had drifted stale at 35 since an earlier pass). File-size housekeeping:
-Run 137-151 had grown to 15 full run-sections (at the "~15 runs kept in
-full" floor) and Run 152 would have pushed it to 16, so moved Run 137
-(Ultimate Oscillator Band Cross) into
-`research/archive/log-2026-12-07_run137.md.gz` (byte-match verified
-before replacing it with a stub), keeping Run 138-152 at the floor. No
-production code or default params changed; no revert needed.
-
-Honesty over optimism: a 42nd consecutive mechanically-distinct-family
-reject — the cleanest "no train-side support anywhere" result since Run
-146, with a production-side nominal train-clearer unmasked as lock
-artifact by its own diagnostic — plus a 30th consecutive non-reversing
-self-correction check. Zero surviving candidates anywhere in the
-programme beyond the already-shipped DCA dip-buy feature.
+2026-12-15, Williams Fractal Breakout (42nd strategy family) + DCA
+self-correction (30th check), decisive reject / no reversal -- 0/9, no
+config (production or lock-disabled diagnostic) cleared train PF>1.1 at
+any TF/n_bars; best production train config (4h, n_bars=5, train PF
+1.027/n=76) unmasked by its own ample-sample diagnostic (PF 0.96/n=87)
+as lock-selected luck, not edge. 30th self-correction check: no
+reversal, sign unchanged both sides. Full detail archived verbatim.
 
 ## Run 153 — 2026-12-15, Volume Profile POC Mean Reversion (43rd strategy family), decisive reject
 
@@ -3056,3 +2965,137 @@ reversal: the shipped default still shows a small, consistent, but
 economically trivial positive edge on the most recent data. Zero
 surviving candidates anywhere in the programme beyond the already-shipped
 DCA dip-buy feature.
+
+## Run 167 — 2026-12-25, NR Inside-Bar Volatility-Contraction Breakout (55th strategy family), decisive reject (second same-day firing)
+
+**Housekeeping.** Scheduled firing (nightly routine), fresh container,
+~12 hours after Run 166's firing the same calendar day. `git status`
+clean, local `main` already matched `origin/main` at Run 166's commit
+(`beab39c`) — no stale-ref resync needed. Built backend venv fresh
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`);
+full test suite baseline confirmed passing (107 passed) before any
+change, matching Run 166's baseline exactly.
+
+**Memory check (per top-of-file mandate).** Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` (224 active
+entries pre-run): 54 strategy families closed as of Run 166, DCA
+self-correction last genuine check Run 166 (2026-12-25, 35th check), next
+actionable date 2026-12-27 — **not yet due**. Per the standing
+"new-family research when self-correction isn't due" pattern (precedent:
+Run 159/160/163/164/165), this run opened a new strategy family only, no
+self-correction re-check.
+
+**Research (new family).** Surveyed the 54 closed families for an unused
+construction axis. Every prior "reference level" family either aggregates
+extremes across a whole rolling window (Donchian: rolling max/min of every
+bar's high/low) or requires future bars to confirm a centered local
+extremum with a fixed, non-zero lag (Williams Fractal, Run 152: known only
+n bars after the fact). Picked **NR (Narrow-Range) Inside-Bar Volatility-
+Contraction Breakout** — the first construction to select a single
+reference bar by RANKING bars' OWN RANGE within a trailing window, with
+ZERO confirmation lag:
+
+    range[j] = high[j] - low[j]
+    bar j is an NR bar  <=>  range[j] == min(range[j-lookback+1 .. j])
+    (knowable the instant bar j closes -- no future bars needed)
+    ref_high, ref_low <- forward-filled high/low of the most recent NR bar
+    BUY  when close crosses UP through ref_high
+    SELL when close crosses DOWN through ref_low (exit)
+
+This generalizes the classic "inside bar" (lookback=2, today's range fully
+inside yesterday's) to the single tightest bar among the last `lookback`
+bars. Distinct from Donchian (which aggregates ALL bars' highs/lows in the
+window, not one bar's own range), Williams Fractal (same-family "select a
+specific bar" idea, but confirmed only with a FIXED LAG via a centered
+window — NR has zero lag since a bar's own range needs no future
+confirmation), Renko (price-grid, discards time axis entirely), Zigzag
+(percentage-retracement-confirmed pivots on raw price, not a range-
+ranking rule) and Engulfing (two-bar body-containment comparison, not a
+range-ranking selection over an N-bar window). Long-only, exchange-side
+2%/4% SL/TP unchanged. Standalone class in
+`research/experiments/nr_inside_bar_breakout.py`
+(`NarrowRangeBreakoutStrategy`), not registered in
+`app/strategies/registry.py`. Swept 3 TFs (15m/1h/4h) x 3 lookback
+widths (4/7/10, where 7 is the classic "NR7") = 9 configs, train
+2026-07-28→2026-10-26 / test 2026-10-26→2026-12-25 (same windows as Run
+166 — this is a second firing the same calendar day, so the anchor date
+is unchanged), same 8-symbol universe, fees 7.5bps, slippage 4bps.
+Evaluated under both production risk defaults (adaptive probation ON)
+and, as a diagnostic only (never shipped, never changes the production
+decision — same convention as every prior family), with the probation
+lock disabled.
+
+| TF | lookback | PROD TRAIN pf/n | PROD TEST pf/n | DIAG TRAIN pf/win%/n | DIAG TEST pf/win%/n |
+|----|----------|------------------|------------------|------------------------|------------------------|
+| 15m | 4  | 0.0/0   | 0.0/0   | 0.469/21.56/4837 | 0.528/25.02/3029 |
+| 15m | 7  | 0.0/0   | 0.0/0   | 0.504/21.40/4210 | 0.550/24.23/2608 |
+| 15m | 10 | 0.0/0   | 0.0/0   | 0.522/21.25/3816 | 0.546/23.49/2350 |
+| 1h  | 4  | 0.0/0   | 0.0/0   | 0.788/28.29/1262 | 0.558/25.06/830  |
+| 1h  | 7  | 0.0/0   | 0.0/0   | 0.742/25.84/1076 | 0.569/24.66/726  |
+| 1h  | 10 | 0.0/0   | 0.0/0   | 0.729/25.18/949  | 0.538/21.68/655  |
+| 4h  | 4  | 0.0/0   | 0.795/7 | 0.842/29.55/379  | 0.638/25.89/224  |
+| 4h  | 7  | 0.0/0   | 0.550/20| 0.734/27.88/312  | 0.748/28.43/197  |
+| 4h  | 10 | 1.346/5 | 0.985/25| 0.774/28.79/264  | 0.868/32.57/175  |
+
+**Result: 0/9 under production risk, 0/9 in the diagnostic.** This is the
+cleanest total-starvation reject since Fisher Transform/Force Index/RVI
+(Run 134/136/143): the fast whipsaw NR entry starves 15m and 1h to full
+production TRAIN+TEST n=0 at every lookback tried, and the lock-disabled
+diagnostics (ample samples throughout, n=655-4837) confirm this is not a
+lock artifact — train PF never exceeded 0.788 (1h/lookback=4), test PF
+never exceeded 0.569, at any 15m/1h config. 4h fired only thinly under
+production risk (n=0-25); the one config with any train-side trades at
+all (lookback=10, train PF 1.346/n=5) is unmasked as lock-selected luck
+by its own ample-sample diagnostic (train PF 0.774/n=264, still well
+under the 1.1 floor) — logged `noise`, not a win, consistent with the
+no-curve-fitting mandate (a 5-trade sample cannot support a decision
+either way). No config anywhere in the sweep — production or diagnostic —
+ever reached an adequate sample with train PF>1.1. All 9 entries logged to
+`decisions.jsonl` (8 `reject`, 1 `noise` for the thin 4h/lookback=10
+production train sample).
+
+**Generalization.** Closes the "zero-confirmation-lag reference level"
+cell: whether a swing/reference level is an aggregate across a whole
+window (Donchian), a lagged centered-extremum confirmation (Williams
+Fractal), or a same-bar, zero-lag range-ranking selection (NR Inside-Bar,
+this run), the construction fails identically at 7.5bps fees. Updated
+DISTILLED LEARNINGS (55th family entry; generalization count bumped
+54/54 → 55/55).
+
+**Self-correction (top-of-file mandate, general).** Re-checked git
+log/status: clean history through Run 166's commit, no un-pushed or
+reverted work pending. Re-checked for the Run 37 security-incident
+pattern (disguised C2 loader + VS Code auto-run trigger): no `.vscode/`
+anywhere in the repo, no `eval(` under `public/` — still remediated. DCA
+self-correction check itself was not due this run (next actionable
+2026-12-27, set by Run 166) — not re-run, per the standing dual-task
+pattern (only re-run when due).
+
+**Tests.** No production code was touched this run, only `research/`
+files — `backend/app/` and `backend/tests/` are unmodified, so the full
+pytest suite was not re-run beyond the pre-run baseline (`cd backend &&
+.venv/bin/python -m pytest` → **107 passed, 0 failed**, confirmed before
+any research work this run, matching Run 166's baseline exactly); would
+have been required and must pass before any code/param change, per the
+AUTO-IMPROVE mandate, had one been made.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 NR Inside-Bar
+Breakout entries, now at 233 active entries, still under
+`rotate_archive.py`'s 250-entry trigger (ran it this run — "233 entries,
+no rotation needed"). `RESEARCH_LOG.md`: headline run count bumped to 167
+(~960 configs); file-size housekeeping performed this run — Run 152-166
+had reached 15 full run-sections (the "~15 runs kept in full" floor) and
+adding Run 167 would have pushed it to 16, so moved Run 152 (Williams
+Fractal Breakout) into `research/archive/log-2026-12-15_run152.md.gz`
+(byte-match verified before replacing it with a stub), keeping Run
+153-167 at the floor. File remains well over the ~40KB soft guideline
+(driven mainly by the now-55-family-long DISTILLED LEARNINGS block
+itself, which cannot shrink without losing durable conclusions) — noted
+again as a standing, not-yet-addressed gap, same observation as Run
+139-166. No production code or default params changed; no revert needed.
+
+Honesty over optimism: a 55th consecutive mechanically-distinct-family
+reject, and the cleanest total-starvation shape (both fast TFs fully
+starved to zero production trades at every param) since the Fisher
+Transform/Force Index/RVI cluster. Zero surviving candidates anywhere in
+the programme beyond the already-shipped DCA dip-buy feature.
