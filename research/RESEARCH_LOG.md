@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**167 runs, ~960 configs, one standing positive finding (DCA dip-buy,
+**168 runs, ~969 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 153-167 are below in full (Run 152
+archived" stub sections below); Run 154-168 are below in full (Run 153
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 167 runs / ~960
+**Headline: no robust, generalizing edge has been found in 168 runs / ~969
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -512,6 +512,37 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   train PF 1.346/n=5) unmasked as lock-selected luck by its own
   ample-sample diagnostic (train PF 0.774/n=264, still under 1.1) —
   logged `noise`, not a win.
+- **Raw Rate-of-Change (ROC) Threshold Crossover** (Run 168, first
+  construction to use a SINGLE, UNBLENDED, UNSMOOTHED raw percent
+  rate-of-change at one period as the primary signal, read via a
+  MAGNITUDE-THRESHOLD crossing — distinct from TRIX's [Run 135]
+  smoothed-ROC zero-cross, Coppock's [Run 139] sum-of-two-ROCs then
+  WMA-smoothed, KST's [Run 162] blend-of-four-smoothed-ROCs, and Jerk's
+  [Run 165] ROC-of-ROC 2nd derivative — this is the first ROC-family
+  member with NO smoothing stage anywhere): BUY when ROC(period) crosses
+  up through +entry_thresh%, exit on crossing back down through
+  +exit_thresh% (0.0%). 0/9, but the MOST adequately-sampled train-side
+  nominal clears of any recent family (5/9): headline train-clears/
+  test-craters pair at 1h period=20/entry=5.0% (train PF 1.858/n=91, the
+  sweep's best train PF, confirmed not a lock artifact by a matching
+  diagnostic train PF 1.862/n=91) → test PF 0.618/n=71; 4 more configs
+  (15m 10/2.0%, 1h 14/3.0%, 1h 10/2.0%, 4h 20/5.0%) showed the identical
+  shape, two of them (1h 14/3.0%, 1h 10/2.0%) with the probation lock
+  starving their test side to n=11/n=2 at PF=0.0 — decisively bad, not
+  an ambiguous thin-sample near-miss, so logged `reject` not `noise`.
+
+**Generalization (56/56 families):** also now independent of whether a
+rate-of-change primitive is smoothed before being read (TRIX), summed/
+blended across several independently-parameterized periods before being
+read (Coppock/KST), differenced against its own lag into a genuine 2nd
+derivative (Jerk), or used completely RAW at a single period with a
+MAGNITUDE-THRESHOLD crossing rather than any zero-line or signal-line
+cross (ROC Threshold Crossover, Run 168, the first ROC-family member
+with zero smoothing anywhere in its construction) — the
+train-clears/test-craters failure mode reproduces identically at 7.5bps
+fees, and threshold-crossing framing produced the most adequately-sampled
+train-side nominal clears (5/9) of any recent family without any of them
+surviving the held-out test.
 
 **Generalization (55/55 families):** also now independent of whether a
 reference level is selected by aggregating extremes across a whole
@@ -997,7 +1028,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-55 strategy families (full list with one-line results in the "Closed —
+56 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -1033,7 +1064,9 @@ pattern; **Run 167 (2026-12-25, a second same-day firing) found the
 self-correction check not yet due (next actionable 2026-12-27, per Run
 166's note) and opened a 55th family [NR Inside-Bar Breakout] instead,
 per the standing "new-family research when self-correction isn't due"
-pattern**) **and the top-of-file
+pattern; **Run 168 (2026-12-26) likewise found the check not yet due
+(next actionable 2026-12-27, unchanged from Run 167's note) and opened a
+56th family [Raw ROC Threshold Crossover] instead**) **and the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
 outcome — do not invent recombinations of already-closed axes to manufacture
@@ -1341,116 +1374,18 @@ any TF/n_bars; best production train config (4h, n_bars=5, train PF
 as lock-selected luck, not edge. 30th self-correction check: no
 reversal, sign unchanged both sides. Full detail archived verbatim.
 
-## Run 153 — 2026-12-15, Volume Profile POC Mean Reversion (43rd strategy family), decisive reject
+## Run 153 — archived (see `research/archive/log-2026-12-15_run153.md.gz`)
 
-**Housekeeping.** Second scheduled firing today. Found HEAD detached at
-`508668b` (Run 152's commit) with local `main` still 3 commits behind at
-`b57fe57` — another instance of the recurring stale-local-ref pattern
-(Run 109/111/119/126/128/129/130/134/144/148/151/152): `git checkout main
-&& git merge --ff-only 508668b` reattached the branch; `origin/main` was
-already at `508668b` (push had succeeded, only the local branch ref was
-stale), so `git push` was a no-op. Built backend venv fresh, full test
-suite confirmed green before any change (107 passed). Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS and the tail of
-`research/decisions.jsonl` (236 active entries) per the standing protocol:
-42 strategy families closed as of Run 152, DCA self-correction next
-actionable date "2026-12-17 or later" — not due yet, so this run is a new
-strategy family test only, no self-correction re-check.
-
-**Research (new family): Volume Profile Point-of-Control (POC) Mean
-Reversion.** Per DISTILLED LEARNINGS after Run 152, every prior volume
-construction folds volume into a TIME-ORDERED per-bar operation: direction
--only cumulative sum (OBV), close-location-weighted sum (CMF), a bounded
-RSI-style ratio (MFI), raw multiplication by price delta (Force Index),
-division of a price-displacement term by a volume-density term (EMV), a
-conditionally/unconditionally updated cumulative index (NVI/VPT), or a
-running volume-weighted MEAN of price (VWAP). Volume Profile POC is
-mechanically distinct: it discards time ordering within a rolling lookback
-window entirely and builds a cross-sectional histogram of volume BY PRICE
-LEVEL (bin typical price `(H+L+C)/3` into 20 equal-width bins spanning the
-window's own min/max, sum volume per bin), then reads the MODE of that
-distribution — the bin with the most traded volume — rather than any mean,
-extreme, or moving-average-derived center line. Mechanic (long-only mean
-reversion, mirroring the fade framing of mean_reversion/VWAP-Band/BB): BUY
-when close trades more than `dev_pct` below the current rolling POC (price
-has drifted into a low-volume node, away from the level where the most
-volume transacted); exit (SELL) when close crosses back up through POC.
-Long-only, exchange-side 2%/4% SL/TP unchanged throughout. Standalone
-class in `research/experiments/volume_profile_poc.py`
-(`VolumeProfilePOCReversionStrategy`), not registered in
-`app/strategies/registry.py`, no production files touched. Swept 3 TFs
-(15m/1h/4h) × 3 (lookback, dev_pct) pairs ({50,1.5}, {100,1.5}, {50,2.5})
-= 9 configs, same train (2026-07-17→2026-10-16) / test
-(2026-10-16→2026-12-15) split as every recent run, same 8-symbol universe,
-fees 7.5bps, slippage 4bps. A lock-disabled diagnostic
-(`RiskConfig(adaptive_enabled=False, auto_pause_enabled=False)`) was run
-for all 9 configs up front, anticipating the whipsaw-starvation pattern
-already seen for several mean-reversion-style families.
-
-| TF  | lookback | dev% | PROD TRAIN pf | n   | PROD TEST pf | n   | DIAG TRAIN pf | n   | DIAG TEST pf | n   |
-|-----|----------|------|---------------|-----|--------------|-----|---------------|-----|---------------|-----|
-| 15m | 50       | 1.5  | 0.824         | 153 | 0.906        | 66  | 0.685         | 592 | 0.736         | 776 |
-| 15m | 100      | 1.5  | 0.930         | 245 | 0.578        | 88  | 0.746         | 605 | 0.698         | 787 |
-| 15m | 50       | 2.5  | 0.745         | 158 | 0.889        | 170 | 0.749         | 221 | 0.940         | 373 |
-| 1h  | 50       | 1.5  | 0.771         | 122 | 0.923        | 39  | 0.904         | 474 | 0.604         | 559 |
-| 1h  | 100      | 1.5  | 1.005         | 261 | 0.717        | 78  | 0.976         | 455 | 0.629         | 574 |
-| 1h  | 50       | 2.5  | 0.897         | 162 | 0.625        | 121 | 1.072         | 292 | 0.605         | 404 |
-| 4h  | 50       | 1.5  | n/a           | 0   | 0.548        | 60  | 1.118         | 334 | 0.581         | 382 |
-| 4h  | 100      | 1.5  | n/a           | 0   | 0.346        | 32  | 1.006         | 284 | 0.586         | 462 |
-| 4h  | 50       | 2.5  | n/a           | 0   | 0.530        | 56  | 1.122         | 248 | 0.583         | 327 |
-
-**Result: 0/9 cleared both OOS bars.** All 3 production 4h configs were
-starved to TRAIN n=0 by the adaptive-risk probation lock (the same
-fast-whipsaw-starvation pattern already documented for Run 134/136/143-152
-— the mean-reversion entry here fires often enough on 4h to rack up 6
-consecutive pre-TRAIN losses). The lock-disabled 4h diagnostics, however,
-are this run's headline result: 2 of 3 configs (lookback=50 at both
-dev_pct=1.5 and dev_pct=2.5) nominally clear the train-side PF>1.1 floor on
-an ample sample (PF 1.118/n=334 and 1.122/n=248) — the first time this
-family's train side has cleared the bar at all — but both paired test-side
-diagnostics collapse to 0.581 and 0.583 respectively, the cleanest
-train-clears/test-craters split since EMV (Run 148) and Relative Vigor
-Index (Run 143). No production config at any TF ever approached 1.1 either
-(best 1h/lookback=100, PF 1.005/n=261, itself basically exact breakeven and
-still short of the floor). Win rates sat in the 25-54% band throughout
-(roughly symmetric around 50%, as expected for a pure mean-reversion signal
-with no directional edge) and every test-side config's average return was
-negative except the two thinnest 15m configs' near-zero positive prints
-(dev%=1.5 at $100/$1000: -$0.60/-$6.00 on 1h/lookback=50; worst diagnostic
-print 4h/lookback=100 at -$7.37/-$73.71 on n=462).
-
-**Decision: reject**, all 9 configs `reject` — see
-`research/decisions.jsonl` for the per-config entries with full rationale,
-including the lock-disabled diagnostic numbers. Generalizes the
-over-arbitraged-at-7.5bps finding to volume entering a signal via a
-cross-sectional, time-order-discarding price-DISTRIBUTION statistic (the
-mode of a volume-weighted histogram) rather than any time-ordered per-bar
-operation tried before it — reading "where the most volume traded" instead
-of a running mean/sum doesn't surface edge any better than VWAP, OBV, CMF,
-MFI, Force Index, EMV, NVI, or VPT did.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed** (unchanged — no production code touched this run, only
-`research/` files). `research/rotate_archive.py` run: 245 entries (236 + 9
-Volume Profile POC), still under the 250-entry rotation trigger, no-op
-this run. Memory-hygiene: `RESEARCH_LOG.md` DISTILLED LEARNINGS block got
-one new one-line family entry (43rd) plus a generalization clause closing
-the volume-time-order axis (every per-bar operation vs. a time-order-
-discarding distribution mode); headline run/config counts bumped to
-153/~840/43; "Where this programme stands" family count corrected to 43.
-File-size housekeeping: Run 138-152 had grown to 15 full run-sections (at
-the "~15 runs kept in full" floor) and Run 153 would have pushed it to 16,
-so moved Run 138 (Williams Alligator Fan Cross) into
-`research/archive/log-2026-12-08_run138.md.gz` (byte-match verified before
-replacing it with a stub), keeping Run 139-153 at the floor. No production
-code or default params changed; no revert needed.
-
-Honesty over optimism: a 43rd consecutive mechanically-distinct-family
-reject — and the clearest train-clears/test-craters split in several runs,
-on a construction that for the first time cleared the train-side floor at
-all (2/9 diagnostic configs) only to see the test side collapse just as
-decisively as every prior family's near-misses. Zero surviving candidates
-anywhere in the programme beyond the already-shipped DCA dip-buy feature.
+Volume Profile Point-of-Control (POC) Mean Reversion (43rd strategy
+family, first cross-sectional time-order-discarding volume-weighted
+price-DISTRIBUTION construction, reading the MODE rather than a mean):
+0/9, 4h production configs starved to TRAIN n=0 by the probation lock;
+lock-disabled diagnostics gave the cleanest train-clears/test-craters
+split since EMV/RVI (2/3 4h configs nominally cleared train PF>1.1 on
+ample samples, both collapsed to test PF ~0.58). Moved to archive this
+run purely for file size (byte-match verified before replacing with this
+stub), to hold the "~15 runs kept in full" floor. Every conclusion
+already folded into the DISTILLED LEARNINGS block above.
 
 ## Run 154 — 2026-12-16, Chaikin Oscillator Zero-Line Crossover (44th strategy family), decisive reject
 
@@ -3099,3 +3034,133 @@ reject, and the cleanest total-starvation shape (both fast TFs fully
 starved to zero production trades at every param) since the Fisher
 Transform/Force Index/RVI cluster. Zero surviving candidates anywhere in
 the programme beyond the already-shipped DCA dip-buy feature.
+
+## Run 168 — 2026-12-26, Raw Rate-of-Change (ROC) Threshold Crossover (56th strategy family), decisive reject
+
+**Housekeeping.** Scheduled firing, fresh container. Found HEAD detached
+at `f5a93f0` (Run 167's commit) with local `main` 1 commit behind — the
+same recurring stale-local-ref pattern (Run 109/111/119/126/128/129/130/
+134/144/148/151/152/153): `git checkout main && git merge --ff-only
+f5a93f0` reattached the branch; `origin/main` was already at `f5a93f0`
+(push had succeeded, only the local branch ref was stale), so `git push`
+was a no-op. Built backend venv fresh, full test suite confirmed green
+before any change (107 passed). Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS and the tail of `research/decisions.jsonl` (233
+active entries) per the standing protocol: 55 strategy families closed
+as of Run 167, DCA self-correction next actionable date "2026-12-27 or
+later" (set by Run 167) — not due yet (today is 2026-12-26), so this run
+is a new strategy family test only, per the standing "new-family research
+when self-correction isn't due" pattern. Also re-checked the Run 37
+security-incident pattern (disguised C2 loader + VS Code auto-run
+trigger): no `.vscode/` anywhere in the repo, no `eval(` under `public/`,
+and the only `.woff2` files present are the three legitimately-named
+FontAwesome files (`fa-solid-900`, `fa-brands-400`, `fa-regular-400`) —
+still remediated, no recurrence.
+
+**Research (new family): Raw ROC Threshold Crossover.** Per DISTILLED
+LEARNINGS after Run 167, every momentum/derivative construction tried so
+far applies at least one extra transformation on top of a plain
+period-over-period percent price change before turning it into a signal:
+TRIX (Run 135) takes the ROC of a triple-cascaded EMA; Coppock Curve (Run
+139) sums two independent raw ROCs and WMA-smooths the sum; KST (Run 162)
+blends four independently SMA-smoothed ROC series; ROC Acceleration/
+"Jerk" (Run 165) differences a ROC series against its own lag (a genuine
+2nd derivative). None of the 55 closed families tests a SINGLE,
+UNBLENDED, UNSMOOTHED raw ROC at one period as the primary signal, read
+via a MAGNITUDE-THRESHOLD crossing (rather than a zero-line cross, a
+signal-line cross, or a sum-of-independents). This run closes that gap
+directly: `ROC(p) = (close[i]/close[i-p] - 1) * 100`, the simplest
+possible momentum primitive, with NO smoothing stage anywhere in its
+construction. Entry/exit (long-only, mirroring the BTC Lead-Lag
+Spillover framing of Run 155 but applied to the symbol's own price
+series): BUY when ROC(period) crosses up through `+entry_thresh%`, exit
+(SELL) when it crosses back down through `+exit_thresh%` (fixed at 0.0%
+throughout, giving hysteresis against the entry threshold itself).
+Exchange-side 2%/4% SL/TP unchanged throughout. Standalone class in
+`research/experiments/roc_threshold_crossover.py`
+(`ROCThresholdCrossoverStrategy`), not registered in
+`app/strategies/registry.py`, no production files touched. Swept 3
+(period, entry_thresh%) pairs — (14, 3.0%), (10, 2.0%), (20, 5.0%) — x 3
+TFs (15m/1h/4h) = 9 configs, train 2026-07-29→2026-10-27 / test
+2026-10-27→2026-12-26 (today), standard 8-symbol universe, fees 7.5bps,
+slippage 4bps. Both production risk settings and a lock-disabled
+diagnostic (`adaptive_enabled=False, auto_pause_enabled=False`) run per
+config, per established precedent for fast-whipsaw-prone entries.
+
+**Results (full sweep):**
+
+| TF  | period/entry | PROD TRAIN pf | n   | PROD TEST pf | n   | DIAG TRAIN pf | n   | DIAG TEST pf | n   |
+|-----|---------------|---------------|-----|--------------|-----|---------------|-----|---------------|-----|
+| 15m | 14 / 3.0%     | 1.019         | 124 | 0.225        | 96  | 0.840         | 220 | 0.572         | 181 |
+| 15m | 10 / 2.0%     | 1.280         | 175 | 0.443        | 143 | 0.951         | 365 | 0.766         | 358 |
+| 15m | 20 / 5.0%     | 0.681         | 80  | 0.187        | 60  | 0.686         | 84  | 0.189         | 65  |
+| 1h  | 14 / 3.0%     | 1.530         | 176 | 0.0          | 11  | 1.236         | 202 | 0.546         | 177 |
+| 1h  | 10 / 2.0%     | 1.181         | 182 | 0.0          | 2   | 0.848         | 326 | 0.764         | 259 |
+| 1h  | 20 / 5.0%     | **1.858**     | 91  | 0.618        | 71  | 1.862         | 91  | 0.766         | 85  |
+| 4h  | 14 / 3.0%     | 0.927         | 54  | 0.407        | 41  | 0.918         | 112 | 0.641         | 112 |
+| 4h  | 10 / 2.0%     | 0.530         | 23  | 0.683        | 43  | 0.989         | 164 | 0.658         | 142 |
+| 4h  | 20 / 5.0%     | 1.130         | 51  | 0.473        | 35  | 1.229         | 74  | 0.397         | 61  |
+
+**Result: 0/9 cleared both OOS bars.** Five of nine production configs
+nominally cleared the train-side PF>1.1 floor on an adequate sample
+(15m 10/2.0%, 1h 14/3.0%, 1h 10/2.0%, 1h 20/5.0%, 4h 20/5.0%) — the most
+train-side support any family has shown since Zigzag (Run 164) — and
+every one of them failed on test. The headline train-clears/test-craters
+pair is 1h/period=20/entry=5.0% (train PF 1.858/n=91, the sweep's best
+train PF and best win% at 50.55%, confirmed not a lock artifact by its
+matching lock-disabled diagnostic train PF 1.862/n=91) → test PF
+0.618/n=71, an ample and decisive collapse. 4h/20/5.0% shows the
+identical shape at lesser magnitude (train 1.130/n=51 → test 0.473/n=35).
+15m/10/2.0% also train-clears (1.280/n=175) → test collapses to
+0.443/n=143. The two 1h/3% and 1h/2% (period=14, period=10) configs
+nominally train-clear (1.530/n=176 and 1.181/n=182) but their test
+windows were starved to a handful of trades by the probation lock
+(n=11, n=2) with PF=0.0 on both — too thin to be a trade-count-floor
+ambiguity (a PF of exactly 0.0 is already a decisive failure, not a
+near-miss that could flip with more data), so logged `reject` rather
+than `noise`. The three remaining configs (15m 14/3.0%, 15m 20/5.0%, 4h
+10/2.0%) never reached the train-side floor at an adequate sample at
+all. Win rates stayed in the 0-51% band throughout, and every test-side
+$100/$1000 print was negative except the two thinnest 1h configs' tiny
+near-zero prints (1h/14/3.0% at -$0.0206/-$0.206; 1h/10/2.0% at
+-$0.0042/-$0.042).
+
+**Decision: reject**, all 9 configs `reject` — see
+`research/decisions.jsonl` for the per-config entries with full
+rationale, including the lock-disabled diagnostic numbers. Closes the
+"single unsmoothed raw ROC via magnitude-threshold crossing" cell of the
+momentum-primitive matrix: whether a rate-of-change primitive is smoothed
+before thresholding (TRIX), summed/blended across periods before
+thresholding (Coppock/KST), differenced against its own lag (Jerk), or
+used completely raw at a single period with a magnitude threshold instead
+of a zero/signal-line cross (this run), the train-clears/test-craters
+failure mode reproduces identically at 7.5bps fees — and this run in
+particular shows that threshold-crossing framing doesn't help either,
+despite producing more adequately-sampled train-side nominal clears
+(5/9) than most prior single-ROC-based families managed.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged — no production code touched this run, only
+`research/` files). `research/rotate_archive.py` run: 242 entries (233 +
+9 ROC Threshold Crossover), still under the 250-entry rotation trigger,
+no-op this run. Memory-hygiene: `RESEARCH_LOG.md` DISTILLED LEARNINGS
+block got one new one-line family entry (56th) plus a generalization
+clause closing the raw-unsmoothed-threshold-crossing cell of the
+momentum-primitive matrix; headline run/config counts bumped to
+168/~969/56; "Where this programme stands" family count corrected to 56.
+File-size housekeeping: Run 153-167 had reached 15 full run-sections (the
+"~15 runs kept in full" floor) and adding Run 168 would have pushed it to
+16, so moved Run 153 (Volume Profile POC Mean Reversion) into
+`research/archive/log-2026-12-15_run153.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 154-168 at the floor. File
+remains well over the ~40KB soft guideline (driven mainly by the
+now-56-family-long DISTILLED LEARNINGS block itself, which cannot shrink
+without losing durable conclusions) — noted again as a standing,
+not-yet-addressed gap, same observation as Run 139-167. No production
+code or default params changed; no revert needed.
+
+Honesty over optimism: a 56th consecutive mechanically-distinct-family
+reject — and, notably, the sweep with the MOST adequately-sampled
+train-side nominal clears (5/9) of any recent family, all five still
+collapsing decisively out-of-sample. Zero surviving candidates anywhere
+in the programme beyond the already-shipped DCA dip-buy feature.
