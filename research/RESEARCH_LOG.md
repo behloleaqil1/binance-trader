@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**168 runs, ~969 configs, one standing positive finding (DCA dip-buy,
+**169 runs, ~978 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 154-168 are below in full (Run 153
+archived" stub sections below); Run 155-169 are below in full (Run 154
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 168 runs / ~969
+**Headline: no robust, generalizing edge has been found in 169 runs / ~978
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -39,7 +39,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 53 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 57 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -530,6 +530,37 @@ nothing lost here, only narrative repetition trimmed (condensed Run 136):
   shape, two of them (1h 14/3.0%, 1h 10/2.0%) with the probation lock
   starving their test side to n=11/n=2 at PF=0.0 — decisively bad, not
   an ambiguous thin-sample near-miss, so logged `reject` not `noise`.
+- **Volume Z-Score Climax Reversal** (Run 169, first construction to
+  normalize VOLUME ITSELF via a rolling z-score of raw traded volume —
+  distinct from every prior volume family's magnitude-scaling [Force
+  Index/EMV/CMF/MFI], cumulative-index [OBV/NVI/VPT/Chaikin-ADL], MA-
+  weighting [VWMA], trend-reset accumulator [Klinger VO], or
+  volume-weighted price-distribution mode [Volume Profile POC]; z-score
+  normalization itself was previously only applied to a BTC/alt price
+  ratio [Pairs Mean Reversion]): BUY on a down candle whose volume
+  z-score exceeds +z_thresh (climax exhaustion, no wick-geometry
+  component, distinct from Capitulation Wick Reversal), exit on close
+  crossing back above a short SMA(5). 0/9, the cleanest "no train-side
+  support anywhere" reject since KST (Run 162) — no config, production
+  or lock-disabled diagnostic, ever nominally cleared train PF>1.1 at any
+  TF/z_thresh (best adequate-sample train PF 0.92@15m/z=3.0, n=36; best
+  diagnostic train PF 0.714@1h/z=2.5, n=381); 15m/z=2.0 was starved to
+  full production TRAIN+TEST n=0 by the probation lock, and 15m/z=2.5
+  produced a too-thin (n=6/8) pair logged `noise` despite an eye-catching
+  test PF of 3.392.
+
+**Generalization (57/57 families):** also now independent of whether a
+volume-derived statistic is scaled against price change (Force Index/
+EMV/CMF/MFI), accumulated cumulatively (OBV/NVI/VPT/ADL), used as an MA
+weight (VWMA), run through a trend-conditioned reset accumulator
+(Klinger VO), binned by price level (Volume Profile POC), or
+normalized against its OWN time-series distribution via a z-score
+(Volume Z-Score Climax Reversal, Run 169) — every way of folding volume
+into a signal now fails identically at 7.5bps fees; this closes the
+volume-construction matrix a second time (first closed, for the
+magnitude/cumulative/weighting/reset/binning cells, at Run 157) with the
+one remaining normalization scheme (self-referential z-score) added and
+rejected.
 
 **Generalization (56/56 families):** also now independent of whether a
 rate-of-change primitive is smoothed before being read (TRIX), summed/
@@ -1387,98 +1418,13 @@ run purely for file size (byte-match verified before replacing with this
 stub), to hold the "~15 runs kept in full" floor. Every conclusion
 already folded into the DISTILLED LEARNINGS block above.
 
-## Run 154 — 2026-12-16, Chaikin Oscillator Zero-Line Crossover (44th strategy family), decisive reject
+## Run 154 — archived (see `research/archive/log-2026-12-16_run154.md.gz`)
 
-**Setup.** Chaikin Oscillator = EMA_fast(AD) - EMA_slow(AD), where AD is
-the Accumulation/Distribution Line: `ad[i] = ad[i-1] + clv[i]*volume[i]`,
-`clv[i] = ((close[i]-low[i])-(high[i]-close[i]))/(high[i]-low[i])`. Fills
-the one cell Run 151's volume-construction-matrix closure never covered:
-a close-location-value (CLV) weighted magnitude — already used by CMF/MFI
-(Run 123/133), but only inside their bounded RATIO-OF-SUMS form — combined
-CUMULATIVELY and UNCONDITIONALLY every bar instead (like OBV/NVI/VPT's
-form, but with CLV magnitude instead of sign-only/raw-delta/percent-
-return). The oscillator read is also novel: every prior cumulative-index
-family (OBV/NVI/VPT) traded a single-line-vs-own-SMA crossover; Chaikin
-instead takes a MACD-style DUAL-EMA spread of two different periods
-applied to that cumulative index. Entry/exit: BUY when the spread crosses
-up through zero, exit (SELL) on crossing back down. Long-only. Swept 3
-period pairs (classic 3/10, slower 5/20, faster 2/5) x 3 TFs (15m/1h/4h) =
-9 configs, same sweep shape as every single-family run in this programme.
-Exchange SL/TP/daily-loss-halt/drawdown-kill-switch/position caps all
-untouched. Standalone research class in
-`research/experiments/chaikin_oscillator.py`, not registered in
-`app/strategies/registry.py`. Train 2026-07-18→2026-10-17, test
-2026-10-17→2026-12-16 (today), standard 8-symbol universe, 7.5bps fees,
-4bps slippage. Both production risk settings and a lock-disabled
-diagnostic (adaptive_enabled=False, auto_pause_enabled=False) run per
-config, per established precedent for fast-whipsaw-prone entries.
-
-**Results (full sweep):**
-
-| TF  | fast/slow | PROD TRAIN pf | n  | PROD TEST pf | n  | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
-|-----|-----------|---------------|----|--------------|----|---------------|------|--------------|------|
-| 15m | 3/10      | 0.0           | 0  | 0.0          | 0  | 0.477         | 4157 | 0.384        | 2720 |
-| 15m | 5/20      | 0.0           | 0  | 0.0          | 0  | 0.568         | 2284 | 0.377        | 1445 |
-| 15m | 2/5       | 0.0           | 0  | 0.0          | 0  | 0.379         | 7224 | 0.364        | 4777 |
-| 1h  | 3/10      | 0.0           | 0  | 0.0          | 0  | 0.645         | 1049 | 0.396        | 679  |
-| 1h  | 5/20      | 0.654         | 25 | 0.188        | 15 | 0.749         | 544  | 0.368        | 363  |
-| 1h  | 2/5       | 0.0           | 0  | 0.0          | 0  | 0.662         | 1812 | 0.439        | 1181 |
-| 4h  | 3/10      | 0.0           | 0  | 0.01         | 16 | 0.915         | 238  | 0.351        | 191  |
-| 4h  | 5/20      | 0.984         | 55 | 0.359        | 36 | 1.033         | 119  | 0.469        | 98   |
-| 4h  | 2/5       | 0.0           | 0  | 0.0          | 0  | 0.866         | 416  | 0.42         | 304  |
-
-0/9 cleared both OOS bars, all 9 logged `reject` — the cleanest reject of
-the volume category yet: unlike Volume Profile POC (Run 153) or EMV (Run
-148), no config here, production or lock-disabled diagnostic, even
-*nominally* clears train PF>1.1 anywhere in the sweep. 15m was starved to
-full TRAIN+TEST n=0 at every param pair by the adaptive-risk probation
-lock (precedent: Run 134/136/143-153's fast-whipsaw starvation pattern);
-1h and 4h also starved on fast=3/10 and fast=2/5 (and 4h fast=3/10's TEST
-still fired 16 trades at a near-total-loss PF of 0.01). Lock-disabled
-diagnostics on ample samples (n=119-7224) confirm this isn't a lock
-artifact: train PF never exceeded 1.033 (4h fast=5/slow=20, n=119 — the
-sweep's best diagnostic config, still 7pp short of the 1.1 floor) and that
-same config's diagnostic test PF collapsed to 0.469. The best production
-config (4h fast=5/slow=20, the only one with ample samples on both sides
-and no lock starvation: train n=55, test n=36) sat at train PF 0.984 →
-test PF 0.359. Win rates stayed in the 6-31% band throughout — the lowest
-range of any volume family tested, and every test-side $100/$1000 print
-was flat-to-negative (best 1h fast=5/slow=20 at -$0.0183/-$0.183; worst
-15m fast=2/5 diagnostic-only, not production-tradeable).
-
-**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
-the per-config entries with full rationale, including the lock-disabled
-diagnostic numbers. Closes the CLV-cumulative cell Run 151's matrix
-closure left open, and with it every mechanically distinct way of folding
-CLV-weighted volume into a signal tried so far (ratio-of-sums: CMF/MFI;
-cumulative: Chaikin/ADL). DCA self-correction standing check: last run
-2026-12-15 (Run 152), next actionable date 2026-12-17 or later per the
-~2-day cadence; skipped this run (unchanged from Run 153), still on
-schedule.
-
-**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed** (unchanged — no production code touched this run, only
-`research/` files). `research/rotate_archive.py` run: 254 entries (245 +
-9 Chaikin Oscillator), crossed the 250-entry rotation trigger — archived
-the oldest 134 entries to
-`research/archive/decisions-2026-12-03_to_2026-12-09.jsonl.gz`, active
-file now at 120 entries, nothing lost. Memory-hygiene: `RESEARCH_LOG.md`
-DISTILLED LEARNINGS block got one new one-line family entry (44th) plus a
-generalization clause closing the CLV-cumulative axis; headline
-run/config counts bumped to 154/~849/44; "Where this programme stands"
-family count corrected to 44. File-size housekeeping: Run 139-153 had
-grown to 15 full run-sections (at the "~15 runs kept in full" floor) and
-Run 154 would have pushed it to 16, so moved Run 139 (Coppock Curve
-Zero-Line Cross) into `research/archive/log-2026-12-08_run139.md.gz`
-(byte-match verified before replacing it with a stub), keeping Run
-140-154 at the floor. No production code or default params changed; no
-revert needed.
-
-Honesty over optimism: a 44th consecutive mechanically-distinct-family
-reject, and the cleanest one in the volume category — no config even got
-close to the train-side floor this time, nominal or diagnostic. Zero
-surviving candidates anywhere in the programme beyond the already-shipped
-DCA dip-buy feature.
+Chaikin Oscillator Zero-Line Crossover (44th strategy family), decisive
+reject, the cleanest one in the volume category -- no config even got
+close to the train-side floor, nominal or diagnostic. Moved to archive
+this run purely for file size, to hold the "~15 runs kept in full" floor.
+Every conclusion already folded into the DISTILLED LEARNINGS block above.
 
 ## Run 155 — 2026-12-16, BTC Lead-Lag Momentum Spillover (3rd cross-symbol construction), double-clear found then closed by 3rd-window check
 
@@ -3164,3 +3110,127 @@ reject — and, notably, the sweep with the MOST adequately-sampled
 train-side nominal clears (5/9) of any recent family, all five still
 collapsing decisively out-of-sample. Zero surviving candidates anywhere
 in the programme beyond the already-shipped DCA dip-buy feature.
+
+## Run 169 — 2026-12-26, Volume Z-Score Climax Reversal (57th strategy family), decisive reject
+
+**Setup.** Scheduled firing, fresh container. Built backend venv fresh
+(`python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt`),
+reused nothing since the container starts clean each firing. `git log`/
+`git status`: clean history through Run 168's commit, no un-pushed or
+uncommitted changes. Read `RESEARCH_LOG.md` DISTILLED LEARNINGS (56
+strategy families closed as of Run 168) and the tail of
+`decisions.jsonl` (242 entries pre-run). Checked `fapi.binance.com`
+(Binance Futures funding-rate public endpoint, no keys) as a candidate
+fresh *data source* rather than another OHLCV reshuffle — returned HTTP
+451 (geo-blocked from this container's network), so funding-rate-based
+signals remain infeasible here; stayed within spot OHLCV, the only
+reliably reachable public data source (`data-api.binance.vision`).
+
+**Idea.** Volume Z-Score Climax Reversal — the 57th mechanically
+distinct construction, and the first to apply a rolling z-score (mean/
+std normalization) directly to raw traded VOLUME itself, rather than to
+a price ratio (the only prior use of a z-score was Pairs Mean
+Reversion's BTC/alt log-ratio) or folding volume into a price-change
+magnitude (Force Index/EMV/CMF/MFI), a cumulative index (OBV/NVI/VPT/
+Chaikin-ADL), an MA weight (VWMA), or a trend-reset accumulator (Klinger
+VO). BUY on a down candle (`close<open`) whose volume z-score exceeds
+`+z_thresh` — interpreted as a panic-selling exhaustion climax, distinct
+from Capitulation Wick Reversal's wick-geometry+raw-volume-threshold
+shape detector since there is no wick component here at all. Exit when
+close crosses back above a short SMA(5). Long-only, exchange-side 2%/4%
+SL/TP unchanged throughout. Standalone class in
+`research/experiments/volume_zscore_climax_reversal.py`
+(`VolumeZScoreClimaxReversalStrategy`), not registered in
+`app/strategies/registry.py`.
+
+**Sweep.** `vol_window=20` and `exit_sma=5` held fixed; swept
+`z_thresh` in {2.0, 2.5, 3.0} x 3 TFs (15m/1h/4h) = 9 configs. Standard
+8-symbol universe (BTC/ETH/SOL/BNB/XRP/LINK/DOGE/ADA vs USDT), fees
+7.5bps, slippage 4bps, train `2026-07-29`→`2026-10-27` (150d-60d ago),
+test `2026-10-27`→`2026-12-26` (60d-0d ago, today's anchor). Both a
+production-risk run (adaptive probation lock ON, the live defaults) and
+a lock-disabled diagnostic (`adaptive_enabled=False,
+auto_pause_enabled=False`, never shipped, informational only) per
+config, per established precedent for reversal/exhaustion entries that
+risk probation-lock starvation.
+
+**Results (full sweep):**
+
+| TF  | z_thresh | PROD TRAIN pf | n    | PROD TEST pf | n    | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
+|-----|----------|---------------|------|--------------|------|---------------|------|---------------|------|
+| 15m | 2.0      | 0.0 (starved) | 0    | 0.0 (starved)| 0    | 0.307         | 1811 | 0.337         | 1381 |
+| 15m | 2.5      | 0.299         | 6    | 3.392        | 8    | 0.332         | 1247 | 0.320         | 971  |
+| 15m | 3.0      | 0.920         | 36   | 0.222        | 38   | 0.343         | 857  | 0.295         | 652  |
+| 1h  | 2.0      | 0.893         | 144  | 0.342        | 12   | 0.627         | 548  | 0.456         | 418  |
+| 1h  | 2.5      | 0.884         | 167  | 0.257        | 41   | 0.714         | 381  | 0.439         | 282  |
+| 1h  | 3.0      | 0.568         | 128  | 0.463        | 87   | 0.694         | 250  | 0.396         | 185  |
+| 4h  | 2.0      | 0.841         | 43   | 0.514        | 55   | 0.533         | 119  | 0.397         | 124  |
+| 4h  | 2.5      | 0.437         | 56   | 0.391        | 58   | 0.480         | 67   | 0.310         | 91   |
+| 4h  | 3.0      | 0.275         | 30   | 0.169        | 41   | 0.283         | 30   | 0.239         | 57   |
+
+**Result: 0/9 cleared both OOS bars**, the cleanest "no train-side
+support anywhere" reject since KST (Run 162) — no config, production or
+lock-disabled diagnostic, ever nominally cleared train PF>1.1 at any
+TF/z_thresh. 15m/z=2.0 was starved to full production TRAIN+TEST n=0 by
+the probation lock (the fast whipsaw entry triggers too often at tight
+thresholds), confirmed not a lock artifact by its diagnostic (ample
+samples, train 0.307/n=1811 → test 0.337/n=1381, decisively bad
+regardless). 15m/z=2.5 produced a too-thin production pair (train
+n=6, test n=8) with an eye-catching test PF of 3.392 — pure noise on 8
+trades, logged as `noise` not a win; its diagnostic (ample samples)
+confirms no real edge (train 0.332/n=1247 → test 0.320/n=971). Every
+other config (15m/z=3.0 and all of 1h/4h) reached an adequate production
+sample (n=30-167) but never approached the 1.1 train floor — best
+adequate-sample production train PF only 0.92 (15m/z=3.0, n=36), best
+diagnostic train PF only 0.714 (1h/z=2.5, n=381). Win rates and test-side
+PFs stayed uniformly weak (test PF 0.169-0.514 outside the two
+starved/noise cells), with no train-clears/test-craters ambiguity to
+resolve anywhere — this sweep fails on the train side alone, before the
+held-out test is even a relevant question.
+
+**Decision: reject** (8 configs) / **noise** (1 config, 15m/z=2.5) — see
+`research/decisions.jsonl` for the per-config entries with full
+rationale, including the lock-disabled diagnostic numbers. Closes the
+self-referential-z-score-of-volume cell, completing a second pass over
+the volume-construction matrix (first closed, for the magnitude/
+cumulative/weighting/reset/binning cells, at Run 157) with the one
+remaining normalization scheme added and rejected: every mechanically
+distinct way of folding volume into a signal tried so far — magnitude
+scaling, cumulative accumulation (conditional or not), MA weighting,
+trend-reset accumulation, price-distribution binning, and now
+self-referential z-score normalization — fails identically at 7.5bps
+fees.
+
+**DCA self-correction:** not due this run (last genuine check Run 166,
+2026-12-25, per the ~4-run cadence; next actionable check unchanged at
+2026-12-27 per Run 167/168's note) — no-op, consistent with the standing
+cadence.
+
+**Verdict.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed** (unchanged — no production code touched this run, only
+`research/` files). `research/rotate_archive.py` run: 251 entries (242 +
+9 Volume Z-Score Climax Reversal) crossed the 250-entry rotation trigger
+— archived 131 old entries to
+`research/archive/decisions-2026-12-09_to_2026-12-17.jsonl.gz`, kept 120
+active. Memory-hygiene: `RESEARCH_LOG.md` DISTILLED LEARNINGS block got
+one new one-line family entry (57th) plus a generalization clause
+closing the volume-construction matrix's z-score cell; headline
+run/config counts bumped to 169/~978/57. File-size housekeeping: Run
+154-168 had reached 15 full run-sections (the "~15 runs kept in full"
+floor) and adding Run 169 would have pushed it to 16, so moved Run 154
+(Chaikin Oscillator Zero-Line Crossover) into
+`research/archive/log-2026-12-16_run154.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 155-169 at the floor. File
+remains well over the ~40KB soft guideline (driven mainly by the
+now-57-family-long DISTILLED LEARNINGS block itself, which cannot shrink
+without losing durable conclusions) — noted again as a standing,
+not-yet-addressed gap, same observation as Run 139-168. No production
+code or default params changed; no revert needed.
+
+Honesty over optimism: a 57th consecutive mechanically-distinct-family
+reject, and the cleanest shape yet — no train-side support at any
+TF/threshold, production or diagnostic, and the sweep's one thin,
+eye-catching PF (3.392 on 8 trades) is exactly the kind of small-sample
+noise this programme's anti-noise bar exists to filter out, not a near-
+miss worth another look. Zero surviving candidates anywhere in the
+programme beyond the already-shipped DCA dip-buy feature.
