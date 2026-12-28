@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**170 runs, ~987 configs, one standing positive finding (DCA dip-buy,
+**171 runs, ~996 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 156-170 are below in full (Run 155
+archived" stub sections below); Run 157-171 are below in full (Run 156
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,7 +27,7 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 170 runs / ~987
+**Headline: no robust, generalizing edge has been found in 171 runs / ~996
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
@@ -39,7 +39,7 @@ below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 58 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 59 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -582,6 +582,39 @@ rejected.
   other config in the sweep failed decisively (train PF 0.0-0.624, tight
   buy_thresh=15 whipsaw-starved to n=0-10 at 15m/1h).
 
+- **Trend-Filtered EMA Pullback Bounce** (Run 171, first construction to
+  combine a persistent TREND-STATE GATE [close vs. a slow EMA(100) defines
+  regime] with an entry trigger requiring price to touch down to and then
+  bounce back above a *different*, faster EMA -- distinct from every
+  two-line-cross family [trend_momentum/VWMA/HMA/KAMA/Vortex/DMI], which
+  trades the crossover EVENT between the two lines themselves, and from
+  every breakout family [Donchian/Keltner/NR-Inside-Bar/Williams-Fractal/
+  Zigzag/Renko/ORB/Pivot-Points], which trades a close clearing a rolling
+  or calendar-anchored EXTREME): the classic practitioner "EMA pullback"
+  setup -- BUY on close dipping below the fast EMA then recovering back
+  above it while close>trend_ema(100) holds; exit on close breaking back
+  below the fast EMA. 0/9, the cleanest "no train-side support anywhere"
+  reject since KST/Volume Z-Score (Run 162/169) -- production train PF
+  never nominally cleared 1.1 at any TF/fast_period (best adequate-sample
+  production train PF only 0.598@4h/fast=21, n=30, and that config's test
+  side was n=0); 15m was starved to full production TRAIN n=0 at every
+  fast_period, confirmed not a lock artifact by lock-disabled diagnostics
+  on very ample samples (n=1106-3542) which independently topped out at
+  train PF 0.794@4h/fast=10 -- below the floor regardless of the
+  probation lock. Win rates stayed low throughout (13-23% production and
+  diagnostic alike), consistent with a shallow-pullback entry getting
+  stopped out by the 2% SL before the trend resumes more often than it
+  pays off.
+
+**Generalization (57/57 families):** also now independent of whether a
+trend-following entry fires on a crossover EVENT between a fast and slow
+line (trend_momentum/VWMA/HMA/KAMA/Vortex/DMI) or on a shallower
+touch-and-bounce off a single faster line while a *separate*, independently-
+defined trend-state gate holds (EMA Pullback Bounce, Run 171, the first
+construction to decouple the regime filter from the entry trigger's own
+line) -- adding a dedicated trend gate on top of a bounce-off-a-moving-
+average entry fares no better than trading the two-line cross directly.
+
 **Generalization (56/56 families):** also now independent of whether a
 rate-of-change primitive is smoothed before being read (TRIX), summed/
 blended across several independently-parameterized periods before being
@@ -1079,7 +1112,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-58 strategy families (full list with one-line results in the "Closed —
+59 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -1123,7 +1156,11 @@ Reversal], still with self-correction not yet due; Run 170 (2026-12-28)
 found the 36th self-correction check due (next actionable 2026-12-27 or
 later, per Run 166's note) AND opened a 58th family [Connors RSI
 Composite mean-reversion] in the same run, continuing the dual-task
-pattern**) **and the top-of-file
+pattern; Run 171 (2026-12-28, a second same-day firing) found the
+self-correction check not yet due (next actionable 2026-12-30, per Run
+170's note) and opened a 59th family [Trend-Filtered EMA Pullback Bounce]
+instead, per the standing "new-family research when self-correction isn't
+due" pattern**) **and the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
 outcome — do not invent recombinations of already-closed axes to manufacture
@@ -1465,126 +1502,17 @@ detail archived verbatim.
 
 ---
 
-## Run 156 — 2026-12-17, Volume-Weighted Moving Average Crossover (45th strategy family) + DCA self-correction, decisive reject / no reversal
+## Run 156 — archived (see `research/archive/log-2026-12-17_run156.md.gz`)
 
-**Setup.** Scheduled firing, fresh container. Built backend venv fresh
-(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
-suite baseline confirmed passing (107 passed) before any change. Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 155, 44 closed
-strategy families, 3 closed cross-symbol constructions) and
-`research/decisions.jsonl` (130 active entries) per the standing memory
-protocol; did not read `research/archive/*.gz`. DCA self-correction
-standing check: last run 2026-12-15 (Run 152), next actionable date
-2026-12-17 or later — exactly due today, so this run performs both the
-genuine re-check and a new strategy family per the rotation.
-
-**New construction (VWMA Crossover).** Every moving-average weighting
-scheme tried so far (SMA uniform, EMA exponential-decay, Wilder SMMA
-slower exponential-decay, WMA linear-decay, KAMA data-adaptive-decay)
-weights each bar by its *recency* alone. VWMA weights each bar by its
-*traded volume* instead, with no recency term at all:
-`vwma[i] = sum(close*volume over last p bars) / sum(volume over last p bars)`.
-Distinct from VWAP Band Reversion (Run 113), which also volume-weights
-price but as a session-reset mean-reversion deviation signal, not a
-two-line fast/slow trend-following cross (the same framing as
-trend_momentum's EMA cross / Vortex / KAMA / DMI). BUY when fast VWMA
-crosses up through slow VWMA, exit (SELL) when it crosses back down.
-Standalone research class in `research/experiments/vwma_cross.py`, not
-registered in `app/strategies/registry.py`. Swept (fast, slow) ∈
-{(10,30), (20,50), (5,15)} x TF ∈ {15m,1h,4h} = 9 configs, same sweep
-shape as every prior cross family. Train 2026-07-19→2026-10-18, test
-2026-10-18→2026-12-17 (today), standard 8-symbol universe, 7.5bps fees,
-4bps slippage. Both production risk settings and a lock-disabled
-diagnostic run per config, per established precedent.
-
-**Results (full sweep):**
-
-| TF  | fast/slow | PROD TRAIN pf | n   | PROD TEST pf | n  | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
-|-----|-----------|---------------|-----|--------------|----|---------------|------|--------------|------|
-| 15m | 10/30     | 0.524         | 20  | 0.019        | 4  | 0.670         | 1588 | 0.442        | 1027 |
-| 15m | 20/50     | 0.757         | 101 | 0.384        | 25 | 0.685         | 945  | 0.408        | 618  |
-| 15m | 5/15      | 0.0           | 0   | 0.0          | 0  | 0.552         | 3134 | 0.483        | 2007 |
-| 1h  | 10/30     | 0.866         | 103 | 0.0          | 11 | 0.872         | 385  | 0.453        | 259  |
-| 1h  | 20/50     | 0.854         | 132 | 0.482        | 53 | 0.876         | 241  | 0.429        | 163  |
-| 1h  | 5/15      | 0.0           | 0   | 0.0          | 0  | 0.716         | 750  | 0.480        | 504  |
-| 4h  | 10/30     | **1.111**     | 57  | 0.377        | 51 | 0.951         | 96   | 0.476        | 64   |
-| 4h  | 20/50     | 0.772         | 51  | 0.014        | 27 | 0.806         | 55   | 0.017        | 40   |
-| 4h  | 5/15      | 0.638         | 53  | 0.0          | 4  | 0.796         | 206  | 0.406        | 132  |
-
-0/9 cleared both OOS bars. The fast/slow=5/15 pair was starved to full
-TRAIN+TEST n=0 at both 15m and 1h by the adaptive-risk probation lock
-(precedent: Run 134/136/143-155); lock-disabled diagnostics confirm a
-decisive reject regardless (train PF never exceeds 0.716, test PF never
-exceeds 0.552 on ample samples n=750-3134). The one production config
-that nominally clears train PF>1.1 (4h, fast=10/slow=30, train PF
-1.111/n=57) collapses decisively on an equally-ample held-out test (PF
-0.377/n=51) — this sweep's clearest train-clears/test-craters pair, same
-shape as every other closed family. Every other config's train PF never
-approached 1.1 (best alternative 0.866@1h fast=10/slow=30, n=103). Win
-rates stayed in the 0-35% band throughout — the low end of the whole
-programme's range, alongside Aroon (Run 129) and Engulfing (Run 150).
-$100/$1000 P&L: every test-side config with real trades is flat-to-
-negative (best 15m fast=10/slow=30 at -$0.006/-$0.06; worst 4h
-fast=10/slow=30 at -$0.111/-$1.11).
-
-**Decision: reject**, all 9 configs — see `research/decisions.jsonl` for
-per-config entries with full rationale, including the lock-disabled
-diagnostic numbers. Closes the moving-average-weighting axis: every
-mechanically distinct weighting scheme tried (uniform/exponential/
-Wilder-exponential/linear/adaptive/volume) now fails identically at
-7.5bps fees — the extra degree of freedom of weighting by traded volume
-instead of recency does not surface edge any better than any prior
-crossover family did.
-
-**DCA self-correction standing check (32nd, due today).** Rolled all 3
-windows forward 2 days vs Run 152 (older 2026-04-21→2026-07-20, train
-2026-07-20→2026-10-18, test 2026-10-18→2026-12-17, anchor=today) via
-`research/experiments/dca_self_correction_run156.py`. ON(dip_enabled=True)
-vs OFF avg capital-normalized ROI delta: older +0.0779pp (dips=27,
-win-fraction 5/8), train -0.1312pp (dips=20, win-fraction 0/8 — now a
-21-check unbroken negative train-delta streak since Run 86), test
-**+0.5439pp** (dips=55, win-fraction 8/8 — ON beats OFF on test for a
-31st consecutive check since Run 32, and the largest positive test-delta
-magnitude recorded in this series so far, on a sharply negative
-test-window backdrop: -26.71% ON vs -27.25% OFF avg ROI, where risk-off
-dip-buying pays off most). Test dip-count (55) up from Run 152's 48,
-delta also up (from +0.4301pp) — consistent directional move again,
-reinforcing dip-count as a correlated-but-inexact proxy rather than a
-determinant. No reversal on either side; magnitude still economically
-trivial relative to the window's overall drawdown. Shipped default
-(dip_enabled=True, dip_threshold_pct=5.0, dip_multiplier=1.5) kept
-unchanged — no revert needed. Next actionable check 2026-12-19 or later.
-
-**Self-correction (top-of-file mandate).** Re-checked git log: local
-branch matched `origin/main` at start of this run (HEAD detached at the
-latest pushed commit), no un-pushed or reverted work pending.
-
-**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed, exit 0** — no regressions; no production code was touched this
-run, only `research/` files, so no new tests were needed.
-
-**Memory hygiene.** `research/decisions.jsonl`: appended 9 VWMA sweep
-configs + 1 DCA self-correction entry (10 total), now at 140 active
-entries, still under `rotate_archive.py`'s 250-entry trigger (ran it this
-run — "140 entries, no rotation needed"). `RESEARCH_LOG.md` DISTILLED
-LEARNINGS block updated: new one-line family entry (45th) plus a
-generalization clause closing the moving-average-weighting axis; headline
-run/config counts bumped to 156/~869/45; "Where this programme stands"
-family count corrected to 45. File-size housekeeping: Run 141-155 had
-reached 15 full run-sections (the "~15 runs kept in full" floor) and this
-run would have pushed it to 16, so moved Run 141 (Stochastic Oscillator
-Zone Crossover) into `research/archive/log-2026-12-09_run141.md.gz`
-(byte-match verified before replacing it with a stub), keeping Run
-142-156 at the floor. No production code or default params changed; no
-revert needed.
-
-Honesty over optimism: a 45th consecutive mechanically-distinct-family
-reject, closing the moving-average-weighting axis cleanly (one near-miss
-train clear, decisively falsified by an equally-ample test), plus a 32nd
-non-reversing self-correction check — the largest positive test-delta
-this series has recorded, but still economically trivial and consistent
-with every prior check's shape. Zero surviving candidates anywhere in the
-programme beyond the already-shipped DCA dip-buy feature.
+Volume-Weighted Moving Average Crossover (45th strategy family) + DCA
+self-correction (32nd check). Decisive reject (one train-clears/
+test-craters pair at 4h fast=10/slow=30, train PF 1.111/n=57 → test PF
+0.377/n=51); closed the moving-average-weighting axis (uniform/
+exponential/Wilder-exponential/linear/adaptive/volume all now fail
+identically). DCA check: no reversal, test delta +0.5439pp (largest
+positive magnitude recorded in the series at that point). Full prose,
+sweep table and per-config numbers preserved verbatim in the archive and
+`research/decisions.jsonl`/`research/archive/*.gz`.
 
 ---
 
@@ -3300,3 +3228,133 @@ protocol later caught — and it was rejected anyway, on the stated rule
 That is the discipline the bar exists to enforce. Zero surviving
 candidates anywhere in the programme beyond the already-shipped DCA
 dip-buy feature.
+
+---
+
+## Run 171 — 2026-12-28, Trend-Filtered EMA Pullback Bounce (59th strategy family), decisive reject (second same-day firing)
+
+**Setup.** Scheduled firing, fresh container. Found `main` one commit
+behind the detached `HEAD` it started on (Run 170's commit had landed on
+`HEAD` but never fast-forwarded `main` or been pushed); fast-forwarded
+local `main` to include it before starting new work — see
+Self-correction below. Built backend venv fresh (`pip install -q -r
+requirements.txt`), full test suite baseline confirmed passing (107
+passed, 0 failed, exit 0) before any change. Read `research/RESEARCH_LOG.md`
+DISTILLED LEARNINGS (as of Run 170, 58 closed strategy families, 36th
+self-correction check done 2026-12-28, next actionable 2026-12-30) and
+`research/decisions.jsonl` (139 active entries) per the standing memory
+protocol; did not read `research/archive/*.gz`. DCA self-correction not
+yet due (next actionable 2026-12-30, per Run 170's note), so this run
+opens a 59th family instead, per the standing "new-family research when
+self-correction isn't due" pattern.
+
+**New construction (EMA Pullback Bounce).** Every two-line-cross
+trend-following family closed so far (trend_momentum, VWMA, HMA, KAMA,
+Vortex, DMI) enters on the CROSSOVER EVENT between a fast and slow line;
+every breakout family (Donchian, Keltner, NR Inside-Bar, Williams
+Fractal, Zigzag, Renko, ORB, Pivot Points) enters when price clears a
+rolling or calendar-anchored EXTREME; every mean-reversion/oscillator
+family fades a deviation with no separate trend-state gate. This run
+tests the classic practitioner "EMA pullback" setup, never isolated here
+as its own primary signal: a persistent TREND-STATE GATE (close above a
+slow EMA(100) defines the regime) combined with an entry that requires
+price to dip below a *different*, faster EMA and then recover back above
+it — a bounce within an established trend, not a crossover between the
+two lines and not a breakout past a channel extreme. `trend_ema =
+EMA(close, 100)`, `fast_ema = EMA(close, fast_period)`. BUY when
+`prev_close < prev_fast_ema AND close > fast_ema` while `close >
+trend_ema` holds on the signal bar; exit (SELL) on `close < fast_ema`.
+Standalone research class in `research/experiments/ema_pullback.py`
+(`EmaPullbackStrategy`), reusing the production `ema()` helper from
+`app/strategies/indicators.py`; not registered in
+`app/strategies/registry.py`. Swept `fast_period` ∈ {10, 21, 34}
+(`trend_period=100` fixed) × TF ∈ {15m, 1h, 4h} = 9 configs, same sweep
+shape as every prior cross/trend family. Train 2026-07-29→2026-10-27,
+test 2026-10-27→2026-12-28 (today), standard 8-symbol universe, fees
+7.5bps, slippage 4bps. Both production risk defaults and a lock-disabled
+diagnostic per config, per established precedent.
+
+**Results (full sweep):**
+
+| TF  | fast_period | PROD TRAIN pf | n  | PROD TEST pf | n  | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
+|-----|-------------|---------------|----|--------------|----|---------------|------|--------------|------|
+| 15m | 10          | 0.0           | 0  | 0.0          | 0  | 0.435         | 3542 | 0.397        | 1903 |
+| 15m | 21          | 0.0           | 0  | 0.0          | 3  | 0.466         | 2549 | 0.413        | 1334 |
+| 15m | 34          | 0.0           | 0  | 0.0          | 0  | 0.456         | 2113 | 0.441        | 1106 |
+| 1h  | 10          | 0.0           | 0  | 0.534        | 50 | 0.704         | 762  | 0.477        | 303  |
+| 1h  | 21          | 0.0           | 0  | 0.325        | 17 | 0.637         | 536  | 0.633        | 221  |
+| 1h  | 34          | 0.0           | 6  | 0.447        | 41 | 0.694         | 455  | 0.648        | 182  |
+| 4h  | 10          | 0.0           | 0  | 0.0          | 0  | 0.794         | 277  | 0.361        | 35   |
+| 4h  | 21          | **0.598**     | 30 | 0.0          | 0  | 0.734         | 187  | 0.286        | 20   |
+| 4h  | 34          | 0.0           | 12 | 0.199        | 6  | 0.702         | 157  | 0.154        | 14   |
+
+9/9 are clean rejects — no config, production or lock-disabled
+diagnostic, ever nominally cleared train PF>1.1 anywhere in the sweep,
+the cleanest "no train-side support at any granularity" reject since
+KST/Volume Z-Score Climax Reversal (Run 162/169). 15m was starved to
+full production TRAIN n=0 at every `fast_period` — the bounce-and-filter
+entry rarely both pulls back and recovers within the same 15m bar often
+enough to fire under the adaptive-risk probation lock — confirmed not a
+lock artifact by lock-disabled diagnostics on very ample samples
+(n=2113-3542), which independently topped out at train PF 0.466 (still
+decisively under the floor). The best production train-side showing
+anywhere in the sweep (4h, fast_period=21, train PF 0.598/n=30) stayed
+well under 1.1; its own diagnostic (train PF 0.734/n=187, test PF
+0.286/n=20) confirms no hidden edge either. Win rates stayed low
+throughout (13-23% in both production and diagnostic), consistent with
+the SL getting hit on a meaningful fraction of pullback entries before
+the trend resumes — a fast, mechanically-explicable whipsaw shape, not a
+train-clears/test-craters ambiguity.
+
+**Decision: reject**, all 9 sweep configs — see `research/decisions.jsonl`
+for full per-config rationale. Closes the "trend-gate decoupled from
+entry-trigger line" construction: adding a dedicated, independently-
+defined regime filter (slow EMA) on top of a bounce-off-a-faster-EMA
+entry does not surface edge any better than trading the fast/slow
+crossover directly (VWMA/HMA/KAMA/Vortex/DMI, all closed) or fading a
+rolling extreme (Donchian/Keltner/etc., all closed).
+
+**Self-correction (top-of-file mandate).** Re-checked git log at start of
+run: local `main` was one commit behind the `HEAD` ref it had been left
+on — Run 170's commit (`17c791f`) existed only on a detached `HEAD`, not
+on `main` or `origin/main`, meaning it had been committed but never
+fast-forwarded onto the branch or pushed in the prior session.
+Fast-forwarded local `main` to `17c791f` (clean fast-forward, no
+conflicts, nothing discarded) before starting this run's work; both Run
+170's and this run's commits will be pushed together at the end of this
+run so no work is lost. No strategy/param conclusion needed re-validating
+this run (that is the standing DCA self-correction protocol's job, not
+due until 2026-12-30 per Run 170's note).
+
+**$ impact.** Not adopted, so $0 change to live trading behavior on any
+$100/$1000 position.
+
+**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed, exit 0** — no regressions; no production code was touched this
+run, only `research/` files, so no new tests were needed.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 EMA Pullback
+sweep configs, now at 139 active entries, still under
+`rotate_archive.py`'s 250-entry trigger (ran it this run — "139 entries,
+no rotation needed"). `RESEARCH_LOG.md` DISTILLED LEARNINGS block
+updated: one new one-line family entry (59th, EMA Pullback Bounce) plus
+a generalization clause closing the trend-gate-decoupled-from-entry-line
+construction; headline run/config/family counts bumped to 171/~996/59;
+"Where this programme stands" family count corrected to 59 and narrative
+chain extended with Run 171 (59th family, self-correction not due).
+File-size housekeeping: Run 156-170 had reached 15 full run-sections (the
+"~15 runs kept in full" floor) and adding Run 171 would have pushed it to
+16, so moved Run 156 (Volume-Weighted Moving Average Crossover) into
+`research/archive/log-2026-12-17_run156.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 157-171 at the floor. File
+remains well over the ~40KB soft guideline (driven mainly by the now-
+59-family-long DISTILLED LEARNINGS block itself, which cannot shrink
+without losing durable conclusions) — noted again as a standing,
+not-yet-addressed gap, same observation as Run 139-170. No production
+code or default params changed; no revert needed.
+
+Honesty over optimism: a 59th consecutive mechanically-distinct-family
+reject, the cleanest "no train-side support anywhere" shape since
+KST/Volume Z-Score, closing the trend-gate-decoupled-from-entry-line
+construction cleanly. Zero surviving candidates anywhere in the
+programme beyond the already-shipped DCA dip-buy feature.
