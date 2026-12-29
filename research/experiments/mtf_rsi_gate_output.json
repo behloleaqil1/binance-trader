@@ -1,0 +1,301 @@
+{
+  "sweep": [
+    {
+      "label": "entry=15m gate=1h trend_period=20",
+      "params": {
+        "entry_tf": "15m",
+        "gate_tf": "1h",
+        "trend_period": 20,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 0.055,
+        "win_pct": 33.33,
+        "trades": 12,
+        "avg_ret_pct": -0.0303
+      },
+      "test": {
+        "pf": 0.649,
+        "win_pct": 69.23,
+        "trades": 26,
+        "avg_ret_pct": -0.01
+      },
+      "train_diag": {
+        "pf": 0.055,
+        "win_pct": 33.33,
+        "trades": 12,
+        "avg_ret_pct": -0.0303
+      },
+      "test_diag": {
+        "pf": 0.649,
+        "win_pct": 69.23,
+        "trades": 26,
+        "avg_ret_pct": -0.01
+      }
+    },
+    {
+      "label": "entry=15m gate=1h trend_period=50",
+      "params": {
+        "entry_tf": "15m",
+        "gate_tf": "1h",
+        "trend_period": 50,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 0.22,
+        "win_pct": 38.46,
+        "trades": 65,
+        "avg_ret_pct": -0.0975
+      },
+      "test": {
+        "pf": 0.759,
+        "win_pct": 70.59,
+        "trades": 51,
+        "avg_ret_pct": -0.0121
+      },
+      "train_diag": {
+        "pf": 0.221,
+        "win_pct": 38.46,
+        "trades": 65,
+        "avg_ret_pct": -0.1012
+      },
+      "test_diag": {
+        "pf": 0.761,
+        "win_pct": 70.59,
+        "trades": 51,
+        "avg_ret_pct": -0.012
+      }
+    },
+    {
+      "label": "entry=15m gate=1h trend_period=100",
+      "params": {
+        "entry_tf": "15m",
+        "gate_tf": "1h",
+        "trend_period": 100,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 0.3,
+        "win_pct": 43.75,
+        "trades": 112,
+        "avg_ret_pct": -0.1335
+      },
+      "test": {
+        "pf": 0.815,
+        "win_pct": 70.49,
+        "trades": 61,
+        "avg_ret_pct": -0.0117
+      },
+      "train_diag": {
+        "pf": 0.322,
+        "win_pct": 44.83,
+        "trades": 116,
+        "avg_ret_pct": -0.1396
+      },
+      "test_diag": {
+        "pf": 0.82,
+        "win_pct": 70.49,
+        "trades": 61,
+        "avg_ret_pct": -0.0114
+      }
+    },
+    {
+      "label": "entry=1h gate=4h trend_period=20",
+      "params": {
+        "entry_tf": "1h",
+        "gate_tf": "4h",
+        "trend_period": 20,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 1.624,
+        "win_pct": 66.67,
+        "trades": 6,
+        "avg_ret_pct": 0.0055
+      },
+      "test": {
+        "pf": 0.346,
+        "win_pct": 50.0,
+        "trades": 4,
+        "avg_ret_pct": -0.007
+      },
+      "train_diag": {
+        "pf": 1.624,
+        "win_pct": 66.67,
+        "trades": 6,
+        "avg_ret_pct": 0.0055
+      },
+      "test_diag": {
+        "pf": 0.346,
+        "win_pct": 50.0,
+        "trades": 4,
+        "avg_ret_pct": -0.007
+      }
+    },
+    {
+      "label": "entry=1h gate=4h trend_period=50",
+      "params": {
+        "entry_tf": "1h",
+        "gate_tf": "4h",
+        "trend_period": 50,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 1.245,
+        "win_pct": 65.52,
+        "trades": 29,
+        "avg_ret_pct": 0.0101
+      },
+      "test": {
+        "pf": 0.16,
+        "win_pct": 33.33,
+        "trades": 3,
+        "avg_ret_pct": -0.009
+      },
+      "train_diag": {
+        "pf": 1.245,
+        "win_pct": 65.52,
+        "trades": 29,
+        "avg_ret_pct": 0.0101
+      },
+      "test_diag": {
+        "pf": 0.16,
+        "win_pct": 33.33,
+        "trades": 3,
+        "avg_ret_pct": -0.009
+      }
+    },
+    {
+      "label": "entry=1h gate=4h trend_period=100",
+      "params": {
+        "entry_tf": "1h",
+        "gate_tf": "4h",
+        "trend_period": 100,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 1.113,
+        "win_pct": 63.79,
+        "trades": 58,
+        "avg_ret_pct": 0.0113
+      },
+      "test": {
+        "pf": 0.321,
+        "win_pct": 50.0,
+        "trades": 2,
+        "avg_ret_pct": -0.0036
+      },
+      "train_diag": {
+        "pf": 1.11,
+        "win_pct": 63.79,
+        "trades": 58,
+        "avg_ret_pct": 0.0112
+      },
+      "test_diag": {
+        "pf": 0.321,
+        "win_pct": 50.0,
+        "trades": 2,
+        "avg_ret_pct": -0.0036
+      }
+    },
+    {
+      "label": "entry=4h gate=1d trend_period=20",
+      "params": {
+        "entry_tf": "4h",
+        "gate_tf": "1d",
+        "trend_period": 20,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 0.447,
+        "win_pct": 20.0,
+        "trades": 5,
+        "avg_ret_pct": -0.0119
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "train_diag": {
+        "pf": 0.447,
+        "win_pct": 20.0,
+        "trades": 5,
+        "avg_ret_pct": -0.0119
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      }
+    },
+    {
+      "label": "entry=4h gate=1d trend_period=50",
+      "params": {
+        "entry_tf": "4h",
+        "gate_tf": "1d",
+        "trend_period": 50,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 1.289,
+        "win_pct": 52.38,
+        "trades": 21,
+        "avg_ret_pct": 0.0155
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "train_diag": {
+        "pf": 1.379,
+        "win_pct": 52.38,
+        "trades": 21,
+        "avg_ret_pct": 0.0203
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      }
+    },
+    {
+      "label": "entry=4h gate=1d trend_period=100",
+      "params": {
+        "entry_tf": "4h",
+        "gate_tf": "1d",
+        "trend_period": 100,
+        "oversold": 30.0
+      },
+      "train": {
+        "pf": 0.774,
+        "win_pct": 42.86,
+        "trades": 28,
+        "avg_ret_pct": -0.0194
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      },
+      "train_diag": {
+        "pf": 0.83,
+        "win_pct": 42.86,
+        "trades": 28,
+        "avg_ret_pct": -0.0146
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "avg_ret_pct": 0.0
+      }
+    }
+  ]
+}

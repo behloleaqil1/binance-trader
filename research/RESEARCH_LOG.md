@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**171 runs, ~996 configs, one standing positive finding (DCA dip-buy,
+**172 runs, ~1005 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 157-171 are below in full (Run 156
+archived" stub sections below); Run 158-172 are below in full (Run 157
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,19 +27,21 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 171 runs / ~996
+**Headline: no robust, generalizing edge has been found in 172 runs / ~1005
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
 calendar/session-time, oscillator-divergence) on these majors are
-over-arbitraged at 7.5bps fees — near-breakeven setups go negative. The one
+over-arbitraged at 7.5bps fees — near-breakeven setups go negative. This
+now also covers multi-timeframe (higher-TF-confirmation) constructions,
+not just single-resolution signals. The one
 positive, mechanically-explicable, already-shipped finding is **DCA's
 dip-buy feature** — not a new adopted change. Full evidence for everything
 below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 59 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 60 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -605,6 +607,37 @@ rejected.
   diagnostic alike), consistent with a shallow-pullback entry getting
   stopped out by the 2% SL before the trend resumes more often than it
   pays off.
+- **Multi-Timeframe Trend-Gated RSI Mean-Reversion** (Run 172, first
+  construction to join TWO INDEPENDENTLY FETCHED candle series at
+  different resolutions via an as-of merge -- a genuine, already-closed
+  higher-timeframe candle's close-vs-own-EMA read gating a lower-TF RSI
+  oversold-bounce entry, distinct from every prior trend gate [EMA
+  Pullback's same-TF slow EMA; every two-line-cross family], which reads
+  its regime filter off the SAME single-resolution series the entry
+  trades on): three entry/gate TF pairs (15m/1h, 1h/4h, 4h/1d) x
+  gate_trend_period in {20,50,100} = 9 configs. 0/9 clears the bar outright,
+  but not a clean reject shape -- 15m/1h decisively fails train at every
+  gate period (best train PF 0.3/n=112); 1h/4h and 4h/1d each produced one
+  THIN near-miss where train PF nominally cleared 1.1 (1h/4h
+  trend_period=100: train PF 1.113/n=58, clearing both bars) but the held-out
+  test window only fired 2-3 trades -- far too thin to confirm or refute,
+  logged `noise` per the Run 138 precedent, not promising. The
+  higher-TF-confirmation technique does not generate enough signal
+  frequency at these TF pairs to produce a verdict either way; it neither
+  clearly fails nor clearly passes the anti-noise bar, which is itself a
+  distinct failure shape (low signal frequency rather than train-clears/
+  test-craters) from every prior family.
+
+**Generalization (60/60 families):** also now independent of whether the
+regime/trend gate is read from the SAME single-resolution OHLCV series
+the entry trades on (every prior trend-gated family, EMA Pullback
+included) or from a genuinely DIFFERENT, coarser, independently-fetched
+higher-timeframe candle series joined via an as-of merge (Multi-Timeframe
+RSI Gate, Run 172) -- cross-timeframe confirmation does not surface edge
+either; it mainly suffers from low signal frequency at the TF-pair
+combinations tried, producing thin/inconclusive samples rather than a
+clean reject, but clears neither anti-noise bar criterion (OOS PF>1.1 AND
+>=30 OOS trades) at any config.
 
 **Generalization (57/57 families):** also now independent of whether a
 trend-following entry fires on a crossover EVENT between a fast and slow
@@ -1112,7 +1145,7 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-59 strategy families (full list with one-line results in the "Closed —
+60 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
 confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
@@ -1160,7 +1193,12 @@ pattern; Run 171 (2026-12-28, a second same-day firing) found the
 self-correction check not yet due (next actionable 2026-12-30, per Run
 170's note) and opened a 59th family [Trend-Filtered EMA Pullback Bounce]
 instead, per the standing "new-family research when self-correction isn't
-due" pattern**) **and the top-of-file
+due" pattern; Run 172 (2026-12-29) found the self-correction check still
+not yet due (next actionable 2026-12-30, unchanged from Run 171's note)
+and opened a 60th family [Multi-Timeframe Trend-Gated RSI Mean-Reversion]
+instead, the first family built on two independently-fetched, different-
+resolution candle series joined via an as-of merge rather than one
+single-resolution OHLCV series**) **and the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
 outcome — do not invent recombinations of already-closed axes to manufacture
@@ -1516,109 +1554,18 @@ sweep table and per-config numbers preserved verbatim in the archive and
 
 ---
 
-## Run 157 — 2026-12-17, Klinger Volume Oscillator signal-line cross (46th strategy family), decisive reject
+## Run 157 — archived (see `research/archive/log-2026-12-17_run157.md.gz`)
 
-**Setup.** Scheduled firing, fresh container. Built backend venv fresh
-(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
-suite baseline confirmed passing (107 passed) before any change. Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 156, 45 closed
-strategy families, 3 closed cross-symbol constructions) and
-`research/decisions.jsonl` (140 active entries) per the standing memory
-protocol; did not read `research/archive/*.gz`. Re-checked git log: local
-`main` matched `origin/main` at start of this run (both at Run 156's
-commit `42a6410`), no un-pushed or reverted work pending.
-
-**New construction.** Run 156 closed the moving-average-weighting axis
-(uniform/exponential/Wilder-exponential/linear/adaptive/volume all
-fail). This run opens a new axis inside the volume category: every prior
-cumulative volume index (OBV, NVI, VPT, the Accumulation/Distribution
-Line under Chaikin Oscillator) updates its running accumulator either
-unconditionally every bar or via a simple binary volume-direction gate
-(NVI), with no internal reset mechanic at all. The Klinger Volume
-Oscillator (KVO) is mechanically distinct: its secondary accumulator
-`cm[i]` (cumulative measurement of bar range `dm=high-low`) keeps summing
-while the bar-to-bar trend direction (sign of (H+L+C)/3 change) persists,
-and RESETS to `dm[i-1]+dm[i]` the instant the trend flips — a stateful,
-trend-conditioned reset closer in spirit to Parabolic SAR's (Run 120)
-acceleration memory than to any prior volume index. `dm/cm` scales raw
-volume multiplicatively (not a ratio-of-sums like CMF/MFI, not a
-divisive density term like EMV):
-`VF[i]=volume[i]*abs(2*dm[i]/cm[i]-1)*trend[i]*100`,
-`KVO=EMA(VF,fast)-EMA(VF,slow)`, `signal=EMA(KVO,signal_period)`. BUY on
-KVO crossing up through signal, exit (SELL) on crossing back down.
-Standalone research strategy class in
-`research/experiments/klinger_volume_oscillator.py`, not registered in
-`app/strategies/registry.py`. Swept (fast, slow, signal_period) ∈
-{(34,55,13) classic, (21,34,8) faster, (45,70,20) slower} x TF ∈
-{15m,1h,4h} = 9 configs, same sweep shape as every prior single-symbol
-family. Train 2026-07-19→2026-10-18, test 2026-10-18→2026-12-17 (today),
-standard 8-symbol universe, 7.5bps fees, 4bps slippage. Both production
-risk settings and a lock-disabled diagnostic run per config, per
-established precedent.
-
-**Results (full sweep):**
-
-| TF  | fast/slow/sig  | PROD TRAIN pf | n    | PROD TEST pf | n    | DIAG TRAIN pf | n    | DIAG TEST pf | n    |
-|-----|----------------|---------------|------|--------------|------|---------------|------|---------------|------|
-| 15m | 34/55/13       | 0.0           | 0    | 0.0          | 0    | 0.472         | 4433 | 0.517         | 2834 |
-| 15m | 21/34/8        | 0.0           | 0    | 0.0          | 0    | 0.439         | 5799 | 0.454         | 3767 |
-| 15m | 45/70/20       | 0.0           | 0    | 0.0          | 0    | 0.503         | 3602 | 0.525         | 2315 |
-| 1h  | 34/55/13       | 0.0           | 0    | 0.0          | 0    | 0.746         | 1141 | 0.408         | 741  |
-| 1h  | 21/34/8        | 0.0           | 0    | 0.0          | 0    | 0.685         | 1516 | 0.503         | 969  |
-| 1h  | 45/70/20       | 0.0           | 0    | 0.0          | 0    | 0.716         | 968  | 0.453         | 569  |
-| 4h  | 34/55/13       | 0.13          | 19   | 0.108        | 11   | 0.851         | 268  | 0.54          | 203  |
-| 4h  | 21/34/8        | 0.0           | 0    | 0.0 (n=1)    | 1    | 1.0           | 367  | 0.459         | 242  |
-| 4h  | 45/70/20       | 0.812         | 46   | 0.702        | 31   | 0.82          | 233  | 0.634         | 163  |
-
-All 9 configs reject cleanly, no ambiguity. 15m and 1h are fully starved
-to production TRAIN/TEST n=0 by the adaptive-sizing probation lock at
-every param triple (precedent: Fisher Transform/Force Index/RVI/
-Consecutive Close-Streak/Volume Profile POC, Run 134/136/143/145/153).
-Lock-disabled diagnostics on ample samples (n=968-5799) confirm this is
-not a lock artifact: 15m/1h train PF never exceeds 0.851, test PF never
-exceeds 0.634, win rates stayed in the 22-29% band throughout. 4h fired
-adequately under production risk but no config approached the 1.1 train
-floor (best 0.812/n=46 → test 0.702/n=31; the other two 4h configs were
-materially worse). No train-clears/test-craters pair anywhere in the
-sweep — every train PF, production or diagnostic, stayed below 1.1, so
-unlike VWMA (Run 156) or most of the recent closes there is no near-miss
-to falsify on the test side; this is the cleanest, least ambiguous reject
-shape of the 46-family programme.
-
-**Decision: reject**, all 9 sweep configs — see `research/decisions.jsonl`
-for full per-config rationale. Closes "trend-conditioned reset-accumulator"
-as a new volume-construction axis, the 46th mechanically distinct strategy
-family overall.
-
-**Self-correction (top-of-file mandate).** Git log confirmed clean as
-above. DCA self-correction standing check: last run 2026-12-17 (Run 156),
-next actionable date 2026-12-19 or later per the ~2-day cadence — not
-due this run, skipped on schedule.
-
-**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed, exit 0** — no regressions; no production code was touched this
-run, only `research/` files, so no new tests were needed.
-
-**Memory hygiene.** `research/decisions.jsonl`: appended 9 KVO sweep
-configs, now at 149 active entries, still under `rotate_archive.py`'s
-250-entry trigger (ran it this run — "149 entries, no rotation needed").
-`RESEARCH_LOG.md` DISTILLED LEARNINGS block updated: new one-line family
-entry (46th) plus a generalization clause closing the stateful-reset-
-accumulator axis; headline run/config counts bumped to 157/~878/46;
-"Where this programme stands" family count corrected to 46. File-size
-housekeeping: Run 142-156 had reached 15 full run-sections (the "~15 runs
-kept in full" floor) and this run would have pushed it to 16, so moved
-Run 142 (Chande Momentum Oscillator Zone Cross) into
-`research/archive/log-2026-12-10_run142.md.gz` (byte-match verified
-before replacing it with a stub), keeping Run 143-157 at the floor. No
-production code or default params changed; no revert needed.
-
-Honesty over optimism: a 46th consecutive mechanically-distinct-family
-reject, and the cleanest-shaped one in a while — no near-miss train
-clear anywhere in the sweep to even falsify on test, just a flat ceiling
-under both production risk and the lock-disabled diagnostic. Zero
-surviving candidates anywhere in the programme beyond the already-shipped
-DCA dip-buy feature.
+Klinger Volume Oscillator signal-line cross (46th strategy family).
+Decisive, unambiguous reject — no train-clears/test-craters pair
+anywhere in the sweep (every train PF, production or diagnostic, stayed
+below 1.1; best production 0.812@4h/45-70-20/n=46 → test 0.702/n=31).
+15m/1h fully starved to production TRAIN/TEST n=0 by the probation lock,
+confirmed not a lock artifact by lock-disabled diagnostics on ample
+samples (n=968-5799, train PF never exceeded 0.851). Closed the
+"trend-conditioned reset-accumulator" volume-construction axis. Full
+prose, sweep table and per-config numbers preserved verbatim in the
+archive and `research/decisions.jsonl`/`research/archive/*.gz`.
 
 ---
 
@@ -3358,3 +3305,158 @@ reject, the cleanest "no train-side support anywhere" shape since
 KST/Volume Z-Score, closing the trend-gate-decoupled-from-entry-line
 construction cleanly. Zero surviving candidates anywhere in the
 programme beyond the already-shipped DCA dip-buy feature.
+
+---
+
+## Run 172 — 2026-12-29, Multi-Timeframe Trend-Gated RSI Mean-Reversion (60th strategy family), decisive reject (inconclusive-by-thinness, not clean)
+
+**Setup.** Scheduled firing, fresh container. Built backend venv fresh
+(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
+suite baseline confirmed passing (107 passed, 0 failed, exit 0) before any
+change. Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run
+171, 59 closed strategy families, 36th self-correction check done
+2026-12-28, next actionable 2026-12-30) and `research/decisions.jsonl`
+(139 active entries) per the standing memory protocol; did not read
+`research/archive/*.gz`. Re-checked git log: local `main` matched
+`origin/main` at start of this run (both at Run 171's commit `1ba05b3`),
+no un-pushed or reverted work pending — no fast-forward issue this time
+(unlike Run 171's start-of-run finding). DCA self-correction not yet due
+(next actionable 2026-12-30, per Run 171's note), so this run opens a
+60th family instead, per the standing "new-family research when
+self-correction isn't due" pattern.
+
+**New construction (Multi-Timeframe Trend-Gated RSI Mean-Reversion).**
+Every trend-gated family closed so far — `trend_momentum`'s EMA20/50
+vote, EMA Pullback's `trend_ema=EMA(close,100)` (Run 171), every
+two-line-cross family (VWMA/HMA/KAMA/Vortex/DMI) — computes its regime
+filter from the SAME single-resolution OHLCV series the entry trades on:
+one candle stream in, every derived line on one clock. `mean_reversion`
+(BB+RSI, closed since Run 16) has a chronic train-clears/test-fails
+"regime-luck" signature with no separate trend gate at all. No family so
+far has joined TWO INDEPENDENTLY FETCHED candle series at two DIFFERENT
+resolutions. This run tests the classic practitioner "higher-timeframe
+confirmation" technique, never isolated here as its own primary
+construction: an RSI(14) oversold-bounce entry (long-only mean reversion,
+BUY when RSI crosses back up through an oversold floor, exit when RSI
+crosses back above 50) fires only while a genuine, already-CLOSED
+higher-timeframe candle's close sits above its own EMA(gate_trend_period)
+— joined via `pd.merge_asof` (direction="backward") on the entry bar's
+`open_time` against the gate candle's `open_time + gate_interval_ms`, so
+the gate value used on any entry bar is always read from a candle that
+finished printing strictly before that bar opened (no cross-timeframe
+lookahead). Standalone research strategy class in
+`research/experiments/mtf_rsi_gate.py` (`MtfRsiGateStrategy`), reusing
+the production `ema()`/`rsi()` helpers and `interval_ms()` from
+`app/backtest/data.py`; not registered in `app/strategies/registry.py`.
+Swept three entry/gate TF pairs, each one practitioner "octave" apart
+(15m entry/1h gate, 1h entry/4h gate, 4h entry/1d gate) x
+`gate_trend_period` ∈ {20, 50, 100} = 9 configs. Train
+2026-07-31→2026-10-30, test 2026-10-30→2026-12-29 (today), standard
+8-symbol universe, fees 7.5bps, slippage 4bps. Both production risk
+defaults and a lock-disabled diagnostic per config, per established
+precedent.
+
+**Results (full sweep):**
+
+| entry/gate | trend_period | PROD TRAIN pf | n   | PROD TEST pf | n  | DIAG TRAIN pf | n   | DIAG TEST pf | n  |
+|------------|--------------|---------------|-----|--------------|----|---------------|-----|---------------|----|
+| 15m/1h     | 20           | 0.055         | 12  | 0.649        | 26 | 0.055         | 12  | 0.649         | 26 |
+| 15m/1h     | 50           | 0.22          | 65  | 0.759        | 51 | 0.221         | 65  | 0.761         | 51 |
+| 15m/1h     | 100          | 0.3           | 112 | 0.815        | 61 | 0.322         | 116 | 0.82          | 61 |
+| 1h/4h      | 20           | 1.624         | 6   | 0.346        | 4  | 1.624         | 6   | 0.346         | 4  |
+| 1h/4h      | 50           | 1.245         | 29  | 0.16         | 3  | 1.245         | 29  | 0.16          | 3  |
+| 1h/4h      | 100          | **1.113**     | 58  | 0.321        | 2  | 1.11          | 58  | 0.321         | 2  |
+| 4h/1d      | 20           | 0.447         | 5   | 0.0          | 0  | 0.447          | 5  | 0.0           | 0  |
+| 4h/1d      | 50           | 1.289         | 21  | 0.0          | 0  | 1.379          | 21 | 0.0           | 0  |
+| 4h/1d      | 100          | 0.774         | 28  | 0.0          | 0  | 0.83           | 28 | 0.0           | 0  |
+
+0/9 clears the anti-noise bar outright, but this sweep has a different
+shape from almost every prior family: production and diagnostic numbers
+are nearly identical throughout (the adaptive-sizing probation lock was
+*not* a material factor here, unlike the majority of recent families),
+and instead of a clean train-clears/test-craters pair or a flat below-1.1
+ceiling, the dominant failure mode is **signal infrequency**. 15m/1h
+decisively fails train at every `gate_trend_period` (best 0.3/n=112,
+ample sample) despite a healthier-looking test PF (0.815/n=61) — no
+train-side support to even confirm, so the test number is moot there.
+1h/4h and 4h/1d each produced a THIN near-miss where train PF nominally
+cleared 1.1: 1h/4h `trend_period=20` (1.624/n=6), `=50` (1.245/n=29, one
+trade short of the 30-trade floor), and the sweep's headline case
+`=100` (1.113/n=58, clearing BOTH train-side bars) — but its held-out
+test window produced only 2 trades (PF 0.321), several times thinner than
+even the 30-trade floor requires, let alone enough to judge. 4h/1d
+`trend_period=50` similarly clears train (1.289/n=21, just under the
+trade floor) while test is completely silent (n=0) — the slowest TF pair
+fires too rarely in the 60-day test window for any read at all. Per the
+anti-noise bar (OOS PF>1.1 AND >=30 OOS trades), none of these configs
+clears — the thin test samples cannot confirm generalization, matching
+the Run 138 Williams Alligator precedent for a train-clearing/
+test-too-thin configuration — but they also cannot be dismissed as a
+clean, confident reject the way the 15m/1h and 4h/1d-at-periods-20/100
+configs can. Win rates on the 1h/4h near-misses were elevated on train
+(63.79-66.67%) consistent with a real, small bounce edge that simply
+doesn't fire often enough at this TF-pair/gate-period combination to
+accumulate a usable out-of-sample sample in a 60-day window.
+
+**Decision: reject** for 6/9 configs (clean fails: 15m/1h all three
+periods, 4h/1d periods 20 and 100) and **noise** for 3/9 (1h/4h all three
+periods, 4h/1d period 50 — thin-sample train nominal clears with
+inconclusive or silent test sides) — see `research/decisions.jsonl` for
+full per-config rationale. Not promising: no config reaches the required
+>=30 OOS trades with OOS PF>1.1 simultaneously. Closes the "regime gate
+read from a genuinely different, coarser, independently-fetched
+timeframe" construction as the 60th mechanically distinct strategy
+family — see new DISTILLED LEARNINGS generalization clause. The
+headline-cell result (1h/4h, trend_period=100) is flagged for awareness
+rather than as a reversible open question: were a future run to revisit
+multi-timeframe gating, a longer OOS window (not just a wider test range
+but more total historical span, since the 1h/4h pair only fires ~60
+times a quarter) would be needed before this cell could be judged either
+way — not planned as follow-up work absent new evidence changing the
+cost/benefit of re-opening a closed axis.
+
+**Self-correction (top-of-file mandate).** Re-checked git log at start of
+run: local `main` matched `origin/main` exactly (Run 171's commit), no
+fast-forward or un-pushed-work issue this run. DCA self-correction
+standing check: last genuine check Run 170 (2026-12-28, 36th check), next
+actionable date 2026-12-30 per Run 171's note — not due today
+(2026-12-29), skipped on schedule, continuing the "new-family research
+when self-correction isn't due" pattern (precedent: Run 159/160/163-165/
+167-169/171).
+
+**$ impact.** Not adopted, so $0 change to live trading behavior on any
+$100/$1000 position.
+
+**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed, exit 0** — no regressions; no production code was touched this
+run, only `research/` files, so no new tests were needed.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 9 Multi-Timeframe
+RSI Gate sweep configs (6 reject, 3 noise), now at 148 active entries,
+still under `rotate_archive.py`'s 250-entry trigger (ran it this run —
+"148 entries, no rotation needed"). `RESEARCH_LOG.md` DISTILLED LEARNINGS
+block updated: one new family entry (60th) plus a new generalization
+clause closing the cross-timeframe-regime-gate construction; headline
+run/config/family counts bumped to 172/~1005/60; "Where this programme
+stands" family count corrected to 60 and narrative chain extended with
+Run 172 (60th family, self-correction not due). File-size housekeeping:
+Run 157-171 had reached 15 full run-sections (the "~15 runs kept in
+full" floor) and adding Run 172 would have pushed it to 16, so moved Run
+157 (Klinger Volume Oscillator) into
+`research/archive/log-2026-12-17_run157.md.gz` (byte-match verified
+before replacing it with a stub), keeping Run 158-172 at the floor. File
+remains well over the ~40KB soft guideline (driven mainly by the
+60-family-long DISTILLED LEARNINGS block itself, which cannot shrink
+without losing durable conclusions) — noted again as a standing,
+not-yet-addressed gap, same observation as Run 139-171. No production
+code or default params changed; no revert needed.
+
+Honesty over optimism: a 60th consecutive mechanically-distinct-family
+closure, but the least clean-cut reject shape in several runs — three
+thin train-side nominal clears that the held-out data was simply too
+sparse to confirm or refute, rather than a flat below-1.1 ceiling or a
+decisive train-clears/test-craters collapse. Logged as inconclusive-by-
+thinness (noise), not a win: the anti-noise bar requires both OOS PF>1.1
+AND >=30 OOS trades, and no config reached both simultaneously. Zero
+surviving candidates anywhere in the programme beyond the already-shipped
+DCA dip-buy feature.
