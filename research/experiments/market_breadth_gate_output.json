@@ -1,0 +1,268 @@
+{
+  "sweep": [
+    {
+      "label": "tf=1h breadth_period=20 breadth_threshold=0.5",
+      "params": {
+        "timeframe": "1h",
+        "breadth_period": 20,
+        "oversold": 30.0,
+        "breadth_threshold": 0.5
+      },
+      "train": {
+        "pf": 1.668,
+        "win_pct": 69.23,
+        "trades": 13,
+        "ret_usd": 5.7725
+      },
+      "test": {
+        "pf": 0.421,
+        "win_pct": 44.44,
+        "trades": 9,
+        "ret_usd": -12.442
+      },
+      "train_diag": {
+        "pf": 1.668,
+        "win_pct": 69.23,
+        "trades": 13,
+        "ret_usd": 5.7725
+      },
+      "test_diag": {
+        "pf": 0.421,
+        "win_pct": 44.44,
+        "trades": 9,
+        "ret_usd": -12.442
+      }
+    },
+    {
+      "label": "tf=1h breadth_period=20 breadth_threshold=0.625",
+      "params": {
+        "timeframe": "1h",
+        "breadth_period": 20,
+        "oversold": 30.0,
+        "breadth_threshold": 0.625
+      },
+      "train": {
+        "pf": 3.354,
+        "win_pct": 90.0,
+        "trades": 10,
+        "ret_usd": 10.1172
+      },
+      "test": {
+        "pf": 0.331,
+        "win_pct": 33.33,
+        "trades": 6,
+        "ret_usd": -11.501
+      },
+      "train_diag": {
+        "pf": 3.354,
+        "win_pct": 90.0,
+        "trades": 10,
+        "ret_usd": 10.1172
+      },
+      "test_diag": {
+        "pf": 0.331,
+        "win_pct": 33.33,
+        "trades": 6,
+        "ret_usd": -11.501
+      }
+    },
+    {
+      "label": "tf=1h breadth_period=50 breadth_threshold=0.5",
+      "params": {
+        "timeframe": "1h",
+        "breadth_period": 50,
+        "oversold": 30.0,
+        "breadth_threshold": 0.5
+      },
+      "train": {
+        "pf": 0.082,
+        "win_pct": 50.0,
+        "trades": 4,
+        "ret_usd": -7.8849
+      },
+      "test": {
+        "pf": null,
+        "win_pct": 100.0,
+        "trades": 2,
+        "ret_usd": 5.5939
+      },
+      "train_diag": {
+        "pf": 0.082,
+        "win_pct": 50.0,
+        "trades": 4,
+        "ret_usd": -7.8849
+      },
+      "test_diag": {
+        "pf": null,
+        "win_pct": 100.0,
+        "trades": 2,
+        "ret_usd": 5.5939
+      }
+    },
+    {
+      "label": "tf=1h breadth_period=50 breadth_threshold=0.625",
+      "params": {
+        "timeframe": "1h",
+        "breadth_period": 50,
+        "oversold": 30.0,
+        "breadth_threshold": 0.625
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 1,
+        "ret_usd": -4.2952
+      },
+      "test": {
+        "pf": null,
+        "win_pct": 100.0,
+        "trades": 2,
+        "ret_usd": 5.5939
+      },
+      "train_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 1,
+        "ret_usd": -4.2952
+      },
+      "test_diag": {
+        "pf": null,
+        "win_pct": 100.0,
+        "trades": 2,
+        "ret_usd": 5.5939
+      }
+    },
+    {
+      "label": "tf=4h breadth_period=20 breadth_threshold=0.5",
+      "params": {
+        "timeframe": "4h",
+        "breadth_period": 20,
+        "oversold": 30.0,
+        "breadth_threshold": 0.5
+      },
+      "train": {
+        "pf": 0.56,
+        "win_pct": 50.0,
+        "trades": 2,
+        "ret_usd": -1.8915
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "train_diag": {
+        "pf": 0.56,
+        "win_pct": 50.0,
+        "trades": 2,
+        "ret_usd": -1.8915
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      }
+    },
+    {
+      "label": "tf=4h breadth_period=20 breadth_threshold=0.625",
+      "params": {
+        "timeframe": "4h",
+        "breadth_period": 20,
+        "oversold": 30.0,
+        "breadth_threshold": 0.625
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "train_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      }
+    },
+    {
+      "label": "tf=4h breadth_period=50 breadth_threshold=0.5",
+      "params": {
+        "timeframe": "4h",
+        "breadth_period": 50,
+        "oversold": 30.0,
+        "breadth_threshold": 0.5
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 2,
+        "ret_usd": -8.5885
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "train_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 2,
+        "ret_usd": -8.5885
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      }
+    },
+    {
+      "label": "tf=4h breadth_period=50 breadth_threshold=0.625",
+      "params": {
+        "timeframe": "4h",
+        "breadth_period": 50,
+        "oversold": 30.0,
+        "breadth_threshold": 0.625
+      },
+      "train": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "test": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "train_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      },
+      "test_diag": {
+        "pf": 0.0,
+        "win_pct": 0.0,
+        "trades": 0,
+        "ret_usd": 0
+      }
+    }
+  ]
+}

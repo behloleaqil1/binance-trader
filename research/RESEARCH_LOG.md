@@ -12,10 +12,10 @@ slippage 4bps, $10,000 initial equity per symbol in the sim. Risk config
 (stop-loss 2%, take-profit 4%, daily-loss halt, drawdown kill switch,
 position caps) held at repo defaults throughout — never loosened.
 
-**172 runs, ~1005 configs, one standing positive finding (DCA dip-buy,
+**173 runs, ~1013 configs, one standing positive finding (DCA dip-buy,
 already shipped), zero adopted signal changes.** Full narrative for Run
 1-123 is archived (see the archive-index paragraph and the "Run N-M —
-archived" stub sections below); Run 158-172 are below in full (Run 157
+archived" stub sections below); Run 159-173 are below in full (Run 158
 further consolidated to a stub this run to hold the "~15 runs kept in
 full" floor). The
 DISTILLED LEARNINGS block just below was rewritten in Run 36 to be a
@@ -27,21 +27,21 @@ on any closed item.
 
 ## DISTILLED LEARNINGS (read this first; refreshed every run)
 
-**Headline: no robust, generalizing edge has been found in 172 runs / ~1005
+**Headline: no robust, generalizing edge has been found in 173 runs / ~1013
 configs, across two disjoint historical eras (2025-2026 and 2023), two
 disjoint 8-symbol universes, and every TF from 1m-1d.** Simple OHLCV
 signals (price-level/band, moving-average, price-shape, volume/cross-symbol,
 calendar/session-time, oscillator-divergence) on these majors are
 over-arbitraged at 7.5bps fees — near-breakeven setups go negative. This
-now also covers multi-timeframe (higher-TF-confirmation) constructions,
-not just single-resolution signals. The one
+now also covers multi-timeframe (higher-TF-confirmation) and cross-sectional
+market-breadth constructions, not just single-resolution signals. The one
 positive, mechanically-explicable, already-shipped finding is **DCA's
 dip-buy feature** — not a new adopted change. Full evidence for everything
 below lives in `research/decisions.jsonl` (active + `research/archive/*.gz`)
 and the archived run-section prose; this block states conclusions only.
 
 ### Closed — strategy families (do not re-test without a materially new signal)
-All 60 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
+All 61 tried are rejected at every TF swept (mostly 1h/4h, full 1m-4h sweep
 for the first 3). One line each below — full per-family construction
 detail and numbers are preserved verbatim in `research/decisions.jsonl`
 and the archived run-section prose pointed to further down this file;
@@ -628,6 +628,43 @@ rejected.
   distinct failure shape (low signal frequency rather than train-clears/
   test-craters) from every prior family.
 
+- **Cross-Sectional Market-Breadth Regime Filter** (Run 173, first
+  construction to compute a single AGGREGATE statistic across the WHOLE
+  8-symbol universe and apply it as one shared regime gate to every
+  symbol's own entry, distinct from the three already-closed cross-symbol
+  constructions [ROTATION ranks symbols against each other; PAIRS trades a
+  two-legged spread between two specific symbols; BTC LEAD-LAG regresses
+  each altcoin onto ONE reference asset] and from every per-symbol trend
+  gate [each of which reads a line computed from only that symbol's own
+  candles]): breadth(t) = fraction of the 8 symbols with close >
+  EMA(close, breadth_period) at the same bar, gating an RSI(14)
+  oversold-bounce entry. Swept timeframe in {1h,4h} x breadth_period in
+  {20,50} x breadth_threshold in {0.5,0.625} = 8 configs. 0/8 clears the
+  bar — but unlike most prior families this isn't a train-clears/
+  test-craters or flat-below-1.1 shape, it's total SIGNAL STARVATION: no
+  config reached anywhere near the 30-trade floor on either side (best
+  n=13 train/n=9 test; most configs n=0-4), because requiring a MAJORITY
+  of only 8 constituents to simultaneously sit in an EMA-uptrend, ANDed
+  with an already-rare RSI dip-buy trigger, is too restrictive a
+  conjunction at this universe size to fire often enough to judge — a
+  distinct failure mode from the MTF-gate's (Run 172) "fires adequately on
+  one side, too thin on the other" shape. 2 of 8 configs (1h,
+  breadth_period=20, both thresholds) nominally cleared train PF>1.1 at
+  n=10-13 — classic small-sample noise, logged `noise`; the other 6 are
+  clean signal-starvation rejects (several configs had literally 0-2
+  trades in a 90-day train window).
+
+**Generalization (61/61 families):** also now independent of whether a
+cross-symbol signal compares symbols PAIRWISE/by RANK (rotation, pairs,
+BTC lead-lag, all closed) or folds all 8 into one AGGREGATE vote applied
+uniformly (market-breadth regime filter, Run 173) — at only 8
+constituents, an aggregate majority-vote statistic is too coarse to pair
+usefully with an already-selective per-symbol entry trigger, producing
+total signal starvation rather than a PF read either way; the
+over-arbitraged-at-7.5bps conclusion has so far never needed a different
+explanation (train-clears/test-craters regime luck, flat sub-1.1 ceiling,
+or signal starvation) to hold across all 61 families tried.
+
 **Generalization (60/60 families):** also now independent of whether the
 regime/trend gate is read from the SAME single-resolution OHLCV series
 the entry trades on (every prior trend-gated family, EMA Pullback
@@ -1145,12 +1182,14 @@ per-run narrative; Run 104-114 are below in full.
 
 ### Where this programme stands
 Every concretely-scoped axis is closed with zero surviving candidates:
-60 strategy families (full list with one-line results in the "Closed —
+61 strategy families (full list with one-line results in the "Closed —
 strategy families" block above), 5 signal-source categories, 3
-confirmation gates (+ 1 stacked combo), 3 cross-symbol constructions
+confirmation gates (+ 1 stacked combo), 4 cross-symbol constructions
 (rotation and pairs re-tested with real shorting too, per Run 65/66; BTC
 lead-lag spillover, Run 155, closed via the 3rd-window protocol after
-producing the programme's strongest-ever double-clear), sizing, exit mechanism
+producing the programme's strongest-ever double-clear; cross-sectional
+market-breadth regime filter, Run 173, closed on total signal starvation),
+sizing, exit mechanism
 (including a volume-weighted trailing-stop variant, Run 115), cost level,
 symbol universe, TF range, historical era, and DCA's dip-buy
 trend-conditioning. Short-selling is no longer structurally out of reach
@@ -1198,7 +1237,12 @@ not yet due (next actionable 2026-12-30, unchanged from Run 171's note)
 and opened a 60th family [Multi-Timeframe Trend-Gated RSI Mean-Reversion]
 instead, the first family built on two independently-fetched, different-
 resolution candle series joined via an as-of merge rather than one
-single-resolution OHLCV series**) **and the top-of-file
+single-resolution OHLCV series; Run 173 (2026-12-29, a second same-day
+firing) found the self-correction check still not yet due (next
+actionable 2026-12-30, unchanged) and opened a 61st family
+[Cross-Sectional Market-Breadth Regime Filter] instead, the first
+cross-symbol construction to fold all 8 symbols into one aggregate vote
+rather than comparing them pairwise or by rank**) **and the top-of-file
 SELF-CORRECTION mandate** (re-validate no committed conclusion has quietly
 stopped holding). A well-recorded null result remains a valid, valuable
 outcome — do not invent recombinations of already-closed axes to manufacture
@@ -1569,98 +1613,9 @@ archive and `research/decisions.jsonl`/`research/archive/*.gz`.
 
 ---
 
-## Run 158 — 2026-12-21, self-correction only (no new strategy family), no reversal
+## Run 158 — archived (see `research/archive/log-2026-12-21_run158.md.gz`)
 
-**Setup.** Scheduled firing, fresh container. Built backend venv fresh
-(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
-suite baseline confirmed passing (107 passed) before any change. Read
-`research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 157, 46 closed
-strategy families, 5 signal-source categories, 3 confirmation gates, 3
-cross-symbol constructions, sizing/exit/cost/universe/TF/era/DCA
-conditioning all closed) and `research/decisions.jsonl` (149 active
-entries) per the standing memory protocol; did not read
-`research/archive/*.gz`. Re-checked git log: local `main` matched
-`origin/main` at start of this run (both at Run 157's commit `a984e37`),
-no un-pushed or reverted work pending.
-
-**Decision not to open a 47th strategy family.** Run 157's own "Where this
-programme stands" note states every concretely-scoped axis this programme
-can test against pure OHLCV/public-kline data is closed with zero
-surviving candidates, and explicitly recommends defaulting to the
-self-correction protocol going forward rather than inventing further
-recombinations of already-closed axes "to manufacture the appearance of
-progress." Taking that recommendation at face value rather than reaching
-for a 47th indicator variant purely to have something new to log: this
-run performs the standing self-correction check only. (Honesty check on
-this choice itself: the remaining unexplored surface — ML/statistical
-ensembles over already-tested indicator features, alternate symbol
-universes, order-book/on-chain data — either reduces to recombining
-already-closed signals [which the DISTILLED LEARNINGS generalization
-clause already shows inherits whichever regime the window samples rather
-than creating edge], needs a data source this environment cannot reach
-[futures/funding is geo-blocked; order-book/on-chain are out of scope for
-a Binance-public-klines-only research programme], or carries elevated
-curve-fit risk disproportionate to 150+ runs of evidence that 7.5bps fees
-over-arbitrage every mechanically distinct OHLCV construction tried so
-far. None of that clears the bar for a new run-and-log cycle today.)
-
-**Self-correction (DCA dip-buy ON-vs-OFF, 33rd check).** Last run Run 156
-(2026-12-17), next actionable date 2026-12-19 or later — due. Rolled all 3
-windows forward 4 days vs Run 156 (older 2026-04-25→2026-07-24, train
-2026-07-24→2026-10-22, test 2026-10-22→2026-12-21, anchor=today), same
-methodology as every prior check in this series (`research/experiments/
-dca_self_correction_run158.py`, copied forward from Run 156's script with
-only the window dates and docstring changed). Capital-normalized avg ROI,
-dip_enabled=True (shipped) vs dip_enabled=False (control), 8-symbol
-universe, 1h, fees 7.5bps/slippage 4bps:
-
-| window | ON avg ROI% | OFF avg ROI% | delta | dips fired | win-fraction |
-|--------|------------|-------------|-------|-----------|--------------|
-| older  | -7.8471    | -7.9118     | +0.0647pp | 27 | 5/8 |
-| train  | +9.3459    | +9.4654     | -0.1195pp | 20 | 0/8 |
-| test   | -18.5797   | -19.0226    | +0.4429pp | 55 | 8/8 |
-
-No reversal: train delta stays negative for a 22nd consecutive check (Run
-86-158), test delta stays positive for a 33rd consecutive check since Run
-32, both win-fractions (0/8 train, 8/8 test) match every prior check's
-shape exactly. Test dip-count (55) and delta magnitude (+0.4429pp) are
-essentially unchanged from Run 156's (55 dips, +0.5439pp) — the test
-window largely overlaps Run 156's, so this is expected, not new evidence
-either way. Magnitude remains economically trivial relative to either
-window's overall drawdown/gain. **Shipped default (dip_enabled=True,
-dip_threshold_pct=5.0, dip_multiplier=1.5) kept unchanged — no revert
-needed.** Next actionable check 2026-12-23 or later.
-
-**Self-correction (top-of-file mandate).** Re-checked git log as above:
-clean, no un-pushed or reverted work pending, no other committed research
-conclusion flagged as suspect this run.
-
-**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
-failed, exit 0** — no regressions; no production code was touched this
-run, only `research/` files, so no new tests were needed.
-
-**Memory hygiene.** `research/decisions.jsonl`: appended 1 DCA
-self-correction entry, now at 150 active entries, still under
-`rotate_archive.py`'s 250-entry trigger (ran it this run — "150 entries,
-no rotation needed"). `RESEARCH_LOG.md`: headline run count bumped to
-158 (config count unchanged at ~878 since no new sweep configs were run
-this cycle); "Where this programme stands" annotated to note this is the
-first run to literally follow its own self-correction-only
-recommendation. File-size housekeeping: Run 143-157 had reached 15 full
-run-sections (the "~15 runs kept in full" floor) and this run would have
-pushed it to 16, so moved Run 143 (Relative Vigor Index Signal-Line
-Cross) into `research/archive/log-2026-12-10_run143.md.gz` (byte-match
-verified before replacing it with a stub), keeping Run 144-158 at the
-floor. No production code or default params changed; no revert needed.
-
-Honesty over optimism: a quiet run by design — the programme's own
-accumulated evidence (46 closed strategy families, every signal-source/
-gate/cross-symbol/sizing/exit/cost/universe/TF/era axis exhausted) argues
-against manufacturing a 47th indicator variant just to produce a headline,
-so this run spent its effort re-validating the one standing shipped
-change instead and found, for the 33rd time running, that it still holds.
-Zero surviving candidates anywhere in the programme beyond the
-already-shipped DCA dip-buy feature.
+Self-correction-only run (no new strategy family), no reversal of the shipped DCA dip-buy default. Full narrative moved to the archive per the "~15 runs kept in full" floor; durable conclusions already folded into DISTILLED LEARNINGS.
 
 ---
 
@@ -3460,3 +3415,170 @@ thinness (noise), not a win: the anti-noise bar requires both OOS PF>1.1
 AND >=30 OOS trades, and no config reached both simultaneously. Zero
 surviving candidates anywhere in the programme beyond the already-shipped
 DCA dip-buy feature.
+
+---
+
+## Run 173 — 2026-12-29, Cross-Sectional Market-Breadth Regime Filter (61st strategy family), decisive reject (second same-day firing)
+
+**Setup.** Scheduled firing (`0 2,14 * * *`, so a second firing today after
+Run 172 at 02:02 UTC), fresh container. Built backend venv fresh
+(`python3 -m venv .venv && pip install -q -r requirements.txt`); full test
+suite baseline confirmed passing (107 passed, 0 failed, exit 0) before any
+change. Read `research/RESEARCH_LOG.md` DISTILLED LEARNINGS (as of Run 172,
+60 closed strategy families, 36th self-correction check done 2026-12-28,
+next actionable 2026-12-30) and `research/decisions.jsonl` (148 active
+entries) per the standing memory protocol; did not read
+`research/archive/*.gz`. Re-checked git log at start of run: this fresh
+container's local `main` was still pointed at Run 171's commit (`1ba05b3`)
+with Run 172's commit (`df672ff`) sitting as a detached `HEAD` not yet
+fast-forwarded onto the local branch — same shape as the Run 171 start-of-run
+finding, expected here since each scheduled firing gets a fresh container
+cloned before the prior firing's in-container branch state is necessarily
+reflected. Confirmed `df672ff` was already fast-forward-merged into
+`origin/main` on GitHub (`git fetch` + `merge-base --is-ancestor` both
+confirmed yes), so no work was at risk of being lost; fast-forwarded local
+`main` to `origin/main` (clean fast-forward, nothing discarded) before
+starting this run's work. DCA self-correction not yet due (next actionable
+2026-12-30, per Run 172's note), so this run opens a 61st family instead,
+per the standing "new-family research when self-correction isn't due"
+pattern.
+
+**New construction (Cross-Sectional Market-Breadth Regime Filter).** Three
+cross-symbol constructions are closed: momentum ROTATION (rank the 8
+symbols by return, buy the leader, Run 20/65), two-legged PAIRS
+mean-reversion (long-the-laggard/short-the-leader on a price-ratio spread,
+Run 20/66), and BTC LEAD-LAG momentum spillover (regress each altcoin's
+return onto ONE reference asset [BTC] with a lag, Run 155). All three
+compare symbols PAIRWISE or RANK them against each other or a single
+reference. None computes one AGGREGATE statistic across the WHOLE universe
+and applies it uniformly to every symbol's own, independent entry signal —
+the classic equity-market "breadth" technique (% of constituents trading
+above their own moving average), adapted here to the 8-symbol crypto
+universe:
+
+  breadth(t) = (# of the 8 symbols with close > EMA(close, breadth_period)
+                at time t) / 8
+
+Gate: every symbol's own RSI(14) oversold-bounce entry (long-only mean
+reversion, the classic trigger closed since Run 16, reused here with a new
+gate — same entry shape as Connors RSI/MTF-RSI-gate) fires only while
+breadth >= breadth_threshold — i.e. a majority-style vote that the broad
+market is already trending up before buying a local dip in one symbol.
+Mechanically distinct from every already-closed per-symbol trend gate
+(trend_momentum/EMA-Pullback/VWMA/HMA/KAMA/Vortex/DMI/MTF-RSI-gate all read
+a trend line computed from only THAT symbol's own candles, even MTF-gate's
+higher-TF read) and from BTC lead-lag (one reference asset, not an
+8-way aggregate vote). Breadth is computed once per bar from all 8 symbols'
+own same-timeframe closes (same exchange, same TF, same candle grid — a
+straight outer-join on `open_time`, no cross-timeframe fetch, no
+lookahead: breadth at bar i only ever uses close[i] data every symbol's own
+entry signal already has). Standalone research strategy class in
+`research/experiments/market_breadth_gate.py` (`MarketBreadthGateStrategy`),
+reusing the production `ema()`/`rsi()` helpers from `app/strategies/
+indicators.py`; not registered in `app/strategies/registry.py`. Swept
+timeframe in {1h, 4h} x breadth_period in {20, 50} x breadth_threshold in
+{0.5, 0.625} = 8 configs (a 2x2x2 cube rather than the usual 9-config
+3-TF sweep — 15m excluded because an only-8-constituent breadth read flips
+too fast at 15m to carry regime information, precedent: Run 172's thin
+15m/1h cell). Train 2026-07-31→2026-10-30, test 2026-10-30→2026-12-29
+(today), standard 8-symbol universe, fees 7.5bps, slippage 4bps. Both
+production risk defaults and a lock-disabled diagnostic per config, per
+established precedent.
+
+**Results (full sweep):**
+
+| TF | breadth_period | breadth_threshold | PROD TRAIN pf | n  | PROD TEST pf | n | decision |
+|----|-----------------|--------------------|---------------|----|--------------|---|----------|
+| 1h | 20              | 0.5                 | 1.668         | 13 | 0.421        | 9 | noise    |
+| 1h | 20              | 0.625               | 3.354         | 10 | 0.331        | 6 | noise    |
+| 1h | 50              | 0.5                 | 0.082         | 4  | n/a          | 2 | reject   |
+| 1h | 50              | 0.625               | 0.0           | 1  | n/a          | 2 | reject   |
+| 4h | 20              | 0.5                 | 0.56          | 2  | 0.0          | 0 | reject   |
+| 4h | 20              | 0.625               | 0.0           | 0  | 0.0          | 0 | reject   |
+| 4h | 50              | 0.5                 | 0.0           | 2  | 0.0          | 0 | reject   |
+| 4h | 50              | 0.625               | 0.0           | 0  | 0.0          | 0 | reject   |
+
+Diagnostic (lock-disabled) numbers were IDENTICAL to production throughout
+for every config — the probation lock never engaged once, confirming the
+result is a genuine property of the construction's signal frequency, not a
+lock artifact (unlike most prior families). 0/8 clears the anti-noise bar,
+but the dominant failure mode here is neither a train-clears/test-craters
+collapse (Chande/MFI/BOP/etc.) nor a flat sub-1.1 ceiling (most families)
+nor the MTF-gate's (Run 172) "fires adequately on one side only" shape — it
+is total SIGNAL STARVATION on an extreme scale: no config reached anywhere
+near the 30-trade floor on EITHER side (best n=13 train/n=9 test; half the
+cube produced 0-2 trades total in a 90-day train window). Requiring a
+MAJORITY of only 8 constituents to simultaneously sit in an EMA-uptrend,
+ANDed with an already-selective RSI oversold-bounce trigger, is simply too
+restrictive a conjunction at this universe size: real equity-market breadth
+works because it aggregates thousands of constituents into a smoothly
+varying statistic, but with only 8 symbols the majority-vote fraction can
+only take 9 discrete values (0/8, 1/8, ..., 8/8) and tends to sit for long
+stretches on one side of a 0.5 or 0.625 threshold, starving the gated entry
+almost completely at the slower breadth_period=50 setting and at 4h
+resolution. The 2 configs that did fire a nominal amount (1h,
+breadth_period=20, both thresholds) show the sweep's highest train PFs
+(1.668 and 3.354) at n=10-13 — the purest small-sample-high-PF noise shape
+in the cube, not evidence of edge, and their test sides (n=6-9) collapse
+to PF 0.3-0.4 anyway.
+
+**Decision: reject** for 6/8 configs (clean signal-starvation fails: both
+1h/breadth_period=50 configs and all four 4h configs) and **noise** for 2/8
+(1h/breadth_period=20, both thresholds — thin-sample train nominal clears,
+inconclusive/collapsing test sides) — see `research/decisions.jsonl` for
+full per-config rationale. Not promising: no config reaches the required
+>=30 OOS trades with OOS PF>1.1 simultaneously; most configs don't reach
+30 trades even summed across train+test. Closes the "aggregate cross-
+sectional vote across the whole universe" construction as the 61st
+mechanically distinct strategy family — see new DISTILLED LEARNINGS
+generalization clause. Unlike the Run 172 MTF-gate near-misses, no cell
+here is flagged for awareness as a longer-window follow-up candidate: the
+signal starvation is severe enough (literal zero-trade cells) at every
+param combination tried that a materially larger breadth-period/threshold
+grid would need to approach the already-closed ungated `mean_reversion`
+baseline's behavior to fire more often, which would just re-test an axis
+already closed since Run 16 — not a new question worth reopening.
+
+**Self-correction (top-of-file mandate).** Verified `df672ff` (Run 172) was
+already pushed to `origin/main` before doing any new work this run (see
+Setup above) — no work was at risk, just a local fast-forward needed in
+this fresh container. DCA self-correction standing check: last genuine
+check Run 170 (2026-12-28, 36th check), next actionable date 2026-12-30 per
+Run 171's note — not due today (2026-12-29, second firing), skipped on
+schedule, continuing the "new-family research when self-correction isn't
+due" pattern (precedent: Run 159/160/163-165/167-169/171/172).
+
+**$ impact.** Not adopted, so $0 change to live trading behavior on any
+$100/$1000 position.
+
+**Tests.** `cd backend && .venv/bin/python -m pytest` → **107 passed, 0
+failed, exit 0** — no regressions; no production code was touched this
+run, only `research/` files, so no new tests were needed.
+
+**Memory hygiene.** `research/decisions.jsonl`: appended 8 Market-Breadth
+Gate sweep configs (6 reject, 2 noise), now at 156 active entries, still
+under `rotate_archive.py`'s 250-entry trigger (ran it this run — "156
+entries, no rotation needed"). `RESEARCH_LOG.md` DISTILLED LEARNINGS block
+updated: one new family entry (61st) plus a new generalization clause
+closing the aggregate-cross-sectional-vote construction; headline
+run/config/family counts bumped to 173/~1013/61; "Where this programme
+stands" cross-symbol-construction count corrected to 4 and narrative chain
+extended with Run 173 (61st family, self-correction not due). File-size
+housekeeping: Run 158-172 had reached 15 full run-sections (the "~15 runs
+kept in full" floor) and adding Run 173 would have pushed it to 16, so
+moved Run 158 (self-correction-only run) into
+`research/archive/log-2026-12-21_run158.md.gz` (byte-match verified before
+replacing it with a stub), keeping Run 159-173 at the floor. File remains
+well over the ~40KB soft guideline (driven mainly by the 61-family-long
+DISTILLED LEARNINGS block itself, which cannot shrink without losing
+durable conclusions) — noted again as a standing, not-yet-addressed gap,
+same observation as Run 139-172. No production code or default params
+changed; no revert needed.
+
+Honesty over optimism: a 61st consecutive mechanically-distinct-family
+reject, and the cleanest signal-starvation shape yet — not a thin
+near-miss like the Run 172 MTF-gate, but a flat wall of zero-to-single-
+digit trade counts across nearly the whole sweep, closing the "aggregate
+cross-sectional vote" construction with no cell worth flagging for later
+follow-up. Zero surviving candidates anywhere in the programme beyond the
+already-shipped DCA dip-buy feature.
